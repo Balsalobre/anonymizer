@@ -7,7 +7,7 @@
 
 After detection, each personal datum has to be replaced. The output must stay useful for
 analysis (phase 7): we want to join a tax return with the payslips of the same person, and keep
-coarse attributes such as province or age band.
+coarse attributes such as province or decade of birth.
 
 Legal framing (GDPR, Art. 4(5) and Recital 26): **pseudonymized data is still personal data**
 as long as additional information (here, the key) allows re-identification. Only data that can
@@ -42,8 +42,10 @@ no longer be linked to a person, by any reasonably likely means, is anonymous.
   `12345678-z` and `12345678Z` get the same token.
 - The key is 32 random bytes in a local file outside the repository (`keys/`, git-ignored),
   one key per **dataset**. Using a new key deliberately breaks linkage with earlier outputs.
+- Invalid candidates (ADR 0005) are replaced too: a mistyped DNI still identifies someone.
 - No token → value map is stored by default.
-- Generalization for quasi-identifiers: postcode → province, date of birth → 10-year age band,
+- Generalization for quasi-identifiers: postcode → province, date of birth → decade of birth
+  (not age: it would need today's date, and ADR 0003 allows no clock),
   street address → municipality, amounts kept (they are the data to analyse) unless a spec says
   otherwise.
 

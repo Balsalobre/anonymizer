@@ -1,0 +1,350 @@
+# Rule-based detection
+
+- **Code:** DET
+- **Status:** approved
+- **Last reviewed:** 2026-12-10
+
+## Goal
+
+Find structured personal data in a document's text with rules that can be explained and repeated
+(ADR 0005). Detection only says what is where; replacing it belongs to `PSE` and `GEN`.
+
+## Rules
+
+### What an entity says
+
+- Each entity has a type, a span, the text exactly as written, its source (`rule`) and whether it
+  is validated. The original text stays in memory and never reaches an output (ADR 0010).
+- A span is a page number, starting at 1, plus `start` (inclusive) and `end` (exclusive). Offsets
+  count UTF-16 code units, as JavaScript strings do.
+- Every occurrence is reported, even when the same value appears twice.
+- Entities are sorted by page, start, end and type. The same text always gives the same list.
+
+### How a value is matched
+
+- Letters match in upper or lower case, except in foreign IBANs, which must be upper case.
+- A value cannot touch another letter or digit: `A12345678Z` contains no NIF. The one exception is
+  the VAT prefix `ES` before a NIF, NIE or CIF, which stays outside the span.
+- **Separator** below means one space, one non-breaking space or one hyphen. A value split across
+  two lines is not matched.
+- A candidate that fails its check is an **invalid candidate**: it is reported with
+  `validated: false`, never dropped silently. The table says when.
+
+### Recognizers
+
+| Type            | Candidate                                                                    | Validated when                                             | Reported if invalid                                     |
+| --------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------- |
+| `NIF`           | 8 digits (dots allowed for thousands), or K, L or M and 7 digits; a letter   | The letter matches the digits mod 23                       | Yes, unless a space comes before the letter             |
+| `NIE`           | X, Y or Z, 7 digits and a letter                                             | Same, reading X, Y, Z as 0, 1, 2                           | Yes, unless a space comes before the letter             |
+| `CIF`           | One of `ABCDEFGHJNPQRSUVW`, 7 digits and a control character (0–9, A–J)      | The control matches, in the form its first letter requires | Yes                                                     |
+| `IBAN`          | `ES` and 22 digits, with optional separators                                 | mod 97 gives 1                                             | Yes                                                     |
+| `IBAN`          | Any other country: 15 to 34 characters, with optional spaces                 | mod 97 gives 1                                             | No: too many ordinary codes look like one               |
+| `IBAN`          | 20 digits (a Spanish account number, CCC), with optional separators          | Its two control digits match                               | Only if written 4/4/2/10 or 4/4/4/4/4, or after a label |
+| `NAF`           | 12 digits, plain or written 2/8/2 with separators or slashes                 | The last two match the rest mod 97                         | Only if written 2/8/2 or after a label                  |
+| `CUPS`          | `ES`, 16 digits, 2 letters and an optional digit and letter, with separators | The 2 letters match the digits mod 529                     | Yes                                                     |
+| `PHONE`         | 9 digits starting with 6–9, optional `+34` or `0034`; or `+` and 8–15 digits | Always: the format is the check                            | –                                                       |
+| `EMAIL`         | `local@domain.tld`                                                           | Always: the format is the check                            | –                                                       |
+| `POSTCODE`      | 5 digits **after a label**                                                   | The first two are 01–52                                    | Yes                                                     |
+| `DATE_OF_BIRTH` | A date **after a label**                                                     | The date exists and its year has four digits               | Yes                                                     |
+
+- NIF, NIE and CIF allow one separator after the first letter and before the last character.
+- CIF control: a letter for N, P, Q, R, S and W; a digit for A, B, E and H; either for the rest.
+- CCC: the first control digit covers bank and branch, the second the account. Each is 11 minus
+  the sum of the digits by weights 1, 2, 4, 8, 5, 10, 9, 7, 3, 6 (bank and branch padded to 10
+  digits with `00`) mod 11; 10 becomes 1 and 11 becomes 0.
+- NAF: if the 8-digit number is below 10,000,000, its leading zero is dropped before the mod 97.
+- Phone digits may be grouped with separators or dots. A number followed by a decimal part or by
+  `€` or `EUR` is an amount, not a phone.
+- Dates: `12/03/1980`, `12-03-1980`, `12.03.1980`, `1980-03-12` and `12 de marzo de 1980`. A
+  two-digit year (`12/03/80`) is an invalid candidate, because its century is unknown.
+
+### Labels
+
+Postcodes and dates have no check digit: `28013` may be an amount. They count only right after a
+**label**. For a NAF or a CCC, the label only decides whether an invalid one is reported.
+A label is a whole word, matched ignoring case and accents. Between it and the value
+there can be only spaces, `:`, `.`, `-` and at most one line break.
+
+| Type            | Labels                                                                                                         |
+| --------------- | -------------------------------------------------------------------------------------------------------------- |
+| `POSTCODE`      | `C.P.`, `CP`, `código postal`, `cód. postal`                                                                   |
+| `DATE_OF_BIRTH` | `fecha de nacimiento`, `fecha nacimiento`, `f. nacimiento`, `f. nac.`, `nacido el`, `nacida el`, `nacido/a el` |
+| `IBAN` (CCC)    | `CCC`, `código cuenta cliente`, `número de cuenta`, `nº de cuenta`, `cuenta`                                   |
+| `NAF`           | `NAF`, `NUSS`, `número de afiliación`, `nº afiliación`, `seguridad social`, `S.S.`                             |
+
+### Overlaps between rules
+
+Only one entity survives where several overlap: the **longest** wins, then the validated one, then
+the first in glossary order. Length goes first because the aim is to hide: a short valid match must
+not leave the rest of a longer value in sight.
+
+## Scenarios
+
+All values are synthetic (ADR 0008).
+
+### Entities
+
+#### DET-01 · Position of an entity
+
+- **Given** the text `NIF: 12345678Z.`
+- **When** it is scanned
+- **Then** there is one validated `NIF` on page 1, from 5 to 14, with the text `12345678Z`
+- **Test:** No test yet
+
+#### DET-02 · Repeated values
+
+- **Given** the text `12345678Z y 12345678Z`
+- **When** it is scanned
+- **Then** there are two `NIF` entities, from 0 to 9 and from 12 to 21
+- **Test:** No test yet
+
+#### DET-03 · Several types, in order
+
+- **Given** page 1 `persona@example.com 12345678Z` and page 2 `X1234567L`
+- **When** the document is scanned twice
+- **Then** both runs give `EMAIL` and `NIF` on page 1, then `NIE` on page 2
+- **Test:** No test yet
+
+#### DET-04 · Nothing to find
+
+- **Given** an empty text, or `Total a ingresar: 1.234,56 €`
+- **When** it is scanned
+- **Then** there are no entities
+- **Test:** No test yet
+
+#### DET-05 · A value inside a longer word
+
+- **Given** the text `A12345678Z 912345678Z 12345678ZZ`
+- **When** it is scanned
+- **Then** there is no `NIF`
+- **Test:** No test yet
+
+### NIF, NIE and CIF
+
+#### DET-10 · Ways of writing a NIF
+
+- **Given** each of `12345678Z`, `12345678z`, `12345678-Z`, `12345678 Z`, `12.345.678-Z`,
+  `K1234567L`
+- **When** it is scanned
+- **Then** there is one validated `NIF` covering the whole value
+- **Test:** No test yet
+
+#### DET-11 · NIF with the wrong letter
+
+- **Given** each of `12345678A` and `12345678-A`
+- **When** it is scanned
+- **Then** there is one `NIF` with `validated: false`
+- **Test:** No test yet
+
+#### DET-12 · A number followed by a word
+
+- **Given** the text `12345678 a pagar`
+- **When** it is scanned
+- **Then** there are no entities
+- **Test:** No test yet
+
+#### DET-13 · NIE
+
+- **Given** each of `X1234567L`, `Y1234567X`, `Z1234567R`, `X-1234567-L`
+- **When** it is scanned
+- **Then** there is one validated `NIE`; with `X1234567A` it has `validated: false`
+- **Test:** No test yet
+
+#### DET-14 · CIF
+
+- **Given** each of `B12345674`, `B-12345674`, `P1234567D`, `G12345674`, `G1234567D`
+- **When** it is scanned
+- **Then** there is one validated `CIF`
+- **Test:** No test yet
+
+#### DET-15 · CIF with the wrong control
+
+- **Given** each of `B12345675` (wrong digit), `B1234567D` and `P12345674` (wrong form)
+- **When** it is scanned
+- **Then** there is one `CIF` with `validated: false`
+- **Test:** No test yet
+
+#### DET-16 · VAT prefix
+
+- **Given** the text `ES12345678Z`
+- **When** it is scanned
+- **Then** there is one validated `NIF`, from 2 to 11
+- **Test:** No test yet
+
+### IBAN
+
+#### DET-20 · Ways of writing a Spanish IBAN
+
+- **Given** each of `ES9121000418450200051332`, `ES91 2100 0418 4502 0005 1332`,
+  `ES91-2100-0418-4502-0005-1332`
+- **When** it is scanned
+- **Then** there is one validated `IBAN` covering the whole value, and nothing else
+- **Test:** No test yet
+
+#### DET-21 · Spanish IBAN with wrong check digits
+
+- **Given** the text `ES90 2100 0418 4502 0005 1332`
+- **When** it is scanned
+- **Then** there is one `IBAN` with `validated: false`
+- **Test:** No test yet
+
+#### DET-22 · Foreign IBAN
+
+- **Given** the text `DE89 3704 0044 0532 0130 00 EUR`
+- **When** it is scanned
+- **Then** there is one validated `IBAN`, from 0 to 27; with `DE88` instead of `DE89` there is no
+  `IBAN`
+- **Test:** No test yet
+
+#### DET-23 · Account number without IBAN
+
+- **Given** each of `21000418450200051332`, `2100 0418 45 0200051332`, `2100 0418 4502 0005 1332`,
+  `2100-0418-45-0200051332`
+- **When** it is scanned
+- **Then** there is one validated `IBAN` covering the whole value
+- **Test:** No test yet
+
+#### DET-24 · Account number with wrong control digits
+
+- **Given** each of `2100 0418 46 0200051332` and `Cuenta: 21000418460200051332`
+- **When** it is scanned
+- **Then** there is one `IBAN` with `validated: false`; with `Referencia 21000418460200051332` there
+  are no entities
+- **Test:** No test yet
+
+### NAF and CUPS
+
+#### DET-30 · Ways of writing a NAF
+
+- **Given** each of `281234567840`, `28/12345678/40`, `28 12345678 40`, `28-12345678-40` and
+  `280123456742` (number below 10,000,000)
+- **When** it is scanned
+- **Then** there is one validated `NAF` covering the whole value
+- **Test:** No test yet
+
+#### DET-31 · NAF with wrong check digits
+
+- **Given** each of `28/12345678/41` and `NAF: 281234567841`
+- **When** it is scanned
+- **Then** there is one `NAF` with `validated: false`
+- **Test:** No test yet
+
+#### DET-32 · Any other 12-digit number
+
+- **Given** the text `Referencia 281234567841`
+- **When** it is scanned
+- **Then** there are no entities
+- **Test:** No test yet
+
+#### DET-33 · CUPS
+
+- **Given** each of `ES0021000000000001RK`, `ES0021000000000001RK1F`, `ES 0021 0000 0000 0001 RK 1F`
+- **When** it is scanned
+- **Then** there is one validated `CUPS` covering the whole value; with `RR` instead of `RK` it has
+  `validated: false`
+- **Test:** No test yet
+
+### Phone and email
+
+#### DET-40 · Ways of writing a phone number
+
+- **Given** each of `600000001`, `600 000 001`, `600.000.001`, `910 00 00 01`, `+34 600 000 001`,
+  `0034600000001`, `+44 20 0000 0001`
+- **When** it is scanned
+- **Then** there is one validated `PHONE` covering the whole value, prefix included
+- **Test:** No test yet
+
+#### DET-41 · Amounts are not phones
+
+- **Given** each of `612.345.678,90`, `612.345.678 €`, `612345678 EUR`
+- **When** it is scanned
+- **Then** there are no entities
+- **Test:** No test yet
+
+#### DET-42 · Email
+
+- **Given** the text `Escribe a Nombre.Apellido+renta@correo.example.com.`
+- **When** it is scanned
+- **Then** there is one validated `EMAIL`, without the final full stop
+- **Test:** No test yet
+
+### Postcode and date of birth
+
+#### DET-50 · Postcode after a label
+
+- **Given** each of `C.P. 28013`, `CP: 28013`, `Código Postal 28013`, `CODIGO POSTAL:` and `28013`
+  on the next line
+- **When** it is scanned
+- **Then** there is one validated `POSTCODE` covering only `28013`
+- **Test:** No test yet
+
+#### DET-51 · Five digits without a label
+
+- **Given** each of `Casilla 28013`, `28013 Madrid`, `TCP 28013`
+- **When** it is scanned
+- **Then** there are no entities
+- **Test:** No test yet
+
+#### DET-52 · Postcode of no province
+
+- **Given** the text `C.P. 99001`
+- **When** it is scanned
+- **Then** there is one `POSTCODE` with `validated: false`
+- **Test:** No test yet
+
+#### DET-53 · Date of birth after a label
+
+- **Given** `Fecha de nacimiento: ` followed by each of `12/03/1980`, `12-03-1980`, `12.03.1980`,
+  `1980-03-12`, `12 de marzo de 1980`; and `nacida el 12/03/1980`
+- **When** it is scanned
+- **Then** there is one validated `DATE_OF_BIRTH` covering only the date
+- **Test:** No test yet
+
+#### DET-54 · Other dates
+
+- **Given** the text `Fecha de la nómina: 30/11/2026`
+- **When** it is scanned
+- **Then** there are no entities
+- **Test:** No test yet
+
+#### DET-55 · Doubtful date of birth
+
+- **Given** `Fecha de nacimiento: ` followed by `31/02/1980` or `12/03/80`
+- **When** it is scanned
+- **Then** there is one `DATE_OF_BIRTH` with `validated: false`
+- **Test:** No test yet
+
+### Overlaps
+
+#### DET-60 · The longest match wins
+
+- **Given** the text `12345678Z@example.com`
+- **When** it is scanned
+- **Then** there is one `EMAIL` and no `NIF`
+- **Test:** No test yet
+
+#### DET-61 · Length beats validation
+
+- **Given** an invalid `IBAN` from 0 to 24 and a validated `PHONE` from 10 to 19
+- **When** the overlap is resolved
+- **Then** only the `IBAN` remains
+- **Test:** No test yet
+
+#### DET-62 · Same span
+
+- **Given** two entities with the same span, one validated; or both validated, `NIF` and `PHONE`
+- **When** the overlap is resolved
+- **Then** the validated one remains; or the `NIF`, which comes first in the glossary
+- **Test:** No test yet
+
+## Out of scope / pending
+
+- Names, addresses and organizations, and overlaps between rules and NER (phase 3, `NER`).
+- Values split across lines, and forms where the label and the value are in different table cells
+  (phase 2, `EXT`).
+- Not recognized, so **left in sight**: partly masked IBANs, a DNI without its letter or leading
+  zero, employer Social Security codes, cadastral
+  references, licence plates and passports.
+- A postcode or date of birth without a label is also left in sight.
+- If two entities overlap only in part, the end of the losing one stays in sight; the phase 3
+  verification (`VER`) must fail that document.

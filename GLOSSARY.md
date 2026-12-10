@@ -12,6 +12,7 @@ domain word is added here in the same change that introduces it.
 | **Span**                | Where an entity is: page plus start and end offsets in that page's text.                                                                                   |
 | **Candidate**           | A match found by a rule before validation.                                                                                                                 |
 | **Validated**           | A candidate whose check digit or format has been confirmed. A candidate that fails is an **invalid candidate**, still reported.                            |
+| **Label**               | Words that announce a value and confirm what it is, such as `código postal` before a postcode.                                                             |
 | **Recognizer**          | A rule that finds candidates of one entity type and validates them.                                                                                        |
 | **Detector**            | Anything that produces entities: the set of recognizers, or a NER model.                                                                                   |
 | **Overlap resolution**  | The deterministic step that turns possibly overlapping entities into a sorted, non-overlapping list.                                                       |
@@ -20,7 +21,7 @@ domain word is added here in the same change that introduces it.
 | **Key fingerprint**     | A short hash of the key, recorded in the manifest to tell which key was used without revealing it.                                                         |
 | **Dataset**             | A set of documents processed with the same key, whose tokens can be joined.                                                                                |
 | **Pseudonymization**    | Replacing identifiers with tokens that cannot be reversed without the key. The result is still personal data under the GDPR.                               |
-| **Generalization**      | Replacing a precise attribute with a coarser one (postcode → province, date of birth → age band).                                                          |
+| **Generalization**      | Replacing a precise attribute with a coarser one (postcode → province, date of birth → decade of birth).                                                   |
 | **Quasi-identifier**    | An attribute that does not identify alone but can in combination (age, town, job).                                                                         |
 | **Pipeline**            | The ordered, typed steps that turn a document into its outputs.                                                                                            |
 | **Step**                | One pure function of the pipeline.                                                                                                                         |

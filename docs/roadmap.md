@@ -22,12 +22,12 @@ src/
     token.ts               # Token (value object), token format
     recognizers/           # validated rules: nif.ts, iban.ts, naf.ts, cups.ts, phone.ts, email.ts…
     overlap.ts             # resolving overlapping detections
-    generalize.ts          # postcode → province, birth date → age band, amount → bracket
+    generalize.ts          # postcode → province, birth date → decade of birth
   application/             # use cases and ports; depends only on domain
-    ports.ts               # TextExtractor, Ocr, EntityDetector, DocumentClassifier, KeyStore, OutputWriter
+    ports.ts               # TextExtractor, Ocr, EntityDetector, DocumentClassifier, KeyStore, OutputWriter, Hasher
     pipeline.ts            # typed steps and their composition (ADR 0003)
     manifest.ts            # run manifest
-    anonymize-document.ts  # the use case
+    anonymize-documents.ts # the use case
   adapters/
     inbound/
       cli/                 # `anonymizer run <input> <output>`
@@ -88,7 +88,7 @@ Makefile                   # project commands (dev, test, lint, check, run…)
 ### Phase 3 · NER and verification
 
 - ONNX NER adapter for names, addresses and organizations, fixed model revision and hash.
-- Overlap resolution between rules and NER (ADR 0005).
+- Overlap resolution between rules and NER (ADR 0005); among rules it comes in phase 1.
 - Verification step: re-scan the output and fail if any known value survived.
 - Specs: `NER`, `VER`.
 

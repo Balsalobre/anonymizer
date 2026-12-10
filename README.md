@@ -9,7 +9,7 @@ Feed it a tax return, a payslip, a bank statement or any other PDF, and it produ
   (`<NIF_7f3a91c2e05d>`, `<PERSON_2c91e0b4a7f3>`), and
 - a **JSON report** with the document class, the entities found (type, position and token, never
   the original value) and the useful fields already generalized (province instead of postcode,
-  age band instead of date of birth).
+  decade of birth instead of date of birth).
 
 The same person gets the same token in every document of a dataset, so a tax return and a
 payslip can still be joined, without anyone knowing whose they are.

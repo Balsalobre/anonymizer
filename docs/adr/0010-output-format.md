@@ -23,7 +23,7 @@ phase 7 and the LLM in phase 8). It must never contain original values.
 
 - `name.md`: the text, page by page, with each entity replaced by its token.
 - `name.json`: document class and how it was decided; entities as `{type, page, start, end,
-  token, source: rule|ner, validated}`, never the original value; class-specific fields,
+  token or generalized, source: rule|ner, validated}`, never the original value; class-specific fields,
   generalized.
 - `name.manifest.json`: what produced the output (ADR 0003).
 

@@ -34,6 +34,8 @@ primary detector.
   pinned by revision and SHA-256, run with a fixed thread count. Model choice and licence are
   settled in the phase 3 spec after comparing candidates on the synthetic fixtures.
 - **Overlap resolution** (domain code): when spans overlap, validated rules win over NER; among
+  rules, the longer span wins, then the validated one, so that a short match never exposes the
+  rest of a longer value; among
   NER spans, the longer span wins, then the higher score; ties are broken by type order. The
   result is a sorted, non-overlapping list.
 - **Verification**: after replacement, every detected original value is searched for again in

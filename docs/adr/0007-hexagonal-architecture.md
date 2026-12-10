@@ -29,7 +29,8 @@ Node fallback from ADR 0001).
 - `src/main.ts`: the only module that imports adapters and wires them.
 
 Ports exist only at real boundaries: `TextExtractor`, `Ocr`, `EntityDetector`,
-`DocumentClassifier`, `KeyStore`, `OutputWriter`.
+`DocumentClassifier`, `KeyStore`, `OutputWriter` and `Hasher` (HMAC and SHA-256, which the domain
+cannot import).
 
 **dependency-cruiser** encodes these rules and runs in `make check` and CI; a violation fails
 the build.

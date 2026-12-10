@@ -1,0 +1,168 @@
+# Pipeline, outputs and manifest
+
+- **Code:** PIP
+- **Status:** approved
+- **Last reviewed:** 2026-12-10
+
+## Goal
+
+Turn documents into anonymized Markdown, a JSON report and a manifest, with the same output for the
+same input every time (ADR 0003, ADR 0010).
+
+## Rules
+
+### Steps
+
+1. Extract the text. In phase 1, a `.txt` or `.md` file in UTF-8 is a document with one page. A
+   byte order mark at the start is dropped.
+2. Detect entities and resolve overlaps (`DET`).
+3. Replace them (`PSE`, `GEN`).
+4. Build the three outputs.
+
+All documents go through steps 1 to 4 **before anything is written**, because a collision (`PSE`)
+must fail the whole run.
+
+### Failures
+
+- A **document** that fails is reported and the others continue:
+  - `renta.txt: not valid UTF-8`
+  - `nomina-12345678Z.txt: the file name contains personal data; rename the file`. Outputs keep the
+    input's name, so it is scanned like the text.
+- The whole **run** fails, with nothing written, on a token collision or when two inputs would write
+  the same file: `renta.txt and renta.md would both write renta.md`
+- No message contains a value found inside a document.
+
+### Outputs
+
+For `renta.txt`, in the output folder. Files from an earlier run are overwritten.
+
+- **`renta.md`**: the text with its entities replaced, and nothing added.
+- **`renta.json`**: the report. Each entity has either `token` or `generalized`. `start` and `end`
+  are positions in the **original** text.
+- **`renta.manifest.json`**: what produced the output. `generatedAt` is the only field that changes
+  between two runs on the same input.
+
+JSON has sorted keys, two-space indentation and a final line break.
+
+```json
+{
+  "entities": [
+    {
+      "end": 14,
+      "page": 1,
+      "source": "rule",
+      "start": 5,
+      "token": "<NIF_6daa784a6ada>",
+      "type": "NIF",
+      "validated": true
+    },
+    {
+      "end": 25,
+      "generalized": "Madrid",
+      "page": 1,
+      "source": "rule",
+      "start": 20,
+      "type": "POSTCODE",
+      "validated": true
+    }
+  ],
+  "schemaVersion": 1
+}
+```
+
+```json
+{
+  "configuration": {},
+  "generatedAt": "2026-12-10T09:00:00.000Z",
+  "inputSha256": "…64 hex characters…",
+  "keyFingerprint": "630dcd2966c4",
+  "models": [],
+  "ruleSetVersion": 1,
+  "schemaVersion": 1,
+  "toolVersion": "0.0.0"
+}
+```
+
+- `inputSha256` is the hash of the file's bytes, before anything is dropped.
+- `ruleSetVersion` goes up whenever a change in the rules can change an output.
+- `toolVersion` is the version in `package.json`.
+
+## Scenarios
+
+### PIP-01 · Golden files
+
+- **Given** a synthetic text with at least one entity of every phase 1 type, the test key and a
+  fixed time
+- **When** it is processed
+- **Then** the three outputs match the files in `test/golden/`, byte for byte
+- **Test:** No test yet
+
+### PIP-02 · Same input, same output
+
+- **Given** one document processed twice, at different times
+- **When** the outputs are compared
+- **Then** they are identical except for `generatedAt`
+- **Test:** No test yet
+
+### PIP-03 · No original value in the output
+
+- **Given** the document of PIP-01
+- **When** it is processed
+- **Then** none of its entities' original values is in any of the three outputs
+- **Test:** No test yet
+
+### PIP-04 · Nothing to replace
+
+- **Given** a text without personal data, and an empty file
+- **When** they are processed
+- **Then** the Markdown equals the text and the report has `"entities": []`
+- **Test:** No test yet
+
+### PIP-05 · One document fails
+
+- **Given** `a.txt` in UTF-8 and `b.txt`, which is not
+- **When** they are processed
+- **Then** `a` has its three outputs, `b` has none, and `b.txt: not valid UTF-8` is reported
+- **Test:** No test yet
+
+### PIP-06 · Byte order mark
+
+- **Given** a file that starts with a byte order mark, then `12345678Z`
+- **When** it is processed
+- **Then** the NIF goes from 0 to 9 and the Markdown has no byte order mark
+- **Test:** No test yet
+
+### PIP-07 · Two inputs, one output
+
+- **Given** `renta.txt` and `renta.md`
+- **When** they are processed
+- **Then** the run fails with the message above and nothing is written
+- **Test:** No test yet
+
+### PIP-08 · Outputs that clash with a manifest
+
+- **Given** `renta.txt` and `renta.manifest.txt`, which both write `renta.manifest.json`
+- **When** they are processed
+- **Then** the run fails and nothing is written
+- **Test:** No test yet
+
+### PIP-09 · Personal data in the file name
+
+- **Given** a file called `nomina-12345678Z.txt`
+- **When** it is processed
+- **Then** that document fails with the message above and has no outputs
+- **Test:** No test yet
+
+### PIP-10 · The manifest identifies the input
+
+- **Given** two files that differ in one byte
+- **When** they are processed
+- **Then** their `inputSha256` differ, and neither manifest contains the key
+- **Test:** No test yet
+
+## Out of scope / pending
+
+- Document class and its fields in the report (phase 6), and page marks in the Markdown (phase 2).
+- The verification step (phase 3, `VER`).
+- A person's name in a file name is not detected until phase 3.
+- `inputSha256` lets someone who already has the original confirm that it is the same file.
