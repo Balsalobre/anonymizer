@@ -14,13 +14,15 @@ Feed it a tax return, a payslip, a bank statement or any other PDF, and it produ
 The same person gets the same token in every document of a dataset, so a tax return and a
 payslip can still be joined, without anyone knowing whose they are.
 
-> **Status:** design phase. Nothing is implemented yet; see the [roadmap](docs/roadmap.md) and
+> **Status:** phase 0 done: development environment, checks, CI and a spike that settled the
+> runtime and the network design. No anonymization yet; see the [roadmap](docs/roadmap.md) and
 > the [architecture decisions](docs/adr/README.md).
 
 ## Principles
 
-- **Nothing leaves your computer.** The container that reads documents has no network at all.
-  Not "we promise not to send it": Docker gives it no route out.
+- **Nothing leaves your computer.** The container that reads documents has no route to the
+  internet. Not "we promise not to send it": Docker gives it no way out
+  ([ADR 0012](docs/adr/0012-stock-proxy-in-front-of-an-isolated-worker.md)).
 - **Deterministic.** Same input, same key and same model versions give byte-for-byte the same
   output. Every run writes a manifest that says exactly what produced it.
 - **Explainable detection.** Validated rules first (Spanish DNI/NIE check letter, IBAN mod 97,

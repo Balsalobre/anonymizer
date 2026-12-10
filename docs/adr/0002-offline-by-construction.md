@@ -1,6 +1,8 @@
 # ADR 0002 · Offline by construction: no network for whatever reads documents
 
-- **Status:** Accepted (2026-12-10). Proposed 2026-12-09.
+- **Status:** Superseded by [ADR 0012](0012-stock-proxy-in-front-of-an-isolated-worker.md)
+  (2026-12-10), after [spike 0001](../spikes/0001-onnx-and-network.md) showed that the gateway
+  can reach the internet on Docker Desktop. Accepted 2026-12-10, proposed 2026-12-09.
 - **Related:** [ADR 0009](0009-development-in-containers.md), spec `NET` (phase 4).
 
 ## Context

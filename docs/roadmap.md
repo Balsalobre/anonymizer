@@ -63,6 +63,8 @@ Makefile                   # project commands (dev, test, lint, check, run…)
   the no-egress network of ADR 0002 blocks outbound traffic while still publishing the web port
   on `127.0.0.1`. If the native ONNX Runtime fails under Bun, the spike tries the WASM backend
   next (ADR 0001). The result confirms or changes ADRs 0001, 0002 and 0005.
+  **Done:** [spike 0001](spikes/0001-onnx-and-network.md) confirmed ADR 0001 and replaced
+  ADR 0002 with ADR 0012.
 - ADR 0011: Biome for linting and formatting. Planned ADR: PDF library.
 
 ### Phase 1 · Domain and rule-based detection on plain text
@@ -93,7 +95,8 @@ Makefile                   # project commands (dev, test, lint, check, run…)
 ### Phase 4 · Local web and offline guarantee → **v0.1**
 
 - `Bun.serve` on `127.0.0.1`: upload, original next to anonymized, entities highlighted.
-- Worker without network (ADR 0002), smoke test that proves no egress.
+- Worker on an internal network behind a stock proxy (ADR 0012), smoke test that proves no
+  egress.
 - Release `v0.1.0` and write-up #1 (anonymization).
 - Specs: `WEB`, `NET`.
 

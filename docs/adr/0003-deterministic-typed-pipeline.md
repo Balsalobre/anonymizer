@@ -20,7 +20,7 @@ entities, resolve overlaps, pseudonymize, generalize, verify, write. We want to:
 1. **A workflow engine** (Temporal, Inngest, Restate).
    - ✔ Retries, durability, a UI.
    - ✘ Built for long-running distributed processes. Extra services that would also need network
-     isolation (ADR 0002). Too much for a local batch job.
+     isolation (ADR 0012). Too much for a local batch job.
 2. **Effect-TS.**
    - ✔ Typed errors, resource safety, composable pipelines.
    - ✘ Steep learning curve; the project would be about Effect rather than anonymization.
