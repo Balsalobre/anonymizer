@@ -6,7 +6,7 @@ without exposing who they belong to.
 Feed it a tax return, a payslip, a bank statement or any other PDF, and it produces:
 
 - an **anonymized Markdown** version, where every personal datum is replaced by a stable token
-  (`<NIF_7f3a91c2>`, `<PERSON_2c91e0b4>`), and
+  (`<NIF_7f3a91c2e05d>`, `<PERSON_2c91e0b4a7f3>`), and
 - a **JSON report** with the document class, the entities found (type, position and token, never
   the original value) and the useful fields already generalized (province instead of postcode,
   age band instead of date of birth).

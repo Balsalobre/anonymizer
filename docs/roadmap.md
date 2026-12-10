@@ -62,7 +62,7 @@ Makefile                   # project commands (dev, test, lint, check, run…)
   the no-egress network of ADR 0002 blocks outbound traffic while still publishing the web port
   on `127.0.0.1`. If the native ONNX Runtime fails under Bun, the spike tries the WASM backend
   next (ADR 0001). The result confirms or changes ADRs 0001, 0002 and 0005.
-- Planned ADRs: linter and formatter (Biome vs ESLint + Prettier), PDF library.
+- ADR 0011: Biome for linting and formatting. Planned ADR: PDF library.
 
 ### Phase 1 · Domain and rule-based detection on plain text
 - Domain model: Entity, Span, Token, Document.

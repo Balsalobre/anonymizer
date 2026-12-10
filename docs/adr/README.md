@@ -17,6 +17,7 @@ File names: `NNNN-short-title.md`.
 | [0008](0008-synthetic-fixtures-only.md) | Synthetic fixtures only: no real document ever enters git | Accepted |
 | [0009](0009-development-in-containers.md) | Development in containers, commands in a Makefile | Accepted |
 | [0010](0010-output-format.md) | Output: anonymized Markdown plus a JSON report | Accepted |
+| [0011](0011-biome-for-lint-and-format.md) | Biome for linting and formatting | Accepted |
 
-Planned (see the [roadmap](../roadmap.md)): linter and formatter, PDF library, OCR engine,
+Planned (see the [roadmap](../roadmap.md)): PDF library, OCR engine,
 analytical store, LLM runtime and model.
