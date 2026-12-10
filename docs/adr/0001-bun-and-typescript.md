@@ -4,6 +4,7 @@
 - **Related:** [ADR 0005](0005-layered-detection.md), [ADR 0009](0009-development-in-containers.md).
 
 ## Context
+
 The tool reads documents, detects personal data with rules and small ML models, and writes text
 and JSON. It must run fully offline, be easy to test, and be explained step by step in public
 write-ups. The author is fluent in TypeScript.
@@ -13,6 +14,7 @@ are in Python, while the JavaScript side has transformers.js, which runs Hugging
 exported to ONNX.
 
 ## Options
+
 1. **Python** (Presidio + spaCy + PyMuPDF).
    - ✔ Mature PII recognizers, Spanish models, real PDF redaction.
    - ✘ Much of the work would be configuring Presidio rather than understanding detection.
@@ -27,10 +29,12 @@ exported to ONNX.
      implements but which is less proven. This is the main risk.
 
 ## Decision
+
 **Option 3: Bun + TypeScript**, with `strict` TypeScript. The phase 0 spike must prove that the
 NER model runs under Bun in the container with repeatable output.
 
 **Fallbacks, in order:**
+
 1. **WebAssembly backend.** transformers.js on `onnxruntime-web` (WASM) inside the same Bun
    process. No native addon, so no Node-API risk; single-threaded, so repeatable by
    construction. Slower, which is acceptable for a few documents on CPU.
@@ -41,6 +45,7 @@ The hexagonal design (ADR 0007) keeps either change local to `adapters/outbound/
 `adapters/outbound/classifier`.
 
 ## Consequences
+
 - Detection rules are written by hand (ADR 0005). That is more work than enabling Presidio, and
   also the point: every rule is visible, tested and explainable.
 - One runtime for CLI, web and tests.

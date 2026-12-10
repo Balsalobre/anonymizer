@@ -31,7 +31,7 @@ payslip can still be joined, without anyone knowing whose they are.
 ## Pseudonymized is not anonymous
 
 Replacing identifiers with keyed tokens is **pseudonymization**: under the GDPR the result is
-still personal data while someone holds the key. This tool pseudonymizes *and* generalizes to
+still personal data while someone holds the key. This tool pseudonymizes _and_ generalizes to
 lower the risk of re-identification, and says so plainly in its reports. Read
 [ADR 0004](docs/adr/0004-pseudonymization-with-keyed-tokens.md) before relying on it.
 

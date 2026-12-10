@@ -5,6 +5,7 @@
   [ADR 0005](0005-layered-detection.md), specs `PIP`.
 
 ## Context
+
 Anonymization is a sequence of transformations: extract text, classify the document, detect
 entities, resolve overlaps, pseudonymize, generalize, verify, write. We want to:
 
@@ -15,6 +16,7 @@ entities, resolve overlaps, pseudonymize, generalize, verify, write. We want to:
 - add or swap a step (OCR, classifier) without touching the others.
 
 ## Options
+
 1. **A workflow engine** (Temporal, Inngest, Restate).
    - ✔ Retries, durability, a UI.
    - ✘ Built for long-running distributed processes. Extra services that would also need network
@@ -29,6 +31,7 @@ entities, resolve overlaps, pseudonymize, generalize, verify, write. We want to:
    - ✘ We write the small amount of plumbing ourselves.
 
 ## Decision
+
 **Option 3.** Rules that make the pipeline deterministic:
 
 - Steps are pure given their inputs; the only inputs are the document, the key, the
@@ -42,6 +45,7 @@ entities, resolve overlaps, pseudonymize, generalize, verify, write. We want to:
   version, model ids with revision and SHA-256, and the key's fingerprint (never the key).
 
 ## Consequences
+
 - Golden-file tests: same input + test key → byte-for-byte expected output.
 - Changing a rule or a model changes the manifest, and the golden diff shows exactly what moved.
 - Errors are values (`Result`), not exceptions, at step boundaries: a document that fails is

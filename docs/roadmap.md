@@ -4,11 +4,11 @@ Work goes **phase by phase**. Each phase starts with its specs (and ADRs when a 
 needed), is built test-first, and ends with `make check` green and a review before the next one
 starts. Three releases close the three parts of the project; each comes with a write-up.
 
-| Release | Theme | Phases |
-|---|---|---|
-| **v0.1** | Anonymize: rules, NER, pseudonymization, CLI and local web, all offline | 0–4 |
-| **v0.2** | Read any document: OCR for scanned PDFs and document classification | 5–6 |
-| **v0.3** | Use the data: analysis of anonymized documents and a local LLM | 7–8 |
+| Release  | Theme                                                                   | Phases |
+| -------- | ----------------------------------------------------------------------- | ------ |
+| **v0.1** | Anonymize: rules, NER, pseudonymization, CLI and local web, all offline | 0–4    |
+| **v0.2** | Read any document: OCR for scanned PDFs and document classification     | 5–6    |
+| **v0.3** | Use the data: analysis of anonymized documents and a local LLM          | 7–8    |
 
 ## Target structure
 
@@ -54,6 +54,7 @@ Makefile                   # project commands (dev, test, lint, check, run…)
 ## Phases
 
 ### Phase 0 · Foundations
+
 - Dev environment in containers (ADR 0009): pinned `oven/bun` image, `compose.yaml`, `Makefile`.
 - TypeScript strict, `bun test`, lint and format, dependency-cruiser rules (ADR 0007), CI on
   GitHub Actions with actions pinned by SHA, Dependabot.
@@ -65,6 +66,7 @@ Makefile                   # project commands (dev, test, lint, check, run…)
 - ADR 0011: Biome for linting and formatting. Planned ADR: PDF library.
 
 ### Phase 1 · Domain and rule-based detection on plain text
+
 - Domain model: Entity, Span, Token, Document.
 - Validated recognizers: NIF/NIE/CIF, IBAN, Social Security number (NAF), CUPS, phone, email,
   postcode, dates.
@@ -75,41 +77,48 @@ Makefile                   # project commands (dev, test, lint, check, run…)
   `CLI`.
 
 ### Phase 2 · PDF with a text layer and synthetic fixtures
+
 - Text extraction with positions, reading order, per-page output.
 - Synthetic generator: tax return (Modelo 100-like) and payslip, with valid check digits.
 - CI guard: a PDF outside `test/fixtures/` fails the build.
 - Specs: `EXT` (extraction), `FIX` (fixtures).
 
 ### Phase 3 · NER and verification
+
 - ONNX NER adapter for names, addresses and organizations, fixed model revision and hash.
 - Overlap resolution between rules and NER (ADR 0005).
 - Verification step: re-scan the output and fail if any known value survived.
 - Specs: `NER`, `VER`.
 
 ### Phase 4 · Local web and offline guarantee → **v0.1**
+
 - `Bun.serve` on `127.0.0.1`: upload, original next to anonymized, entities highlighted.
 - Worker without network (ADR 0002), smoke test that proves no egress.
 - Release `v0.1.0` and write-up #1 (anonymization).
 - Specs: `WEB`, `NET`.
 
 ### Phase 5 · OCR for scanned documents
+
 - Detect pages without a text layer; Tesseract with Spanish data, fixed version.
 - Synthetic "scanned" fixtures (rasterized PDFs, with noise).
 - Planned ADR: OCR engine (tesseract.js vs native binary).
 - Specs: `OCR`.
 
 ### Phase 6 · Document classification → **v0.2**
+
 - Fingerprints first, zero-shot NLI model next (ADR 0006); class-specific field extraction.
 - Release `v0.2.0` and write-up #2 (reading any document).
 - Specs: `CLS`.
 
 ### Phase 7 · Analysis of anonymized data
+
 - Load JSON reports into a local analytical store and answer questions across documents
   (e.g. tax return vs payslips: withholdings, effective tax rate, year over year).
 - Planned ADR: analytical store (DuckDB vs SQLite vs plain TS).
 - Specs: `ANA`.
 
 ### Phase 8 · Local LLM → **v0.3**
+
 - Ollama in its own container without egress; the LLM only ever sees anonymized output.
 - Use cases to decide in the phase spec: question answering over anonymized documents, review
   of doubtful detections.
@@ -117,6 +126,7 @@ Makefile                   # project commands (dev, test, lint, check, run…)
 - Planned ADR: LLM runtime and model. Specs: `LLM`.
 
 ## Out of scope (for now)
+
 - Re-identification service or anything that reverses tokens for third parties.
 - Redacted PDF output (removing text from the original PDF).
 - DOCX/XLSX input.

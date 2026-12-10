@@ -5,6 +5,7 @@
   specs `DET` and `NER`.
 
 ## Context
+
 Personal data in Spanish administrative documents comes in two shapes:
 
 - **Structured identifiers** with a check digit or fixed format: NIF/NIE (check letter, mod 23),
@@ -13,6 +14,7 @@ Personal data in Spanish administrative documents comes in two shapes:
   descriptions of a bank statement.
 
 ## Options
+
 1. **Rules only.** Deterministic and explainable, but blind to names in free text.
 2. **NER model only.** Catches names, but misses or mislabels identifiers that a checksum gets
    right every time, and cannot tell a valid DNI from a random number.
@@ -21,6 +23,7 @@ Personal data in Spanish administrative documents comes in two shapes:
    then a deterministic overlap resolution.
 
 ## Decision
+
 **Option 4.** The LLM is kept for later, for review of doubtful cases (phase 8), never as the
 primary detector.
 
@@ -37,6 +40,7 @@ primary detector.
   the output; finding one fails the document.
 
 ## Consequences
+
 - Recall on names depends on the model; the write-ups will measure it on synthetic data and say
   so honestly.
 - The NER model adds a few hundred MB to the image and seconds per document on CPU.

@@ -4,6 +4,7 @@
 - **Related:** [ADR 0003](0003-deterministic-typed-pipeline.md), specs `PSE` and `GEN`.
 
 ## Context
+
 After detection, each personal datum has to be replaced. The output must stay useful for
 analysis (phase 7): we want to join a tax return with the payslips of the same person, and keep
 coarse attributes such as province or age band.
@@ -13,6 +14,7 @@ as long as additional information (here, the key) allows re-identification. Only
 no longer be linked to a person, by any reasonably likely means, is anonymous.
 
 ## Options
+
 1. **Suppression:** replace with a label (`[NIF]`).
    - ✔ Irreversible and simple.
    - ✘ Documents of the same person can no longer be joined.
@@ -26,10 +28,11 @@ no longer be linked to a person, by any reasonably likely means, is anonymous.
    - ✘ Whoever holds the key can confirm a guess. Losing the key only breaks future linkage.
 
 ## Decision
+
 **Option 3, combined with generalization.**
 
 - Token format: `<TYPE_xxxxxxxxxxxx>`, 12 hex characters (48 bits) of the HMAC. By the birthday
-  bound, the chance of a collision among *n* distinct values of one type is about n²/2⁴⁹:
+  bound, the chance of a collision among _n_ distinct values of one type is about n²/2⁴⁹:
   roughly 2 × 10⁻⁷ for 10,000 values. With 8 hex characters (32 bits) it would be about 1 %,
   and a collision can only be fixed by changing the key, which breaks linkage.
 - A collision between two different values of the same type **within one run** is detected and
@@ -45,6 +48,7 @@ no longer be linked to a person, by any reasonably likely means, is anonymous.
   otherwise.
 
 ## Consequences
+
 - Reports and documentation call the output **pseudonymized**, never "anonymous".
 - Re-identification risk from combined attributes (rare job + small town + exact salary) is
   reduced, not removed. Formal k-anonymity is out of scope.

@@ -4,6 +4,7 @@
 - **Related:** [ADR 0009](0009-development-in-containers.md), spec `NET` (phase 4).
 
 ## Context
+
 The whole value of the tool is that tax returns, payslips and bank statements never leave the
 user's computer. "The code does not call the network" is a promise that a dependency update can
 break silently (telemetry, model downloads at runtime, a logging library). We want a guarantee
@@ -14,13 +15,14 @@ drop a file. The web needs a port; a container with a published port normally al
 access.
 
 ## Options
+
 1. **Trust the code.** No container isolation; review dependencies.
    - ✘ Not a guarantee. Exactly what we want to avoid.
 2. **CLI with `network_mode: none`; web in a normal container.**
    - ✔ Absolute guarantee for the CLI.
    - ✘ The web container receives the documents and has full outbound access.
-3. **CLI with `network_mode: none`; web split in two containers:** a *worker* that reads
-   documents on an `internal: true` network (no route out), and a *gateway* that serves the UI
+3. **CLI with `network_mode: none`; web split in two containers:** a _worker_ that reads
+   documents on an `internal: true` network (no route out), and a _gateway_ that serves the UI
    on `127.0.0.1` and relays files to the worker. The gateway's network has IP masquerading
    disabled (`com.docker.network.bridge.enable_ip_masquerade: "false"`), so it can accept
    connections on the published port but cannot open connections to the internet.
@@ -31,6 +33,7 @@ access.
    - ✘ Socket sharing between containers is awkward on Docker Desktop for Windows.
 
 ## Decision
+
 **Option 3.** The CLI always runs with `network_mode: none`. The web runs as gateway + worker as
 described. Model weights are **downloaded at build time**, pinned by revision and SHA-256, never
 at runtime.
@@ -44,6 +47,7 @@ a WSL2 virtual machine with its own network layer, so the masquerade-off behavio
 taken for granted from Linux documentation.
 
 ## Consequences
+
 - A smoke test (spec `NET`) runs an outbound request from inside each container and expects it
   to fail. It runs in CI: the guarantee is tested, not assumed.
 - The port is bound to `127.0.0.1` only, never `0.0.0.0`: nobody else on the LAN can reach it.

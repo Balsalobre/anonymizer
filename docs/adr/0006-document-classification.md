@@ -4,11 +4,13 @@
 - **Related:** [ADR 0005](0005-layered-detection.md), spec `CLS` (phase 6).
 
 ## Context
+
 The tool is generic, but knowing the document class (tax return, payslip, bank statement,
 utility bill, other) lets the pipeline extract class-specific fields (for example the boxes of a
 tax return) and apply class-specific generalization. New classes should be cheap to add.
 
 ## Options
+
 1. **Fingerprints only:** keywords and layouts per class ("Modelo 100", "AEAT", "Liquidación de
    haberes"…). Deterministic and exact, but every unknown layout falls into `other`.
 2. **Trained classifier:** local embeddings + logistic regression or k-NN on synthetic examples.
@@ -18,11 +20,13 @@ tax return) and apply class-specific generalization. New classes should be cheap
 5. **Fingerprints, then zero-shot** when no fingerprint matches.
 
 ## Decision
+
 **Option 5.** Fingerprints decide when they match (confidence `rule`). Otherwise the zero-shot
 model picks a label if its score passes a threshold set in the spec; below it, the class is
 `other`. Adding a class means adding a label description and, optionally, fingerprints.
 
 ## Consequences
+
 - The JSON report records how the class was decided (`rule` or `model` with score).
 - The threshold is tuned on synthetic fixtures and recorded in the manifest.
 - A trained classifier remains a possible later experiment; the `DocumentClassifier` port does
