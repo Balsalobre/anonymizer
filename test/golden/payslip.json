@@ -1,0 +1,113 @@
+{
+  "entities": [
+    {
+      "end": 109,
+      "page": 1,
+      "source": "rule",
+      "start": 100,
+      "token": "<CIF_ada095935ef6>",
+      "type": "CIF",
+      "validated": true
+    },
+    {
+      "end": 166,
+      "page": 1,
+      "source": "rule",
+      "start": 156,
+      "token": "<NIF_6daa784a6ada>",
+      "type": "NIF",
+      "validated": true
+    },
+    {
+      "end": 190,
+      "page": 1,
+      "source": "rule",
+      "start": 181,
+      "token": "<NIE_a307c07c8a47>",
+      "type": "NIE",
+      "validated": true
+    },
+    {
+      "end": 222,
+      "generalized": "1980-1989",
+      "page": 1,
+      "source": "rule",
+      "start": 212,
+      "type": "DATE_OF_BIRTH",
+      "validated": true
+    },
+    {
+      "end": 252,
+      "page": 1,
+      "source": "rule",
+      "start": 238,
+      "token": "<NAF_ac992c024339>",
+      "type": "NAF",
+      "validated": true
+    },
+    {
+      "end": 273,
+      "generalized": "Madrid",
+      "page": 1,
+      "source": "rule",
+      "start": 268,
+      "type": "POSTCODE",
+      "validated": true
+    },
+    {
+      "end": 295,
+      "page": 1,
+      "source": "rule",
+      "start": 284,
+      "token": "<PHONE_4fb5ae0f264b>",
+      "type": "PHONE",
+      "validated": true
+    },
+    {
+      "end": 323,
+      "page": 1,
+      "source": "rule",
+      "start": 304,
+      "token": "<EMAIL_f9d128b60f0e>",
+      "type": "EMAIL",
+      "validated": true
+    },
+    {
+      "end": 366,
+      "page": 1,
+      "source": "rule",
+      "start": 346,
+      "token": "<CUPS_b2a9c55bd42e>",
+      "type": "CUPS",
+      "validated": true
+    },
+    {
+      "end": 391,
+      "page": 1,
+      "source": "rule",
+      "start": 382,
+      "token": "<NIF_64dcea40ea55>",
+      "type": "NIF",
+      "validated": false
+    },
+    {
+      "end": 524,
+      "page": 1,
+      "source": "rule",
+      "start": 495,
+      "token": "<IBAN_3fd012231a0c>",
+      "type": "IBAN",
+      "validated": true
+    },
+    {
+      "end": 575,
+      "page": 1,
+      "source": "rule",
+      "start": 552,
+      "token": "<IBAN_3fd012231a0c>",
+      "type": "IBAN",
+      "validated": true
+    }
+  ],
+  "schemaVersion": 1
+}

@@ -29,7 +29,9 @@ domain word is added here in the same change that introduces it.
 | **Quasi-identifier**    | An attribute that does not identify alone but can in combination (age, town, job).                                                                         |
 | **Pipeline**            | The ordered, typed steps that turn a document into its outputs.                                                                                            |
 | **Step**                | One pure function of the pipeline.                                                                                                                         |
+| **Report**              | The JSON output: which entities a document had, where, and what replaced each one.                                                                         |
 | **Manifest**            | The record of what produced an output: input hash, versions, configuration, models, key fingerprint.                                                       |
 | **Verification**        | The final step that searches the output for any original value and fails the document if one survived.                                                     |
 | **Fingerprint (class)** | A keyword or layout feature that identifies a document class without a model.                                                                              |
 | **Fixture**             | A synthetic document used in tests. Never a real one.                                                                                                      |
+| **Golden file**         | The expected output for a fixture, compared byte for byte.                                                                                                 |

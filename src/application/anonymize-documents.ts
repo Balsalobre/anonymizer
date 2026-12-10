@@ -1,0 +1,62 @@
+import { chooseReplacements } from "../domain/replacement.ts";
+import { err, ok, type Result } from "../domain/result.ts";
+import type { RunOptions } from "./manifest.ts";
+import { findClash } from "./output-names.ts";
+import { buildOutputs, type InputFile, scan } from "./pipeline.ts";
+import type { Hasher, OutputWriter, TextExtractor } from "./ports.ts";
+
+export interface Dependencies {
+  readonly extractor: TextExtractor;
+  readonly hasher: Hasher;
+  readonly writer: OutputWriter;
+}
+
+export type DocumentResult =
+  | {
+      readonly status: "done";
+      readonly name: string;
+      readonly entities: number;
+      readonly notValidated: number;
+    }
+  | { readonly status: "failed"; readonly name: string; readonly reason: string };
+
+/** The whole run failed and nothing was written. */
+export interface RunFailure {
+  readonly message: string;
+}
+
+/**
+ * Anonymizes the documents of a run. Nothing is written until all of them have been processed,
+ * because a token collision between any two fails the whole run.
+ */
+export async function anonymizeDocuments(
+  inputs: readonly InputFile[],
+  { extractor, hasher, writer }: Dependencies,
+  options: RunOptions,
+): Promise<Result<readonly DocumentResult[], RunFailure>> {
+  const clash = findClash(inputs.map(({ name }) => name));
+  if (clash !== undefined) return err({ message: clash });
+
+  const scans = inputs.map((input) => ({ name: input.name, result: scan(input, extractor) }));
+  const scanned = scans.flatMap(({ result }) => (result.ok ? [result.value] : []));
+
+  const replacements = chooseReplacements(
+    scanned.flatMap(({ entities }) => entities),
+    (value) => hasher.hmacSha256(options.key, value),
+  );
+  if (!replacements.ok) return err({ message: replacements.error.message });
+
+  const outputs = scanned.flatMap((document) =>
+    buildOutputs(document, replacements.value, hasher, options),
+  );
+  for (const output of outputs) await writer.write(output);
+
+  return ok(
+    scans.map(({ name, result }): DocumentResult => {
+      if (!result.ok) return { status: "failed", name, reason: result.error };
+      const { entities } = result.value;
+      const notValidated = entities.filter(({ validated }) => !validated).length;
+      return { status: "done", name, entities: entities.length, notValidated };
+    }),
+  );
+}

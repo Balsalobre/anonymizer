@@ -1,3 +1,6 @@
+import type { Document } from "../domain/document.ts";
+import type { Result } from "../domain/result.ts";
+
 /** The secret behind the tokens: 32 bytes (ADR 0004). */
 export type Key = Uint8Array;
 
@@ -5,4 +8,18 @@ export type Key = Uint8Array;
 export interface Hasher {
   hmacSha256(key: Key, text: string): string;
   sha256(bytes: Uint8Array): string;
+}
+
+/** Turns the bytes of a file into text. The error says why it could not, for people to read. */
+export interface TextExtractor {
+  extract(bytes: Uint8Array): Result<Document, string>;
+}
+
+export interface OutputFile {
+  readonly name: string;
+  readonly content: string;
+}
+
+export interface OutputWriter {
+  write(file: OutputFile): Promise<void>;
 }

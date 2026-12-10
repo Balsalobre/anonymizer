@@ -1,0 +1,23 @@
+NÓMINA (documento sintético)
+Periodo: 01/11/2026 a 30/11/2026
+
+Empresa: Empresa Ficticia, S.L.
+CIF: B12345674
+
+Trabajador/a: Persona Ficticia Ejemplar
+NIF: 12345678-Z
+NIE anterior: X1234567L
+Fecha de nacimiento: 12/03/1980
+Nº afiliación: 28/12345678/40
+Código postal: 28013
+Teléfono: 600 000 001
+Correo: Persona@example.com
+
+CUPS de la vivienda: ES0021000000000001RK
+Representante: 12345678A (letra equivocada a propósito)
+
+Total devengado: 2.345,67 €
+Líquido a percibir: 1.789,01 €
+
+Ingreso en ES91 2100 0418 4502 0005 1332
+Cuenta en formato antiguo: 2100 0418 45 0200051332

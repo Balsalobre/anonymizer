@@ -1,7 +1,7 @@
 # Pseudonymization
 
 - **Code:** PSE
-- **Status:** approved
+- **Status:** done
 - **Last reviewed:** 2026-12-10
 
 ## Goal
@@ -101,8 +101,8 @@ The test key is the public one: bytes `00`, `01`… `1f` (ADR 0004).
 - **Given** a `Hasher` that always returns the same hash, and two documents with a different NIF each
 - **When** the run executes
 - **Then** it fails with the message above and nothing is written
-- **Test:** `src/application/pseudonymization.test.ts` › "PSE-07". That nothing is written: no test yet
-  (needs the pipeline, `PIP`)
+- **Test:** `src/application/pseudonymization.test.ts` and
+  `src/application/anonymize-documents.test.ts` › "PSE-07"
 
 ### PSE-08 · Not a collision
 
