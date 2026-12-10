@@ -1,0 +1,24 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+
+# Real documents and results never enter git (ADR 0008)
+data/
+out/
+*.local.*
+
+# Keys and secrets (ADR 0004)
+keys/
+*.key
+.env
+.env.*
+
+# Downloaded model weights (fetched by the build, pinned by hash)
+models/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

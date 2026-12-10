@@ -1,0 +1,22 @@
+# Architecture decision records
+
+Each ADR records one decision: context, options, decision and consequences. Specs say *what*
+the tool does; ADRs say *how and why*. Statuses: **Proposed**, **Accepted**, **Superseded**.
+
+File names: `NNNN-short-title.md`.
+
+| # | Decision | Status |
+|---|---|---|
+| [0001](0001-bun-and-typescript.md) | Bun and TypeScript | Accepted |
+| [0002](0002-offline-by-construction.md) | Offline by construction: no network for whatever reads documents | Accepted |
+| [0003](0003-deterministic-typed-pipeline.md) | A deterministic, typed pipeline of pure steps | Accepted |
+| [0004](0004-pseudonymization-with-keyed-tokens.md) | Pseudonymization with keyed tokens, plus generalization | Accepted |
+| [0005](0005-layered-detection.md) | Layered detection: validated rules first, local NER second | Accepted |
+| [0006](0006-document-classification.md) | Document classification: fingerprints, then zero-shot | Accepted |
+| [0007](0007-hexagonal-architecture.md) | Hexagonal architecture, checked by dependency-cruiser | Accepted |
+| [0008](0008-synthetic-fixtures-only.md) | Synthetic fixtures only: no real document ever enters git | Accepted |
+| [0009](0009-development-in-containers.md) | Development in containers, commands in a Makefile | Accepted |
+| [0010](0010-output-format.md) | Output: anonymized Markdown plus a JSON report | Accepted |
+
+Planned (see the [roadmap](../roadmap.md)): linter and formatter, PDF library, OCR engine,
+analytical store, LLM runtime and model.

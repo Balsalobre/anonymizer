@@ -1,0 +1,47 @@
+# anonymizer
+
+Remove personal data from documents **on your own machine**, so you can analyse them afterwards
+without exposing who they belong to.
+
+Feed it a tax return, a payslip, a bank statement or any other PDF, and it produces:
+
+- an **anonymized Markdown** version, where every personal datum is replaced by a stable token
+  (`<NIF_7f3a91c2>`, `<PERSON_2c91e0b4>`), and
+- a **JSON report** with the document class, the entities found (type, position and token, never
+  the original value) and the useful fields already generalized (province instead of postcode,
+  age band instead of date of birth).
+
+The same person gets the same token in every document of a dataset, so a tax return and a
+payslip can still be joined, without anyone knowing whose they are.
+
+> **Status:** design phase. Nothing is implemented yet; see the [roadmap](docs/roadmap.md) and
+> the [architecture decisions](docs/adr/README.md).
+
+## Principles
+
+- **Nothing leaves your computer.** The container that reads documents has no network at all.
+  Not "we promise not to send it": Docker gives it no route out.
+- **Deterministic.** Same input, same key and same model versions give byte-for-byte the same
+  output. Every run writes a manifest that says exactly what produced it.
+- **Explainable detection.** Validated rules first (Spanish DNI/NIE check letter, IBAN mod 97,
+  Social Security number…), then a small local NER model for what rules cannot see (names,
+  addresses, companies in free text).
+- **No real documents in this repository, ever.** Every fixture is synthetic.
+
+## Pseudonymized is not anonymous
+
+Replacing identifiers with keyed tokens is **pseudonymization**: under the GDPR the result is
+still personal data while someone holds the key. This tool pseudonymizes *and* generalizes to
+lower the risk of re-identification, and says so plainly in its reports. Read
+[ADR 0004](docs/adr/0004-pseudonymization-with-keyed-tokens.md) before relying on it.
+
+## Documentation
+
+- [Roadmap](docs/roadmap.md): phases, releases and target structure.
+- [Architecture decisions](docs/adr/README.md): the how and the why.
+- [Specs](docs/specs/README.md): the what, as Given / When / Then scenarios.
+- [Glossary](GLOSSARY.md): the domain vocabulary.
+
+## License
+
+[MIT](LICENSE).

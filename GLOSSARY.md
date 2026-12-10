@@ -1,0 +1,30 @@
+# Glossary
+
+The domain vocabulary. Code, specs and docs use these words with exactly these meanings. A new
+domain word is added here in the same change that introduces it.
+
+| Term | Meaning |
+|---|---|
+| **Document** | One input file, as pages of text with positions. Its origin (text layer or OCR) is recorded per page. |
+| **Document class** | What kind of document it is: `tax_return`, `payslip`, `bank_statement`, `utility_bill`, `other`. |
+| **Entity** | A piece of personal data found in a document: a type, a span and where it came from. |
+| **Entity type** | The kind of personal data: `NIF`, `NIE`, `CIF`, `IBAN`, `NAF`, `CUPS`, `PHONE`, `EMAIL`, `POSTCODE`, `DATE_OF_BIRTH`, `PERSON`, `ADDRESS`, `ORGANIZATION`. |
+| **Span** | Where an entity is: page plus start and end offsets in that page's text. |
+| **Candidate** | A match found by a rule before validation. |
+| **Validated** | A candidate whose check digit or format has been confirmed. A candidate that fails is an **invalid candidate**, still reported. |
+| **Recognizer** | A rule that finds candidates of one entity type and validates them. |
+| **Detector** | Anything that produces entities: the set of recognizers, or a NER model. |
+| **Overlap resolution** | The deterministic step that turns possibly overlapping entities into a sorted, non-overlapping list. |
+| **Token** | The replacement for an entity in the output: `<TYPE_xxxxxxxxxxxx>` (12 hex characters), derived from the value with a keyed HMAC. |
+| **Key** | The secret used to derive tokens. One per dataset; never stored in the repository or the output. |
+| **Key fingerprint** | A short hash of the key, recorded in the manifest to tell which key was used without revealing it. |
+| **Dataset** | A set of documents processed with the same key, whose tokens can be joined. |
+| **Pseudonymization** | Replacing identifiers with tokens that cannot be reversed without the key. The result is still personal data under the GDPR. |
+| **Generalization** | Replacing a precise attribute with a coarser one (postcode → province, date of birth → age band). |
+| **Quasi-identifier** | An attribute that does not identify alone but can in combination (age, town, job). |
+| **Pipeline** | The ordered, typed steps that turn a document into its outputs. |
+| **Step** | One pure function of the pipeline. |
+| **Manifest** | The record of what produced an output: input hash, versions, configuration, models, key fingerprint. |
+| **Verification** | The final step that searches the output for any original value and fails the document if one survived. |
+| **Fingerprint (class)** | A keyword or layout feature that identifies a document class without a model. |
+| **Fixture** | A synthetic document used in tests. Never a real one. |

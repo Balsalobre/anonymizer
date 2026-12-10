@@ -1,0 +1,123 @@
+# Roadmap
+
+Work goes **phase by phase**. Each phase starts with its specs (and ADRs when a decision is
+needed), is built test-first, and ends with `make check` green and a review before the next one
+starts. Three releases close the three parts of the project; each comes with a write-up.
+
+| Release | Theme | Phases |
+|---|---|---|
+| **v0.1** | Anonymize: rules, NER, pseudonymization, CLI and local web, all offline | 0–4 |
+| **v0.2** | Read any document: OCR for scanned PDFs and document classification | 5–6 |
+| **v0.3** | Use the data: analysis of anonymized documents and a local LLM | 7–8 |
+
+## Target structure
+
+Hexagonal architecture (ADR 0007), one bounded context. Arrows point the way dependencies go.
+
+```
+src/
+  domain/                  # pure: no I/O, no frameworks
+    entity.ts              # Entity, EntityType, Span
+    document.ts            # Document, Page, TextBlock, DocumentClass
+    token.ts               # Token (value object), token format
+    recognizers/           # validated rules: nif.ts, iban.ts, naf.ts, cups.ts, phone.ts, email.ts…
+    overlap.ts             # resolving overlapping detections
+    generalize.ts          # postcode → province, birth date → age band, amount → bracket
+  application/             # use cases and ports; depends only on domain
+    ports.ts               # TextExtractor, Ocr, EntityDetector, DocumentClassifier, KeyStore, OutputWriter
+    pipeline.ts            # typed steps and their composition (ADR 0003)
+    manifest.ts            # run manifest
+    anonymize-document.ts  # the use case
+  adapters/
+    inbound/
+      cli/                 # `anonymizer run <input> <output>`
+      web/                 # Bun.serve on 127.0.0.1, upload and side-by-side view
+    outbound/
+      pdf/                 # text layer extraction with positions
+      ocr/                 # Tesseract (v0.2)
+      ner/                 # ONNX token classification (transformers.js)
+      classifier/          # fingerprints + zero-shot NLI (v0.2)
+      keystore/            # HMAC key from a local file
+      fs/                  # writes Markdown, JSON and manifest
+  main.ts                  # composition root: the only place that wires adapters to ports
+tools/
+  fixtures/                # synthetic document generator (ADR 0008)
+test/
+  fixtures/                # generated synthetic documents, committed
+  golden/                  # expected outputs, byte for byte
+docs/
+  adr/  specs/  roadmap.md
+compose.yaml               # dev, test, lint, worker (no network), web
+Makefile                   # project commands (dev, test, lint, check, run…)
+```
+
+## Phases
+
+### Phase 0 · Foundations
+- Dev environment in containers (ADR 0009): pinned `oven/bun` image, `compose.yaml`, `Makefile`.
+- TypeScript strict, `bun test`, lint and format, dependency-cruiser rules (ADR 0007), CI on
+  GitHub Actions with actions pinned by SHA, Dependabot.
+- **Spike (throwaway, documented):** prove that transformers.js + ONNX Runtime run a small NER
+  model inside Bun in the container, with a fixed thread count and repeatable output, and that
+  the no-egress network of ADR 0002 blocks outbound traffic while still publishing the web port
+  on `127.0.0.1`. If the native ONNX Runtime fails under Bun, the spike tries the WASM backend
+  next (ADR 0001). The result confirms or changes ADRs 0001, 0002 and 0005.
+- Planned ADRs: linter and formatter (Biome vs ESLint + Prettier), PDF library.
+
+### Phase 1 · Domain and rule-based detection on plain text
+- Domain model: Entity, Span, Token, Document.
+- Validated recognizers: NIF/NIE/CIF, IBAN, Social Security number (NAF), CUPS, phone, email,
+  postcode, dates.
+- Pseudonymization with a keyed HMAC (ADR 0004) and generalization.
+- Pipeline with manifest (ADR 0003), `.txt`/`.md` input, Markdown + JSON output (ADR 0010).
+- CLI. Golden-file tests.
+- Specs: `DET` (detection), `PSE` (pseudonymization), `GEN` (generalization), `PIP` (pipeline),
+  `CLI`.
+
+### Phase 2 · PDF with a text layer and synthetic fixtures
+- Text extraction with positions, reading order, per-page output.
+- Synthetic generator: tax return (Modelo 100-like) and payslip, with valid check digits.
+- CI guard: a PDF outside `test/fixtures/` fails the build.
+- Specs: `EXT` (extraction), `FIX` (fixtures).
+
+### Phase 3 · NER and verification
+- ONNX NER adapter for names, addresses and organizations, fixed model revision and hash.
+- Overlap resolution between rules and NER (ADR 0005).
+- Verification step: re-scan the output and fail if any known value survived.
+- Specs: `NER`, `VER`.
+
+### Phase 4 · Local web and offline guarantee → **v0.1**
+- `Bun.serve` on `127.0.0.1`: upload, original next to anonymized, entities highlighted.
+- Worker without network (ADR 0002), smoke test that proves no egress.
+- Release `v0.1.0` and write-up #1 (anonymization).
+- Specs: `WEB`, `NET`.
+
+### Phase 5 · OCR for scanned documents
+- Detect pages without a text layer; Tesseract with Spanish data, fixed version.
+- Synthetic "scanned" fixtures (rasterized PDFs, with noise).
+- Planned ADR: OCR engine (tesseract.js vs native binary).
+- Specs: `OCR`.
+
+### Phase 6 · Document classification → **v0.2**
+- Fingerprints first, zero-shot NLI model next (ADR 0006); class-specific field extraction.
+- Release `v0.2.0` and write-up #2 (reading any document).
+- Specs: `CLS`.
+
+### Phase 7 · Analysis of anonymized data
+- Load JSON reports into a local analytical store and answer questions across documents
+  (e.g. tax return vs payslips: withholdings, effective tax rate, year over year).
+- Planned ADR: analytical store (DuckDB vs SQLite vs plain TS).
+- Specs: `ANA`.
+
+### Phase 8 · Local LLM → **v0.3**
+- Ollama in its own container without egress; the LLM only ever sees anonymized output.
+- Use cases to decide in the phase spec: question answering over anonymized documents, review
+  of doubtful detections.
+- Release `v0.3.0` and write-up #3 (using the data).
+- Planned ADR: LLM runtime and model. Specs: `LLM`.
+
+## Out of scope (for now)
+- Re-identification service or anything that reverses tokens for third parties.
+- Redacted PDF output (removing text from the original PDF).
+- DOCX/XLSX input.
+- Formal k-anonymity guarantees on datasets.
