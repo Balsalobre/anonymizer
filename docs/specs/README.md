@@ -12,8 +12,8 @@ test change in the same commit. Template: [_template.md](_template.md).
 | `GEN` | [Generalization of quasi-identifiers](gen-generalization.md)                     | 1     | done        |
 | `PIP` | [Pipeline, outputs and manifest](pip-pipeline.md)                                | 1     | done        |
 | `CLI` | [Command-line interface](cli-command-line.md)                                    | 1     | done        |
-| `EXT` | Text extraction from PDF                                                         | 2     | not written |
-| `FIX` | Synthetic fixtures and the no-real-documents guard                               | 2     | not written |
+| `EXT` | [Text extraction from PDF](ext-text-extraction.md)                               | 2     | approved    |
+| `FIX` | [Synthetic fixtures and the no-real-documents guard](fix-synthetic-fixtures.md)  | 2     | approved    |
 | `NER` | Model-based detection                                                            | 3     | not written |
 | `VER` | Verification of the output                                                       | 3     | not written |
 | `WEB` | Local web interface                                                              | 4     | not written |

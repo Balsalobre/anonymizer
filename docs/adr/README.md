@@ -19,6 +19,6 @@ File names: `NNNN-short-title.md`.
 | [0010](0010-output-format.md)                              | Output: anonymized Markdown plus a JSON report                   | Accepted           |
 | [0011](0011-biome-for-lint-and-format.md)                  | Biome for linting and formatting                                 | Accepted           |
 | [0012](0012-stock-proxy-in-front-of-an-isolated-worker.md) | A stock proxy in front of an isolated worker                     | Accepted           |
+| [0013](0013-pdfium-for-reading-pdfs.md)                    | PDFium for reading PDFs, and our own reading order               | Accepted           |
 
-Planned (see the [roadmap](../roadmap.md)): PDF library, OCR engine,
-analytical store, LLM runtime and model.
+Planned (see the [roadmap](../roadmap.md)): OCR engine, analytical store, LLM runtime and model.
