@@ -23,3 +23,10 @@ export interface OutputFile {
 export interface OutputWriter {
   write(file: OutputFile): Promise<void>;
 }
+
+/** Keys kept in files. A location is whatever the person typed. */
+export interface KeyStore {
+  read(location: string): Promise<Result<Key, "missing" | "malformed">>;
+  /** Creates a random key. It never replaces one: losing a key breaks linkage for good. */
+  create(location: string): Promise<Result<Key, "exists">>;
+}

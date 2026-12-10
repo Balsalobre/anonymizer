@@ -11,7 +11,7 @@ test change in the same commit. Template: [_template.md](_template.md).
 | `PSE` | [Pseudonymization](pse-pseudonymization.md) (tokens, key, collisions)            | 1     | done        |
 | `GEN` | [Generalization of quasi-identifiers](gen-generalization.md)                     | 1     | done        |
 | `PIP` | [Pipeline, outputs and manifest](pip-pipeline.md)                                | 1     | done        |
-| `CLI` | [Command-line interface](cli-command-line.md)                                    | 1     | approved    |
+| `CLI` | [Command-line interface](cli-command-line.md)                                    | 1     | done        |
 | `EXT` | Text extraction from PDF                                                         | 2     | not written |
 | `FIX` | Synthetic fixtures and the no-real-documents guard                               | 2     | not written |
 | `NER` | Model-based detection                                                            | 3     | not written |

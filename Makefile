@@ -5,7 +5,7 @@ DEV = docker compose run --rm dev
 OFFLINE = docker compose run --rm offline
 
 .DEFAULT_GOAL := help
-.PHONY: help image install shell fmt fmt-check lint typecheck deps test audit check
+.PHONY: help image install shell fmt fmt-check lint typecheck deps test audit check keygen run
 
 help:
 	@echo Targets:
@@ -19,6 +19,8 @@ help:
 	@echo   test        Run the tests (no network)
 	@echo   audit       Look up known vulnerabilities in dependencies (network)
 	@echo   check       All of the above except fmt and shell; must pass before a push
+	@echo   keygen      Create keys/default.key, if it does not exist (no network)
+	@echo   run         Anonymize data/ into out/ (no network)
 
 image:
 	docker compose build dev
@@ -48,3 +50,9 @@ audit:
 	$(DEV) bun audit
 
 check: install lint typecheck deps test audit
+
+keygen:
+	$(OFFLINE) bun src/main.ts keygen keys/default.key
+
+run:
+	$(OFFLINE) bun src/main.ts run data out

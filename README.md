@@ -14,9 +14,22 @@ Feed it a tax return, a payslip, a bank statement or any other PDF, and it produ
 The same person gets the same token in every document of a dataset, so a tax return and a
 payslip can still be joined, without anyone knowing whose they are.
 
-> **Status:** phase 0 done: development environment, checks, CI and a spike that settled the
-> runtime and the network design. No anonymization yet; see the [roadmap](docs/roadmap.md) and
-> the [architecture decisions](docs/adr/README.md).
+> **Status:** phase 1 done: NIF, IBAN, phone and other structured data in `.txt` and `.md` files.
+> **Names and addresses are not detected yet**, and PDF comes next; see the
+> [roadmap](docs/roadmap.md) and the [architecture decisions](docs/adr/README.md).
+
+## Try it
+
+You need Docker and `make`. Put your `.txt` or `.md` files in `data/`, then:
+
+```
+make install
+make keygen
+make run
+```
+
+The results are in `out/`. Git ignores `data/`, `out/` and `keys/`. Keep the key: without it, new
+outputs cannot be joined with earlier ones.
 
 ## Principles
 

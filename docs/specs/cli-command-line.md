@@ -1,7 +1,7 @@
 # Command-line interface
 
 - **Code:** CLI
-- **Status:** approved
+- **Status:** done
 - **Last reviewed:** 2026-12-10
 
 ## Goal
@@ -28,7 +28,8 @@ anonymizer --help
 - Only `.txt` and `.md`, in upper or lower case, are read. In a folder, other files are skipped and
   do not count as failures.
 - `<output>` is created if missing. It cannot be the input folder, the folder of the input file or
-  anything inside them: a `.md` input would be overwritten.
+  anything inside them: a `.md` input would be overwritten. Links are followed, and `data` and `DATA`
+  are one folder where the disk does not tell them apart.
 - If the key is missing, `run` **never creates one**: a mistyped path would break linkage with
   earlier outputs without anyone noticing.
 
@@ -50,14 +51,15 @@ document, nor the key.
 | Output inside the input | `The output folder must be outside the input folder: data`                                 |
 | Key created             | `Key created: keys/default.key (fingerprint 630dcd2966c4). Keep it private and backed up.` |
 | Key already there       | `Key file already exists: keys/default.key. It was not changed.`                           |
+| System error            | `Error: ` and what the system says, such as a full disk or a file that cannot be read      |
 
 ### Exit codes
 
-| Code | Meaning                                                      |
-| ---- | ------------------------------------------------------------ |
-| 0    | Everything went well                                         |
-| 1    | Some document failed; the others were written                |
-| 2    | Wrong usage or the whole run failed; no document was written |
+| Code | Meaning                                                                                                 |
+| ---- | ------------------------------------------------------------------------------------------------------- |
+| 0    | Everything went well                                                                                    |
+| 1    | Some document failed; any others were written                                                           |
+| 2    | Wrong usage or the whole run failed; no document was written, except perhaps some before a system error |
 
 ### keygen
 
@@ -73,21 +75,21 @@ document, nor the key.
 - **When** `anonymizer run in out` runs
 - **Then** `out` has the six outputs, `a.md` is reported before `b.txt`, `foto.png` is skipped, the
   closing warning is shown, and the exit code is 0
-- **Test:** No test yet
+- **Test:** `test/cli/command-line.test.ts` › "CLI-01"
 
 ### CLI-02 · One file
 
 - **Given** a key and the file `in/renta.TXT`
 - **When** `anonymizer run in/renta.TXT out` runs
 - **Then** `out` has `renta.md`, `renta.json` and `renta.manifest.json`, and the exit code is 0
-- **Test:** No test yet
+- **Test:** `test/cli/command-line.test.ts` › "CLI-02"
 
 ### CLI-03 · One document fails
 
 - **Given** a folder with one valid file and one that is not UTF-8
 - **When** `run` is executed
 - **Then** the valid one is written, the other is reported as failed, and the exit code is 1
-- **Test:** No test yet
+- **Test:** `test/cli/command-line.test.ts` › "CLI-03"
 
 ### CLI-04 · No key
 
@@ -95,14 +97,14 @@ document, nor the key.
 - **When** `anonymizer run in out` runs
 - **Then** the "Key missing" message is shown, no key is created, nothing is written, and the exit
   code is 2
-- **Test:** No test yet
+- **Test:** `test/cli/command-line.test.ts` › "CLI-04"
 
 ### CLI-05 · Malformed key
 
 - **Given** a key file with 63 characters, or with one that is not hex
 - **When** `run` is executed
 - **Then** the "Key malformed" message is shown, without the content, and the exit code is 2
-- **Test:** No test yet
+- **Test:** `test/cli/command-line.test.ts` › "CLI-05"
 
 ### CLI-06 · Output over the input
 
@@ -110,7 +112,8 @@ document, nor the key.
 - **When** `anonymizer run in in`, `anonymizer run in in/out` or `anonymizer run in/renta.md in` runs
 - **Then** the "Output inside the input" message is shown, `renta.md` does not change, and the exit
   code is 2
-- **Test:** No test yet
+- **Test:** `test/cli/command-line.test.ts` › "CLI-06". The upper and lower case part: Manual, on
+  Windows
 
 ### CLI-07 · Nothing to process
 
@@ -118,14 +121,14 @@ document, nor the key.
 - **When** `run` is executed
 - **Then** the "Input missing" message is shown for the first and "Nothing to read" for the others,
   and the exit code is 2
-- **Test:** No test yet
+- **Test:** `test/cli/command-line.test.ts` › "CLI-07"
 
 ### CLI-08 · Whole run fails
 
 - **Given** a folder with `renta.txt` and `renta.md`
 - **When** `run` is executed
 - **Then** the message of `PIP-07` is shown, nothing is written, and the exit code is 2
-- **Test:** No test yet
+- **Test:** `test/cli/command-line.test.ts` › "CLI-08"
 
 ### CLI-09 · Creating a key
 
@@ -133,7 +136,7 @@ document, nor the key.
 - **When** `anonymizer keygen keys/new.key` runs twice
 - **Then** the first run creates a valid key and exits with 0; the second leaves it unchanged, shows
   the "Key already there" message and exits with 2
-- **Test:** No test yet
+- **Test:** `test/cli/command-line.test.ts` › "CLI-09"
 
 ### CLI-10 · Wrong usage
 
@@ -141,7 +144,14 @@ document, nor the key.
 - **When** the tool runs
 - **Then** the usage is shown on standard error and the exit code is 2; with `--help` it goes to
   standard output and the exit code is 0
-- **Test:** No test yet
+- **Test:** `test/cli/command-line.test.ts` › "CLI-10"
+
+### CLI-11 · A system error
+
+- **Given** an output path that is a file
+- **When** `run` is executed
+- **Then** the "System error" message is shown, the file does not change, and the exit code is 2
+- **Test:** `test/cli/command-line.test.ts` › "CLI-11"
 
 ## Out of scope / pending
 

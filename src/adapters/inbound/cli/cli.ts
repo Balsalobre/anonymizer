@@ -1,0 +1,103 @@
+import {
+  anonymizeDocuments,
+  type DocumentResult,
+} from "../../../application/anonymize-documents.ts";
+import { keyFingerprint } from "../../../application/key-fingerprint.ts";
+import type { Hasher, KeyStore, OutputWriter, TextExtractor } from "../../../application/ports.ts";
+import { type Command, parseCommand, USAGE } from "./command.ts";
+import { findInput, isInside, readDocuments } from "./input.ts";
+
+export interface CliDependencies {
+  readonly extractor: TextExtractor;
+  readonly hasher: Hasher;
+  readonly keyStore: KeyStore;
+  readonly writerFor: (folder: string) => OutputWriter;
+  readonly toolVersion: string;
+  readonly now: () => string;
+  readonly out: (line: string) => void;
+  readonly error: (line: string) => void;
+}
+
+export type ExitCode = 0 | 1 | 2;
+
+export async function runCli(args: readonly string[], cli: CliDependencies): Promise<ExitCode> {
+  const command = parseCommand(args);
+  if (command === undefined) return fail(cli, USAGE);
+  try {
+    switch (command.name) {
+      case "help":
+        cli.out(USAGE);
+        return 0;
+      case "keygen":
+        return await keygen(command.key, cli);
+      case "run":
+        return await run(command, cli);
+    }
+  } catch (error) {
+    return fail(cli, describe(error));
+  }
+}
+
+function fail(cli: CliDependencies, message: string): ExitCode {
+  cli.error(message);
+  return 2;
+}
+
+/** System errors name a file. The message of any other could quote a document, so it is left out. */
+function describe(error: unknown): string {
+  if (!(error instanceof Error)) return "Unexpected error";
+  return "code" in error && "syscall" in error
+    ? `Error: ${error.message}`
+    : `Unexpected error: ${error.name}`;
+}
+
+async function keygen(location: string, cli: CliDependencies): Promise<ExitCode> {
+  const created = await cli.keyStore.create(location);
+  if (!created.ok) return fail(cli, `Key file already exists: ${location}. It was not changed.`);
+  const fingerprint = keyFingerprint(cli.hasher, created.value);
+  cli.out(`Key created: ${location} (fingerprint ${fingerprint}). Keep it private and backed up.`);
+  return 0;
+}
+
+async function run(
+  { input: path, output, key: location }: Extract<Command, { name: "run" }>,
+  cli: CliDependencies,
+): Promise<ExitCode> {
+  const found = await findInput(path);
+  if (!found.ok) return fail(cli, `Input not found: ${path}`);
+  const input = found.value;
+  if (input.documents.length === 0) return fail(cli, `No .txt or .md files in: ${path}`);
+  if (await isInside(output, input.folder)) {
+    return fail(cli, `The output folder must be outside the input folder: ${input.folder}`);
+  }
+
+  const key = await cli.keyStore.read(location);
+  if (!key.ok) {
+    return fail(
+      cli,
+      key.error === "missing"
+        ? `Key file not found: ${location}. Create it with: anonymizer keygen ${location}`
+        : `Invalid key file: ${location}. Expected 64 hex characters.`,
+    );
+  }
+
+  const results = await anonymizeDocuments(
+    await readDocuments(input),
+    { extractor: cli.extractor, hasher: cli.hasher, writer: cli.writerFor(output) },
+    { key: key.value, toolVersion: cli.toolVersion, generatedAt: cli.now() },
+  );
+  if (!results.ok) return fail(cli, results.error.message);
+
+  for (const result of results.value) report(result, cli);
+  for (const name of input.skipped) cli.out(`skipped ${name}: unsupported file type`);
+  cli.out("Names and addresses are not detected yet. Review the output before sharing it.");
+  return results.value.some(({ status }) => status === "failed") ? 1 : 0;
+}
+
+function report(result: DocumentResult, cli: CliDependencies): void {
+  if (result.status === "failed") cli.error(`failed ${result.name}: ${result.reason}`);
+  else {
+    const { name, entities, notValidated } = result;
+    cli.out(`ok ${name}: ${entities} entities (${notValidated} not validated)`);
+  }
+}
