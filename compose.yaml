@@ -1,0 +1,29 @@
+# Every command runs here, never natively on the host (ADR 0009).
+name: anonymizer
+
+services:
+  # Shell and package installation: the only service with network access.
+  dev:
+    build:
+      context: .
+      target: dev
+    image: anonymizer-dev
+    working_dir: /app
+    volumes:
+      - .:/app
+      # Dependencies live in a named volume, not in the bind mount: faster on Docker Desktop
+      # and isolated from the host's own node_modules, if any.
+      - node_modules:/app/node_modules
+
+  # Same image and files, no network at all: format, lint, type check, rules and tests.
+  # If a check ever needs the internet, it fails here instead of passing silently.
+  offline:
+    image: anonymizer-dev
+    working_dir: /app
+    network_mode: none
+    volumes:
+      - .:/app
+      - node_modules:/app/node_modules
+
+volumes:
+  node_modules:

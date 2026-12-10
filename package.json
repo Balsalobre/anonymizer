@@ -1,0 +1,19 @@
+{
+  "name": "anonymizer",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "fmt": "biome check --write .",
+    "lint": "biome ci .",
+    "typecheck": "tsc --noEmit",
+    "deps": "depcruise src --config .dependency-cruiser.cjs"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@types/bun": "1.4.5",
+    "dependency-cruiser": "18.9.1",
+    "typescript": "6.0.3"
+  }
+}
