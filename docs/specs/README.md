@@ -7,7 +7,7 @@ test change in the same commit. Template: [_template.md](_template.md).
 
 | Code  | Spec                                                                             | Phase | Status      |
 | ----- | -------------------------------------------------------------------------------- | ----- | ----------- |
-| `DET` | [Rule-based detection](det-rule-based-detection.md) (recognizers and validation) | 1     | approved    |
+| `DET` | [Rule-based detection](det-rule-based-detection.md) (recognizers and validation) | 1     | done        |
 | `PSE` | [Pseudonymization](pse-pseudonymization.md) (tokens, key, collisions)            | 1     | approved    |
 | `GEN` | [Generalization of quasi-identifiers](gen-generalization.md)                     | 1     | approved    |
 | `PIP` | [Pipeline, outputs and manifest](pip-pipeline.md)                                | 1     | approved    |

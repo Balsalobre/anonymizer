@@ -1,7 +1,7 @@
 # Rule-based detection
 
 - **Code:** DET
-- **Status:** approved
+- **Status:** done
 - **Last reviewed:** 2026-12-10
 
 ## Goal
@@ -89,35 +89,35 @@ All values are synthetic (ADR 0008).
 - **Given** the text `NIF: 12345678Z.`
 - **When** it is scanned
 - **Then** there is one validated `NIF` on page 1, from 5 to 14, with the text `12345678Z`
-- **Test:** No test yet
+- **Test:** `src/domain/detect.test.ts` › "DET-01"
 
 #### DET-02 · Repeated values
 
 - **Given** the text `12345678Z y 12345678Z`
 - **When** it is scanned
 - **Then** there are two `NIF` entities, from 0 to 9 and from 12 to 21
-- **Test:** No test yet
+- **Test:** `src/domain/detect.test.ts` › "DET-02"
 
 #### DET-03 · Several types, in order
 
 - **Given** page 1 `persona@example.com 12345678Z` and page 2 `X1234567L`
 - **When** the document is scanned twice
 - **Then** both runs give `EMAIL` and `NIF` on page 1, then `NIE` on page 2
-- **Test:** No test yet
+- **Test:** `src/domain/detect.test.ts` › "DET-03"
 
 #### DET-04 · Nothing to find
 
 - **Given** an empty text, or `Total a ingresar: 1.234,56 €`
 - **When** it is scanned
 - **Then** there are no entities
-- **Test:** No test yet
+- **Test:** `src/domain/detect.test.ts` › "DET-04"
 
 #### DET-05 · A value inside a longer word
 
 - **Given** the text `A12345678Z 912345678Z 12345678ZZ`
 - **When** it is scanned
 - **Then** there is no `NIF`
-- **Test:** No test yet
+- **Test:** `src/domain/detect.test.ts` › "DET-05"
 
 ### NIF, NIE and CIF
 
@@ -127,49 +127,49 @@ All values are synthetic (ADR 0008).
   `K1234567L`
 - **When** it is scanned
 - **Then** there is one validated `NIF` covering the whole value
-- **Test:** No test yet
+- **Test:** `src/domain/recognizers/nif.test.ts` › "DET-10"
 
 #### DET-11 · NIF with the wrong letter
 
 - **Given** each of `12345678A` and `12345678-A`
 - **When** it is scanned
 - **Then** there is one `NIF` with `validated: false`
-- **Test:** No test yet
+- **Test:** `src/domain/recognizers/nif.test.ts` › "DET-11"
 
 #### DET-12 · A number followed by a word
 
 - **Given** the text `12345678 a pagar`
 - **When** it is scanned
 - **Then** there are no entities
-- **Test:** No test yet
+- **Test:** `src/domain/recognizers/nif.test.ts` › "DET-12"
 
 #### DET-13 · NIE
 
 - **Given** each of `X1234567L`, `Y1234567X`, `Z1234567R`, `X-1234567-L`
 - **When** it is scanned
 - **Then** there is one validated `NIE`; with `X1234567A` it has `validated: false`
-- **Test:** No test yet
+- **Test:** `src/domain/recognizers/nif.test.ts` › "DET-13"
 
 #### DET-14 · CIF
 
 - **Given** each of `B12345674`, `B-12345674`, `P1234567D`, `G12345674`, `G1234567D`
 - **When** it is scanned
 - **Then** there is one validated `CIF`
-- **Test:** No test yet
+- **Test:** `src/domain/recognizers/cif.test.ts` › "DET-14"
 
 #### DET-15 · CIF with the wrong control
 
 - **Given** each of `B12345675` (wrong digit), `B1234567D` and `P12345674` (wrong form)
 - **When** it is scanned
 - **Then** there is one `CIF` with `validated: false`
-- **Test:** No test yet
+- **Test:** `src/domain/recognizers/cif.test.ts` › "DET-15"
 
 #### DET-16 · VAT prefix
 
 - **Given** the text `ES12345678Z`
 - **When** it is scanned
 - **Then** there is one validated `NIF`, from 2 to 11
-- **Test:** No test yet
+- **Test:** `src/domain/recognizers/nif.test.ts` › "DET-16"
 
 ### IBAN
 
@@ -179,14 +179,14 @@ All values are synthetic (ADR 0008).
   `ES91-2100-0418-4502-0005-1332`
 - **When** it is scanned
 - **Then** there is one validated `IBAN` covering the whole value, and nothing else
-- **Test:** No test yet
+- **Test:** `src/domain/recognizers/iban.test.ts` › "DET-20"
 
 #### DET-21 · Spanish IBAN with wrong check digits
 
 - **Given** the text `ES90 2100 0418 4502 0005 1332`
 - **When** it is scanned
 - **Then** there is one `IBAN` with `validated: false`
-- **Test:** No test yet
+- **Test:** `src/domain/recognizers/iban.test.ts` › "DET-21"
 
 #### DET-22 · Foreign IBAN
 
@@ -194,7 +194,7 @@ All values are synthetic (ADR 0008).
 - **When** it is scanned
 - **Then** there is one validated `IBAN`, from 0 to 27; with `DE88` instead of `DE89` there is no
   `IBAN`
-- **Test:** No test yet
+- **Test:** `src/domain/recognizers/iban.test.ts` › "DET-22"
 
 #### DET-23 · Account number without IBAN
 
@@ -202,7 +202,7 @@ All values are synthetic (ADR 0008).
   `2100-0418-45-0200051332`
 - **When** it is scanned
 - **Then** there is one validated `IBAN` covering the whole value
-- **Test:** No test yet
+- **Test:** `src/domain/recognizers/iban.test.ts` › "DET-23"
 
 #### DET-24 · Account number with wrong control digits
 
@@ -210,7 +210,7 @@ All values are synthetic (ADR 0008).
 - **When** it is scanned
 - **Then** there is one `IBAN` with `validated: false`; with `Referencia 21000418460200051332` there
   are no entities
-- **Test:** No test yet
+- **Test:** `src/domain/recognizers/iban.test.ts` › "DET-24"
 
 ### NAF and CUPS
 
@@ -220,21 +220,21 @@ All values are synthetic (ADR 0008).
   `280123456742` (number below 10,000,000)
 - **When** it is scanned
 - **Then** there is one validated `NAF` covering the whole value
-- **Test:** No test yet
+- **Test:** `src/domain/recognizers/naf.test.ts` › "DET-30"
 
 #### DET-31 · NAF with wrong check digits
 
 - **Given** each of `28/12345678/41` and `NAF: 281234567841`
 - **When** it is scanned
 - **Then** there is one `NAF` with `validated: false`
-- **Test:** No test yet
+- **Test:** `src/domain/recognizers/naf.test.ts` › "DET-31"
 
 #### DET-32 · Any other 12-digit number
 
 - **Given** the text `Referencia 281234567841`
 - **When** it is scanned
 - **Then** there are no entities
-- **Test:** No test yet
+- **Test:** `src/domain/recognizers/naf.test.ts` › "DET-32"
 
 #### DET-33 · CUPS
 
@@ -242,7 +242,7 @@ All values are synthetic (ADR 0008).
 - **When** it is scanned
 - **Then** there is one validated `CUPS` covering the whole value; with `RR` instead of `RK` it has
   `validated: false`
-- **Test:** No test yet
+- **Test:** `src/domain/recognizers/cups.test.ts` › "DET-33"
 
 ### Phone and email
 
@@ -252,21 +252,21 @@ All values are synthetic (ADR 0008).
   `0034600000001`, `+44 20 0000 0001`
 - **When** it is scanned
 - **Then** there is one validated `PHONE` covering the whole value, prefix included
-- **Test:** No test yet
+- **Test:** `src/domain/recognizers/phone.test.ts` › "DET-40"
 
 #### DET-41 · Amounts are not phones
 
 - **Given** each of `612.345.678,90`, `612.345.678 €`, `612345678 EUR`
 - **When** it is scanned
 - **Then** there are no entities
-- **Test:** No test yet
+- **Test:** `src/domain/recognizers/phone.test.ts` › "DET-41"
 
 #### DET-42 · Email
 
 - **Given** the text `Escribe a Nombre.Apellido+renta@correo.example.com.`
 - **When** it is scanned
 - **Then** there is one validated `EMAIL`, without the final full stop
-- **Test:** No test yet
+- **Test:** `src/domain/recognizers/email.test.ts` › "DET-42"
 
 ### Postcode and date of birth
 
@@ -276,21 +276,21 @@ All values are synthetic (ADR 0008).
   on the next line
 - **When** it is scanned
 - **Then** there is one validated `POSTCODE` covering only `28013`
-- **Test:** No test yet
+- **Test:** `src/domain/recognizers/postcode.test.ts` › "DET-50"
 
 #### DET-51 · Five digits without a label
 
 - **Given** each of `Casilla 28013`, `28013 Madrid`, `TCP 28013`
 - **When** it is scanned
 - **Then** there are no entities
-- **Test:** No test yet
+- **Test:** `src/domain/recognizers/postcode.test.ts` › "DET-51"
 
 #### DET-52 · Postcode of no province
 
 - **Given** the text `C.P. 99001`
 - **When** it is scanned
 - **Then** there is one `POSTCODE` with `validated: false`
-- **Test:** No test yet
+- **Test:** `src/domain/recognizers/postcode.test.ts` › "DET-52"
 
 #### DET-53 · Date of birth after a label
 
@@ -298,21 +298,21 @@ All values are synthetic (ADR 0008).
   `1980-03-12`, `12 de marzo de 1980`; and `nacida el 12/03/1980`
 - **When** it is scanned
 - **Then** there is one validated `DATE_OF_BIRTH` covering only the date
-- **Test:** No test yet
+- **Test:** `src/domain/recognizers/birth-date.test.ts` › "DET-53"
 
 #### DET-54 · Other dates
 
 - **Given** the text `Fecha de la nómina: 30/11/2026`
 - **When** it is scanned
 - **Then** there are no entities
-- **Test:** No test yet
+- **Test:** `src/domain/recognizers/birth-date.test.ts` › "DET-54"
 
 #### DET-55 · Doubtful date of birth
 
 - **Given** `Fecha de nacimiento: ` followed by `31/02/1980` or `12/03/80`
 - **When** it is scanned
 - **Then** there is one `DATE_OF_BIRTH` with `validated: false`
-- **Test:** No test yet
+- **Test:** `src/domain/recognizers/birth-date.test.ts` › "DET-55"
 
 ### Overlaps
 
@@ -321,21 +321,21 @@ All values are synthetic (ADR 0008).
 - **Given** the text `12345678Z@example.com`
 - **When** it is scanned
 - **Then** there is one `EMAIL` and no `NIF`
-- **Test:** No test yet
+- **Test:** `src/domain/overlap.test.ts` › "DET-60"
 
 #### DET-61 · Length beats validation
 
 - **Given** an invalid `IBAN` from 0 to 24 and a validated `PHONE` from 10 to 19
 - **When** the overlap is resolved
 - **Then** only the `IBAN` remains
-- **Test:** No test yet
+- **Test:** `src/domain/overlap.test.ts` › "DET-61"
 
 #### DET-62 · Same span
 
 - **Given** two entities with the same span, one validated; or both validated, `NIF` and `PHONE`
 - **When** the overlap is resolved
 - **Then** the validated one remains; or the `NIF`, which comes first in the glossary
-- **Test:** No test yet
+- **Test:** `src/domain/overlap.test.ts` › "DET-62"
 
 ## Out of scope / pending
 
