@@ -20,6 +20,7 @@ domain word is added here in the same change that introduces it.
 | **Normalized value**    | A value in the one form shared by every way of writing it. Tokens are derived from it.                                                                     |
 | **Collision**           | Two different normalized values of one type that get the same token. It fails the run.                                                                     |
 | **Run**                 | One execution of the tool, over one or several documents.                                                                                                  |
+| **Replacement**         | What takes the place of an entity in the output: a token or a generalized value.                                                                           |
 | **Key**                 | The secret used to derive tokens. One per dataset; never stored in the repository or the output.                                                           |
 | **Key fingerprint**     | A short hash of the key, recorded in the manifest to tell which key was used without revealing it.                                                         |
 | **Dataset**             | A set of documents processed with the same key, whose tokens can be joined.                                                                                |

@@ -98,6 +98,10 @@ describe("pseudonymization", () => {
     );
   });
 
+  test("GEN-04 known token of an invalid postcode", () => {
+    expect(tokensOf(["C.P. 99001"])).toEqual(["<POSTCODE_b285cfdf6dde>"]);
+  });
+
   test("PSE-07 collision", () => {
     const result = assign(entitiesOf("12345678Z", "00000000T"), alwaysTheSame);
     expect(result).toMatchObject({

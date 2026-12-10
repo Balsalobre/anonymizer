@@ -9,7 +9,7 @@ test change in the same commit. Template: [_template.md](_template.md).
 | ----- | -------------------------------------------------------------------------------- | ----- | ----------- |
 | `DET` | [Rule-based detection](det-rule-based-detection.md) (recognizers and validation) | 1     | done        |
 | `PSE` | [Pseudonymization](pse-pseudonymization.md) (tokens, key, collisions)            | 1     | approved    |
-| `GEN` | [Generalization of quasi-identifiers](gen-generalization.md)                     | 1     | approved    |
+| `GEN` | [Generalization of quasi-identifiers](gen-generalization.md)                     | 1     | done        |
 | `PIP` | [Pipeline, outputs and manifest](pip-pipeline.md)                                | 1     | approved    |
 | `CLI` | [Command-line interface](cli-command-line.md)                                    | 1     | approved    |
 | `EXT` | Text extraction from PDF                                                         | 2     | not written |
