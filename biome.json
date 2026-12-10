@@ -34,5 +34,35 @@
         "organizeImports": "on"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["src/domain/**", "src/application/**", "!**/*.test.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedGlobals": {
+              "level": "error",
+              "options": {
+                "deniedGlobals": {
+                  "Bun": "Not in domain or application: side effects enter through ports (ADR 0003, ADR 0007).",
+                  "Buffer": "Not in domain or application: side effects enter through ports (ADR 0003, ADR 0007).",
+                  "Date": "Not in domain or application: side effects enter through ports (ADR 0003, ADR 0007).",
+                  "console": "Not in domain or application: side effects enter through ports (ADR 0003, ADR 0007).",
+                  "crypto": "Not in domain or application: side effects enter through ports (ADR 0003, ADR 0007).",
+                  "fetch": "Not in domain or application: side effects enter through ports (ADR 0003, ADR 0007).",
+                  "globalThis": "Not in domain or application: side effects enter through ports (ADR 0003, ADR 0007).",
+                  "performance": "Not in domain or application: side effects enter through ports (ADR 0003, ADR 0007).",
+                  "process": "Not in domain or application: side effects enter through ports (ADR 0003, ADR 0007).",
+                  "require": "Not in domain or application: side effects enter through ports (ADR 0003, ADR 0007).",
+                  "setTimeout": "Not in domain or application: side effects enter through ports (ADR 0003, ADR 0007).",
+                  "setInterval": "Not in domain or application: side effects enter through ports (ADR 0003, ADR 0007)."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }
