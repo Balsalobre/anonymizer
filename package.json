@@ -13,7 +13,9 @@
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
     "@types/bun": "1.4.5",
+    "@types/pdfkit": "0.17.7",
     "dependency-cruiser": "18.9.1",
+    "pdfkit": "0.21.0",
     "typescript": "6.0.3"
   }
 }

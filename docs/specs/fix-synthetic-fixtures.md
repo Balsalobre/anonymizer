@@ -68,7 +68,7 @@ also fails if git has any file in the first three, or any `*.key`.
 - **Given** the generator
 - **When** it runs twice, and against the committed files
 - **Then** all three are identical, byte for byte
-- **Test:** No test yet
+- **Test:** `tools/fixtures/fixtures.test.ts` › "FIX-01"
 
 ### FIX-02 · The whole set of types
 
@@ -76,14 +76,15 @@ also fails if git has any file in the first three, or any `*.key`.
 - **When** they are scanned
 - **Then** between them there is at least one validated entity of every phase 1 type, and exactly the
   ones the generator says it drew
-- **Test:** No test yet
+- **Test:** `tools/fixtures/fixtures.test.ts` › "FIX-02"; it scans each value after its label, and
+  reading the PDFs themselves waits for `EXT`
 
 ### FIX-03 · Nobody's values
 
 - **Given** the two PDFs
 - **When** they are scanned
 - **Then** every value, except postcodes and dates of birth, is in the ranges above
-- **Test:** No test yet
+- **Test:** `tools/fixtures/fixtures.test.ts` › "FIX-03"
 
 ### FIX-04 · A file that should not be there
 
@@ -91,28 +92,28 @@ also fails if git has any file in the first three, or any `*.key`.
   bytes of a PDF
 - **When** the guard runs
 - **Then** it fails and names the four
-- **Test:** No test yet
+- **Test:** `tools/guard/guard.test.ts` › "FIX-04"
 
 ### FIX-05 · Files that may be there
 
 - **Given** a folder with `docs/diagram.png`, `data/renta.pdf` and the fixtures
 - **When** the guard runs
 - **Then** it passes
-- **Test:** No test yet
+- **Test:** `tools/guard/guard.test.ts` › "FIX-05"
 
 ### FIX-06 · A fixture that was not generated
 
 - **Given** a fixtures folder with one PDF more, or with one changed byte
 - **When** the guard runs
 - **Then** it fails and names it
-- **Test:** No test yet
+- **Test:** `tools/guard/guard.test.ts` › "FIX-06"
 
 ### FIX-07 · This repository
 
 - **Given** this repository
 - **When** the guard runs
 - **Then** it passes
-- **Test:** No test yet
+- **Test:** `tools/guard/guard.test.ts` › "FIX-07"
 
 ## Out of scope / pending
 

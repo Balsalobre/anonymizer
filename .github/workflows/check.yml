@@ -23,5 +23,13 @@ jobs:
         with:
           persist-credentials: false
 
+      # What .gitignore excludes can still be added by force (ADR 0008).
+      - name: No data, results or keys in git
+        run: |
+          if git ls-files | grep -E '(^|/)(data|out|keys)/|\.key$'; then
+            echo "::error::These files must not be in git"
+            exit 1
+          fi
+
       - name: make check
         run: make check
