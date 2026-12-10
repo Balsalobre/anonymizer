@@ -31,12 +31,15 @@ exported to ONNX.
 ## Decision
 
 **Option 3: Bun + TypeScript**, with `strict` TypeScript. The phase 0 spike must prove that the
-NER model runs under Bun in the container with repeatable output.
+NER model runs under Bun in the container with repeatable output. **Verified** in
+[spike 0001](../spikes/0001-onnx-and-network.md): native ONNX Runtime and the WASM fallback both
+run offline under Bun with byte-for-byte repeatable output.
 
 **Fallbacks, in order:**
 
-1. **WebAssembly backend.** transformers.js on `onnxruntime-web` (WASM) inside the same Bun
-   process. No native addon, so no Node-API risk; single-threaded, so repeatable by
+1. **WebAssembly backend.** `onnxruntime-web` (WASM) called directly inside the same Bun
+   process, with transformers.js used only as the tokenizer (its Node build does not accept a
+   WASM device). No native addon, so no Node-API risk; single-threaded, so repeatable by
    construction. Slower, which is acceptable for a few documents on CPU.
 2. **Node.js for the ONNX adapters only** (same TypeScript code, behind the same port), if the
    WASM backend is also unusable. The rest stays on Bun.
