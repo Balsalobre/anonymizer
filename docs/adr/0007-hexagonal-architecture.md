@@ -1,6 +1,6 @@
 # ADR 0007 · Hexagonal architecture, checked by dependency-cruiser
 
-- **Status:** Accepted (2026-12-10). Proposed 2026-12-09.
+- **Status:** Superseded by [ADR 0015](0015-bounded-contexts.md) (2026-12-11). Accepted 2026-12-10, proposed 2026-12-09.
 - **Related:** [roadmap](../roadmap.md) (target structure), [GLOSSARY](../../GLOSSARY.md).
 
 ## Context

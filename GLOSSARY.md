@@ -36,3 +36,6 @@ domain word is added here in the same change that introduces it.
 | **Fingerprint (class)** | A keyword or layout feature that identifies a document class without a model.                                                                              |
 | **Fixture**             | A synthetic document used in tests. Never a real one.                                                                                                      |
 | **Golden file**         | The expected output for a fixture, compared byte for byte.                                                                                                 |
+| **Bounded context**     | A part of the code that owns its own words and rules: `extraction`, `detection`, `pseudonymization`, `anonymization`. Its folder holds its own layers.     |
+| **Public API**          | What a context lets the others import: its `index.ts`. Nothing else of it can be imported from outside.                                                    |
+| **Shared kernel**       | The few things with no owner, in `src/shared/` (`Result`). It imports nothing.                                                                             |

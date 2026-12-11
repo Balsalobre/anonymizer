@@ -1,0 +1,49 @@
+import { type Document, labelAbove } from "../../extraction/index.ts";
+import type { Entity } from "./entity.ts";
+import { resolveOverlaps } from "./overlap.ts";
+import { birthDate } from "./recognizers/birth-date.ts";
+import { ccc } from "./recognizers/ccc.ts";
+import { cif } from "./recognizers/cif.ts";
+import { cups } from "./recognizers/cups.ts";
+import { email } from "./recognizers/email.ts";
+import { iban } from "./recognizers/iban.ts";
+import { naf } from "./recognizers/naf.ts";
+import { nie, nif } from "./recognizers/nif.ts";
+import { phone } from "./recognizers/phone.ts";
+import { postcode } from "./recognizers/postcode.ts";
+import type { Recognizer } from "./recognizers/recognizer.ts";
+
+const RECOGNIZERS: readonly Recognizer[] = [
+  nif,
+  nie,
+  cif,
+  iban,
+  ccc,
+  naf,
+  cups,
+  phone,
+  email,
+  postcode,
+  birthDate,
+];
+
+/** Goes up whenever a change in the rules can change an output. Recorded in the manifest. */
+export const RULE_SET_VERSION = 2;
+
+/** Finds the personal data that rules can recognize, sorted and without overlaps. */
+export function detect(document: Document): Entity[] {
+  const entities = document.pages.flatMap((page) =>
+    RECOGNIZERS.flatMap(({ type, find }) =>
+      find(page.text, { labelAbove: (offset) => labelAbove(page, offset) }).map(
+        ({ start, end, validated }): Entity => ({
+          type,
+          span: { page: page.number, start, end },
+          text: page.text.slice(start, end),
+          source: "rule",
+          validated,
+        }),
+      ),
+    ),
+  );
+  return resolveOverlaps(entities);
+}
