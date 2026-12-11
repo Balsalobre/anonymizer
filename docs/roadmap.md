@@ -84,6 +84,7 @@ Makefile                   # project commands (dev, test, lint, check, run…)
 - Synthetic generator: tax return (Modelo 100-like) and payslip, with valid check digits.
 - CI guard: a PDF outside `test/fixtures/` fails the build.
 - Specs: `EXT` (extraction), `FIX` (fixtures).
+- **Done:** [ADR 0013](adr/0013-pdfium-for-reading-pdfs.md) and [ADR 0014](adr/0014-asynchronous-extractor-port-and-page-cells.md); specs `EXT` and `FIX`.
 
 ### Phase 3 · NER and verification
 

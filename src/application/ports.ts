@@ -10,9 +10,22 @@ export interface Hasher {
   sha256(bytes: Uint8Array): string;
 }
 
-/** Turns the bytes of a file into text. The error says why it could not, for people to read. */
+export interface InputFile {
+  readonly name: string;
+  readonly bytes: Uint8Array;
+}
+
+export interface Extraction {
+  readonly document: Document;
+  /** What read the text, with its version if it changes the output. Recorded in the manifest. */
+  readonly extractor: string;
+  /** Pages that came out empty, for the report. */
+  readonly pagesWithoutText: readonly number[];
+}
+
+/** Turns a file into text. The error says why it could not, for people to read. */
 export interface TextExtractor {
-  extract(bytes: Uint8Array): Result<Document, string>;
+  extract(input: InputFile): Promise<Result<Extraction, string>>;
 }
 
 export interface OutputFile {

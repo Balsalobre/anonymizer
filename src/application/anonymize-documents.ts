@@ -2,8 +2,8 @@ import { chooseReplacements } from "../domain/replacement.ts";
 import { err, ok, type Result } from "../domain/result.ts";
 import type { RunOptions } from "./manifest.ts";
 import { findClash } from "./output-names.ts";
-import { buildOutputs, type InputFile, scan } from "./pipeline.ts";
-import type { Hasher, OutputWriter, TextExtractor } from "./ports.ts";
+import { buildOutputs, scan } from "./pipeline.ts";
+import type { Hasher, InputFile, OutputWriter, TextExtractor } from "./ports.ts";
 
 export interface Dependencies {
   readonly extractor: TextExtractor;
@@ -17,6 +17,8 @@ export type DocumentResult =
       readonly name: string;
       readonly entities: number;
       readonly notValidated: number;
+      /** Pages with no text, in a document that has some. */
+      readonly pagesWithoutText: readonly number[];
     }
   | { readonly status: "failed"; readonly name: string; readonly reason: string };
 
@@ -37,7 +39,9 @@ export async function anonymizeDocuments(
   const clash = findClash(inputs.map(({ name }) => name));
   if (clash !== undefined) return err({ message: clash });
 
-  const scans = inputs.map((input) => ({ name: input.name, result: scan(input, extractor) }));
+  const scans = await Promise.all(
+    inputs.map(async (input) => ({ name: input.name, result: await scan(input, extractor) })),
+  );
   const scanned = scans.flatMap(({ result }) => (result.ok ? [result.value] : []));
 
   const replacements = chooseReplacements(
@@ -54,9 +58,15 @@ export async function anonymizeDocuments(
   return ok(
     scans.map(({ name, result }): DocumentResult => {
       if (!result.ok) return { status: "failed", name, reason: result.error };
-      const { entities } = result.value;
+      const { entities, pagesWithoutText } = result.value;
       const notValidated = entities.filter(({ validated }) => !validated).length;
-      return { status: "done", name, entities: entities.length, notValidated };
+      return {
+        status: "done",
+        name,
+        entities: entities.length,
+        notValidated,
+        pagesWithoutText,
+      };
     }),
   );
 }

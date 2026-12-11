@@ -1,8 +1,8 @@
 # Text extraction from PDF
 
 - **Code:** EXT
-- **Status:** approved
-- **Last reviewed:** 2026-12-10
+- **Status:** done
+- **Last reviewed:** 2026-12-11
 
 ## Goal
 
@@ -87,7 +87,7 @@ label may be replaced by mistake: better than leaving personal data in sight.
   right later
 - **When** its text is extracted
 - **Then** it is `NIF   12345678Z\nCódigo postal   28013`
-- **Test:** No test yet
+- **Test:** `src/domain/layout/lines.test.ts` and `src/adapters/outbound/pdf/pdfium-extractor.test.ts` › "EXT-01"
 
 ### EXT-02 · Spaces
 
@@ -108,7 +108,7 @@ label may be replaced by mistake: better than leaving personal data in sight.
 - **Given** a page with a NIF in the margin, turned 90°
 - **When** it is extracted
 - **Then** it goes after the rest, and the NIF is detected
-- **Test:** No test yet
+- **Test:** `src/domain/layout/lines.test.ts` and `src/adapters/outbound/pdf/pdfium-extractor.test.ts` › "EXT-04"
 
 ### EXT-05 · Label above its value
 
@@ -130,7 +130,7 @@ label may be replaced by mistake: better than leaving personal data in sight.
 - **Given** a NIF with a soft hyphen inside, and a name with its accent as a separate character
 - **When** they are extracted
 - **Then** the NIF is detected and the accent is joined to its letter
-- **Test:** No test yet
+- **Test:** `src/domain/layout/lines.test.ts` › "EXT-07"
 
 ### EXT-08 · Several pages
 
@@ -138,49 +138,49 @@ label may be replaced by mistake: better than leaving personal data in sight.
 - **When** it is processed
 - **Then** the Markdown has the three page marks, the report has the page of each NIF and
   `"pagesWithoutText": [2]`, and the message says `no text on pages 2`
-- **Test:** No test yet
+- **Test:** `src/adapters/outbound/pdf/pdfium-extractor.test.ts` › "EXT-08", `src/application/anonymize-documents.test.ts` › "EXT-08" and `test/cli/command-line.test.ts` › "EXT-08"
 
 ### EXT-09 · No text at all
 
 - **Given** a PDF whose only content is a drawing
 - **When** it is processed
 - **Then** it fails with its message
-- **Test:** No test yet
+- **Test:** `src/adapters/outbound/pdf/pdfium-extractor.test.ts` › "EXT-09"
 
 ### EXT-10 · Cannot be opened
 
 - **Given** a protected PDF, a text file called `renta.pdf`, and an empty file
 - **When** they are processed
 - **Then** each fails with its message, and the other documents of the run are written
-- **Test:** No test yet
+- **Test:** `src/adapters/outbound/pdf/pdfium-extractor.test.ts` › "EXT-10" and `test/cli/command-line.test.ts` › "EXT-10"
 
 ### EXT-11 · Fillable fields
 
 - **Given** a PDF with a field that has a value, and one with an empty field
 - **When** they are processed
 - **Then** the first fails with its message and the second is processed
-- **Test:** No test yet
+- **Test:** `src/adapters/outbound/pdf/pdfium-extractor.test.ts` › "EXT-11"
 
 ### EXT-12 · Unreadable text
 
 - **Given** pages where 5 % and 6 % of the characters cannot be identified
 - **When** they are extracted
 - **Then** the first has `�` in their place, and the second fails with its message
-- **Test:** No test yet
+- **Test:** `src/adapters/outbound/pdf/pdfium-extractor.test.ts` › "EXT-12" (`isUnreadable`)
 
 ### EXT-13 · Metadata stays out
 
 - **Given** a PDF whose author is `Persona Ficticia`
 - **When** it is processed
 - **Then** no output contains it
-- **Test:** No test yet
+- **Test:** `src/adapters/outbound/pdf/pdfium-extractor.test.ts` › "EXT-13"
 
 ### EXT-14 · Same input, same output
 
 - **Given** the two documents of `FIX`
 - **When** they are processed twice
 - **Then** the outputs match the files in `test/golden/`, and the same NIF has the same token in both
-- **Test:** No test yet
+- **Test:** `src/application/pdf-documents.test.ts` › "EXT-14"
 
 ## Out of scope / pending
 

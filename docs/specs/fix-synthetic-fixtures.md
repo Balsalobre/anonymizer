@@ -1,8 +1,8 @@
 # Synthetic fixtures and the no-real-documents guard
 
 - **Code:** FIX
-- **Status:** approved
-- **Last reviewed:** 2026-12-10
+- **Status:** done
+- **Last reviewed:** 2026-12-11
 
 ## Goal
 
@@ -77,7 +77,7 @@ also fails if git has any file in the first three, or any `*.key`.
 - **Then** between them there is at least one validated entity of every phase 1 type, and exactly the
   ones the generator says it drew
 - **Test:** `tools/fixtures/fixtures.test.ts` › "FIX-02"; it scans each value after its label, and
-  reading the PDFs themselves waits for `EXT`
+  then reads the PDFs themselves
 
 ### FIX-03 · Nobody's values
 

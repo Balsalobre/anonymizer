@@ -3,9 +3,10 @@ import { join } from "node:path";
 import { nodeHasher } from "../adapters/outbound/crypto/node-hasher.ts";
 import { plainTextExtractor } from "../adapters/outbound/plain-text/plain-text-extractor.ts";
 import { detect } from "../domain/detect.ts";
+import { ok } from "../domain/result.ts";
 import { anonymizeDocuments } from "./anonymize-documents.ts";
-import type { InputFile } from "./pipeline.ts";
-import type { Hasher } from "./ports.ts";
+import { extractorByExtension } from "./extractor-by-extension.ts";
+import type { Hasher, InputFile, TextExtractor } from "./ports.ts";
 
 const ROOT = join(import.meta.dir, "..", "..");
 const TEST_KEY = Uint8Array.from({ length: 32 }, (_, index) => index);
@@ -20,6 +21,18 @@ const input = (name: string, content: string | Uint8Array): InputFile => ({
 
 const NOT_UTF8 = Uint8Array.from([0x41, 0xff, 0xfe, 0x42]);
 
+/** Stands for PDFium: pages are separated by a bar in the bytes, and an empty one has no text. */
+const pagesExtractor: TextExtractor = {
+  extract: async ({ bytes }) => {
+    const pages = new TextDecoder().decode(bytes).split("|");
+    return ok({
+      document: { pages: pages.map((text, index) => ({ number: index + 1, text })) },
+      extractor: "fake-pdf 1.0",
+      pagesWithoutText: pages.flatMap((text, index) => (text === "" ? [index + 1] : [])),
+    });
+  },
+};
+
 async function run(
   inputs: InputFile[],
   { generatedAt = MORNING, hasher = nodeHasher }: { generatedAt?: string; hasher?: Hasher } = {},
@@ -28,7 +41,11 @@ async function run(
   const result = await anonymizeDocuments(
     inputs,
     {
-      extractor: plainTextExtractor,
+      extractor: extractorByExtension({
+        ".txt": plainTextExtractor,
+        ".md": plainTextExtractor,
+        ".pdf": pagesExtractor,
+      }),
       hasher,
       writer: {
         write: async ({ name, content }) => {
@@ -44,6 +61,11 @@ async function run(
 const payslip = async () => {
   const text = await Bun.file(join(ROOT, "test/fixtures/plain-text/payslip.txt")).text();
   return { text, file: input("payslip.txt", text) };
+};
+
+/** The token written for the n-th entity of a document called renta. */
+const tokenOf = (files: Map<string, string>, index: number) => {
+  return json(files, "renta.json").entities[index].token;
 };
 
 const json = (files: Map<string, string>, name: string) => JSON.parse(files.get(name) ?? "null");
@@ -109,10 +131,16 @@ describe("pipeline", () => {
     async (text) => {
       const { result, files } = await run([input("a.txt", text)]);
       expect(files.get("a.md")).toBe(text);
-      expect(files.get("a.json")).toBe('{\n  "entities": [],\n  "schemaVersion": 1\n}\n');
+      expect(json(files, "a.json")).toEqual({
+        entities: [],
+        pagesWithoutText: [],
+        schemaVersion: 1,
+      });
       expect(result).toEqual({
         ok: true,
-        value: [{ status: "done", name: "a.txt", entities: 0, notValidated: 0 }],
+        value: [
+          { status: "done", name: "a.txt", entities: 0, notValidated: 0, pagesWithoutText: [] },
+        ],
       });
     },
   );
@@ -123,7 +151,7 @@ describe("pipeline", () => {
     expect(result).toEqual({
       ok: true,
       value: [
-        { status: "done", name: "a.txt", entities: 1, notValidated: 1 },
+        { status: "done", name: "a.txt", entities: 1, notValidated: 1, pagesWithoutText: [] },
         { status: "failed", name: "b.txt", reason: "not valid UTF-8" },
       ],
     });
@@ -177,6 +205,52 @@ describe("pipeline", () => {
     const [a, b] = [json(files, "a.manifest.json"), json(files, "b.manifest.json")];
     expect(a.inputSha256).toMatch(/^[0-9a-f]{64}$/);
     expect(a.inputSha256).not.toBe(b.inputSha256);
+  });
+
+  test("EXT-08 pages are marked, and the report says which have no text", async () => {
+    const bytes = "Nombre 12345678Z||Otro 00000000T";
+    const { result, files } = await run([input("renta.pdf", bytes)]);
+    const token = json(files, "renta.json").entities;
+    expect(files.get("renta.md")).toBe(
+      [
+        "<!-- page 1 -->",
+        `Nombre ${tokenOf(files, 0)}`,
+        "",
+        "<!-- page 2 -->",
+        "",
+        "",
+        "<!-- page 3 -->",
+        `Otro ${tokenOf(files, 1)}`,
+      ].join("\n"),
+    );
+    expect(token).toMatchObject([{ page: 1 }, { page: 3 }]);
+    expect(json(files, "renta.json").pagesWithoutText).toEqual([2]);
+    expect(result).toMatchObject({
+      ok: true,
+      value: [{ status: "done", name: "renta.pdf", pagesWithoutText: [2] }],
+    });
+  });
+
+  test("EXT-08 one page has no mark", async () => {
+    const { files } = await run([input("renta.pdf", "Nombre 12345678Z")]);
+    expect(files.get("renta.md")).toBe(`Nombre ${tokenOf(files, 0)}`);
+  });
+
+  test("EXT-14 the manifest says what read the text", async () => {
+    const { files } = await run([input("a.txt", "uno"), input("b.PDF", "dos")]);
+    expect(json(files, "a.manifest.json").textExtractor).toBe("plain-text");
+    expect(json(files, "b.manifest.json").textExtractor).toBe("fake-pdf 1.0");
+  });
+
+  test("a file type nobody reads fails on its own", async () => {
+    const { result } = await run([input("a.docx", "uno"), input("b.txt", "dos")]);
+    expect(result).toMatchObject({
+      ok: true,
+      value: [
+        { status: "failed", name: "a.docx", reason: "unsupported file type" },
+        { status: "done", name: "b.txt" },
+      ],
+    });
   });
 
   test("PSE-07 a collision between documents writes nothing", async () => {

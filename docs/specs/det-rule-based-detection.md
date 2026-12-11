@@ -2,7 +2,7 @@
 
 - **Code:** DET
 - **Status:** done
-- **Last reviewed:** 2026-12-10
+- **Last reviewed:** 2026-12-11
 
 ## Goal
 

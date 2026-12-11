@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { mkdir, mkdtemp, readdir, rm, stat, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { put as draw, makePdf } from "../support/pdf.ts";
 
 // The real program in a process of its own: exit codes and streams are what is being tested.
 
@@ -172,9 +173,9 @@ describe("run", () => {
 
   test.each([
     ["missing", "Input not found: missing"],
-    ["empty", "No .txt or .md files in: empty"],
-    ["photos", "No .txt or .md files in: photos"],
-    ["photos/foto.png", "No .txt or .md files in: photos/foto.png"],
+    ["empty", "No .txt, .md or .pdf files in: empty"],
+    ["photos", "No .txt, .md or .pdf files in: photos"],
+    ["photos/foto.png", "No .txt, .md or .pdf files in: photos/foto.png"],
   ])("CLI-07 nothing to process: %s", async (input, message) => {
     await putKey();
     await mkdir(path("empty"));
@@ -264,5 +265,43 @@ describe("usage", () => {
     const { code, stdout, stderr } = await anonymizer(...args);
     expect({ code, stderr }).toEqual({ code: 0, stderr: "" });
     expect(stdout).toStartWith("Usage:\n  anonymizer run <input> <output> [--key <file>]\n");
+  });
+});
+
+describe("PDF", () => {
+  test("EXT-08 a PDF is read, and the pages without text are said", async () => {
+    await putKey();
+    await put(
+      "in/renta.PDF",
+      await makePdf((doc) => {
+        draw(doc, "NIF 12345678Z", 60, 100);
+        doc.addPage();
+        doc.addPage();
+        draw(doc, "NIF 00000000T", 60, 100);
+      }),
+    );
+    expect(await anonymizer("run", "in", "out")).toEqual({
+      code: 0,
+      stdout: `ok renta.PDF: 2 entities (0 not validated); no text on pages 2\n${WARNING}\n`,
+      stderr: "",
+    });
+    const markdown = await read("out/renta.md");
+    expect(markdown).toContain("<!-- page 1 -->");
+    expect(markdown).toContain("<!-- page 3 -->");
+    expect(markdown).not.toContain("12345678Z");
+    expect(JSON.parse(await read("out/renta.manifest.json")).textExtractor).toStartWith("pdfium ");
+    expect(JSON.parse(await read("out/renta.json")).pagesWithoutText).toEqual([2]);
+  });
+
+  test("EXT-10 a PDF that cannot be read does not stop the others", async () => {
+    await putKey();
+    await put("in/falso.pdf", "esto no es un PDF");
+    await put("in/b.txt", "NIF 12345678Z");
+    expect(await anonymizer("run", "in", "out")).toEqual({
+      code: 1,
+      stdout: `ok b.txt: 1 entities (0 not validated)\n${WARNING}\n`,
+      stderr: "failed falso.pdf: not a valid PDF\n",
+    });
+    expect(await list("out")).toEqual(["b.json", "b.manifest.json", "b.md"]);
   });
 });

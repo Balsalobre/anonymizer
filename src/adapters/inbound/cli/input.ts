@@ -1,7 +1,7 @@
 import type { Stats } from "node:fs";
 import { readdir, readFile, realpath, stat } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
-import type { InputFile } from "../../../application/pipeline.ts";
+import type { InputFile } from "../../../application/ports.ts";
 import { err, ok, type Result } from "../../../domain/result.ts";
 
 export interface Input {
@@ -12,7 +12,7 @@ export interface Input {
   readonly skipped: readonly string[];
 }
 
-const isSupported = (name: string) => /\.(?:txt|md)$/i.test(name);
+const isSupported = (name: string) => /\.(?:txt|md|pdf)$/i.test(name);
 
 /** Looks at what there is to read, without reading it. */
 export async function findInput(path: string): Promise<Result<Input, "missing">> {

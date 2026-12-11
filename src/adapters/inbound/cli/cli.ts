@@ -66,7 +66,7 @@ async function run(
   const found = await findInput(path);
   if (!found.ok) return fail(cli, `Input not found: ${path}`);
   const input = found.value;
-  if (input.documents.length === 0) return fail(cli, `No .txt or .md files in: ${path}`);
+  if (input.documents.length === 0) return fail(cli, `No .txt, .md or .pdf files in: ${path}`);
   if (await isInside(output, input.folder)) {
     return fail(cli, `The output folder must be outside the input folder: ${input.folder}`);
   }
@@ -97,7 +97,9 @@ async function run(
 function report(result: DocumentResult, cli: CliDependencies): void {
   if (result.status === "failed") cli.error(`failed ${result.name}: ${result.reason}`);
   else {
-    const { name, entities, notValidated } = result;
-    cli.out(`ok ${name}: ${entities} entities (${notValidated} not validated)`);
+    const { name, entities, notValidated, pagesWithoutText } = result;
+    const blank =
+      pagesWithoutText.length > 0 ? `; no text on pages ${pagesWithoutText.join(", ")}` : "";
+    cli.out(`ok ${name}: ${entities} entities (${notValidated} not validated)${blank}`);
   }
 }

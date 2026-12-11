@@ -8,6 +8,7 @@ const SCHEMA_VERSION = 1;
 export function renderReport(
   entities: readonly Entity[],
   replacementFor: (entity: Entity) => Replacement,
+  pagesWithoutText: readonly number[],
 ): string {
   return toJson({
     entities: entities.map((entity) => ({
@@ -17,6 +18,7 @@ export function renderReport(
       validated: entity.validated,
       ...replacementFor(entity),
     })),
+    pagesWithoutText,
     schemaVersion: SCHEMA_VERSION,
   });
 }

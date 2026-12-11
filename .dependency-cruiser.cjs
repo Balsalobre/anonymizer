@@ -46,10 +46,11 @@ module.exports = {
     },
     {
       name: "not-to-unresolvable",
-      comment: "Every import must resolve to a file or an installed package.",
+      comment:
+        "Every import must resolve to a file or an installed package. pdfkit is the exception: it is a dev dependency of the tests, and its types package confuses the resolver.",
       severity: "error",
       from: {},
-      to: { couldNotResolve: true },
+      to: { couldNotResolve: true, pathNot: "^pdfkit$" },
     },
   ],
   options: {

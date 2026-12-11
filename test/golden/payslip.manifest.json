@@ -6,5 +6,6 @@
   "models": [],
   "ruleSetVersion": 2,
   "schemaVersion": 1,
+  "textExtractor": "plain-text",
   "toolVersion": "0.0.0"
 }

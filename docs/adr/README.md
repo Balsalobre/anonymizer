@@ -20,5 +20,6 @@ File names: `NNNN-short-title.md`.
 | [0011](0011-biome-for-lint-and-format.md)                  | Biome for linting and formatting                                 | Accepted           |
 | [0012](0012-stock-proxy-in-front-of-an-isolated-worker.md) | A stock proxy in front of an isolated worker                     | Accepted           |
 | [0013](0013-pdfium-for-reading-pdfs.md)                    | PDFium for reading PDFs, and our own reading order               | Accepted           |
+| [0014](0014-asynchronous-extractor-port-and-page-cells.md) | An asynchronous extractor port, and cells in the page            | Accepted           |
 
 Planned (see the [roadmap](../roadmap.md)): OCR engine, analytical store, LLM runtime and model.

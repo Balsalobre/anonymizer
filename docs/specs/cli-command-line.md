@@ -2,7 +2,7 @@
 
 - **Code:** CLI
 - **Status:** done
-- **Last reviewed:** 2026-12-10
+- **Last reviewed:** 2026-12-11
 
 ## Goal
 
@@ -25,7 +25,7 @@ anonymizer --help
 ### run
 
 - `<input>` is a file or a folder. Subfolders are not visited. Documents go in file name order.
-- Only `.txt` and `.md`, in upper or lower case, are read. In a folder, other files are skipped and
+- Only `.txt`, `.md` and `.pdf`, in upper or lower case, are read. In a folder, other files are skipped and
   do not count as failures.
 - `<output>` is created if missing. It cannot be the input folder, the folder of the input file or
   anything inside them: a `.md` input would be overwritten. Links are followed, and `data` and `DATA`
@@ -41,13 +41,14 @@ document, nor the key.
 | When                    | Message                                                                                    |
 | ----------------------- | ------------------------------------------------------------------------------------------ |
 | Document done           | `ok renta.txt: 12 entities (1 not validated)`                                              |
+| Some page has no text   | `ok renta.pdf: 12 entities (1 not validated); no text on pages 2, 5`                       |
 | File skipped            | `skipped foto.png: unsupported file type`                                                  |
 | Document failed         | `failed renta.txt: not valid UTF-8`                                                        |
 | End of a run            | `Names and addresses are not detected yet. Review the output before sharing it.`           |
 | Key missing             | `Key file not found: keys/default.key. Create it with: anonymizer keygen keys/default.key` |
 | Key malformed           | `Invalid key file: keys/default.key. Expected 64 hex characters.`                          |
 | Input missing           | `Input not found: data`                                                                    |
-| Nothing to read         | `No .txt or .md files in: data`                                                            |
+| Nothing to read         | `No .txt, .md or .pdf files in: data`                                                      |
 | Output inside the input | `The output folder must be outside the input folder: data`                                 |
 | Key created             | `Key created: keys/default.key (fingerprint 630dcd2966c4). Keep it private and backed up.` |
 | Key already there       | `Key file already exists: keys/default.key. It was not changed.`                           |

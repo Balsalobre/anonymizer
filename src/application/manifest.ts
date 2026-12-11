@@ -13,7 +13,12 @@ export interface RunOptions {
 }
 
 /** The record of what produced an output. */
-export function renderManifest(bytes: Uint8Array, hasher: Hasher, options: RunOptions): string {
+export function renderManifest(
+  bytes: Uint8Array,
+  hasher: Hasher,
+  options: RunOptions,
+  textExtractor: string,
+): string {
   return toJson({
     configuration: {},
     generatedAt: options.generatedAt,
@@ -22,6 +27,7 @@ export function renderManifest(bytes: Uint8Array, hasher: Hasher, options: RunOp
     models: [],
     ruleSetVersion: RULE_SET_VERSION,
     schemaVersion: SCHEMA_VERSION,
+    textExtractor,
     toolVersion: options.toolVersion,
   });
 }

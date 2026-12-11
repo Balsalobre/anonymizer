@@ -2,7 +2,7 @@
 
 - **Code:** PIP
 - **Status:** done
-- **Last reviewed:** 2026-12-10
+- **Last reviewed:** 2026-12-11
 
 ## Goal
 
@@ -13,8 +13,9 @@ same input every time (ADR 0003, ADR 0010).
 
 ### Steps
 
-1. Extract the text. In phase 1, a `.txt` or `.md` file in UTF-8 is a document with one page. A
-   byte order mark at the start is dropped.
+1. Extract the text, by the extension of the file (`EXT`). A `.txt` or `.md` file in UTF-8 is a
+   document with one page; a byte order mark at the start is dropped. A `.pdf` has one page per
+   page. Any other extension fails the document: `unsupported file type`.
 2. Detect entities and resolve overlaps (`DET`).
 3. Replace them (`PSE`, `GEN`).
 4. Build the three outputs.
@@ -37,7 +38,8 @@ must fail the whole run.
 
 For `renta.txt`, in the output folder. Files from an earlier run are overwritten.
 
-- **`renta.md`**: the text with its entities replaced, and nothing added.
+- **`renta.md`**: the text with its entities replaced. If the document has more than one page, each
+  starts with `<!-- page 2 -->` and a blank line separates pages. Nothing else is added.
 - **`renta.json`**: the report. Each entity has either `token` or `generalized`. `start` and `end`
   are positions in the **original** text.
 - **`renta.manifest.json`**: what produced the output. `generatedAt` is the only field that changes
@@ -67,6 +69,7 @@ JSON has sorted keys, two-space indentation and a final line break.
       "validated": true
     }
   ],
+  "pagesWithoutText": [],
   "schemaVersion": 1
 }
 ```
@@ -80,12 +83,16 @@ JSON has sorted keys, two-space indentation and a final line break.
   "models": [],
   "ruleSetVersion": 2,
   "schemaVersion": 1,
+  "textExtractor": "plain-text",
   "toolVersion": "0.0.0"
 }
 ```
 
+- `pagesWithoutText` in the report lists the pages that came out with no text (`EXT`), or `[]`.
 - `inputSha256` is the hash of the file's bytes, before anything is dropped.
 - `ruleSetVersion` goes up whenever a change in the rules can change an output.
+- `textExtractor` is what read the text: `plain-text`, or `pdfium 2.15.1`. A new version of PDFium can
+  change an output.
 - `toolVersion` is the version in `package.json`.
 
 ## Scenarios

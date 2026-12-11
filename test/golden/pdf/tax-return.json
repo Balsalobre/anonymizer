@@ -1,0 +1,114 @@
+{
+  "entities": [
+    {
+      "end": 83,
+      "page": 1,
+      "source": "rule",
+      "start": 74,
+      "token": "<NIF_e5c79e87c452>",
+      "type": "NIF",
+      "validated": true
+    },
+    {
+      "end": 181,
+      "generalized": "1980-1989",
+      "page": 1,
+      "source": "rule",
+      "start": 171,
+      "type": "DATE_OF_BIRTH",
+      "validated": true
+    },
+    {
+      "end": 189,
+      "generalized": "Madrid",
+      "page": 1,
+      "source": "rule",
+      "start": 184,
+      "type": "POSTCODE",
+      "validated": true
+    },
+    {
+      "end": 212,
+      "page": 1,
+      "source": "rule",
+      "start": 201,
+      "token": "<PHONE_3a2cad063d76>",
+      "type": "PHONE",
+      "validated": true
+    },
+    {
+      "end": 278,
+      "page": 1,
+      "source": "rule",
+      "start": 269,
+      "token": "<NIE_9605a85b6489>",
+      "type": "NIE",
+      "validated": true
+    },
+    {
+      "end": 301,
+      "page": 1,
+      "source": "rule",
+      "start": 281,
+      "token": "<CUPS_043bf9d6ef25>",
+      "type": "CUPS",
+      "validated": true
+    },
+    {
+      "end": 332,
+      "page": 1,
+      "source": "rule",
+      "start": 304,
+      "token": "<EMAIL_f242e8d5ba74>",
+      "type": "EMAIL",
+      "validated": true
+    },
+    {
+      "end": 354,
+      "page": 1,
+      "source": "rule",
+      "start": 345,
+      "token": "<NIF_e5c79e87c452>",
+      "type": "NIF",
+      "validated": true
+    },
+    {
+      "end": 105,
+      "page": 2,
+      "source": "rule",
+      "start": 96,
+      "token": "<CIF_8bed41406db3>",
+      "type": "CIF",
+      "validated": true
+    },
+    {
+      "end": 398,
+      "page": 2,
+      "source": "rule",
+      "start": 369,
+      "token": "<IBAN_3df610bb7458>",
+      "type": "IBAN",
+      "validated": true
+    },
+    {
+      "end": 439,
+      "page": 2,
+      "source": "rule",
+      "start": 416,
+      "token": "<IBAN_3df610bb7458>",
+      "type": "IBAN",
+      "validated": true
+    },
+    {
+      "end": 461,
+      "page": 2,
+      "source": "rule",
+      "start": 452,
+      "token": "<NIF_e5c79e87c452>",
+      "type": "NIF",
+      "validated": true
+    }
+  ],
+  "pagesWithoutText": [],
+  "schemaVersion": 1
+}

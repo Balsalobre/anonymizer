@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
+import { pdfiumExtractor } from "../../src/adapters/outbound/pdf/pdfium-extractor.ts";
+import { detect } from "../../src/domain/detect.ts";
 import { ENTITY_TYPES } from "../../src/domain/entity.ts";
 import { scan, valid } from "../../test/support/scan.ts";
 import { type DrawnValue, FIXTURES_FOLDER, generateFixtures } from "./fixtures.ts";
@@ -53,6 +55,25 @@ describe("FIX-02 The whole set of types", () => {
     );
     expect(first?.text).toBeString();
     expect(first?.text).toBe(second?.text as string);
+  });
+});
+
+describe("FIX-02 Reading the PDFs", () => {
+  test("they have exactly the values the generator says it drew, all validated", async () => {
+    for (const { name, bytes, values } of await generateFixtures()) {
+      const extraction = await pdfiumExtractor.extract({ name, bytes });
+      if (!extraction.ok) throw new Error(`${name}: ${extraction.error}`);
+      const found = detect(extraction.value.document).map(({ span, type, text, validated }) => ({
+        page: span.page,
+        type,
+        text,
+        validated,
+      }));
+      const key = (value: { page: number; type: string; text: string }) =>
+        `${value.page} ${value.type} ${value.text}`;
+      expect(found.map(key).sort()).toEqual(values.map(key).sort());
+      expect(found.every(({ validated }) => validated)).toBe(true);
+    }
   });
 });
 

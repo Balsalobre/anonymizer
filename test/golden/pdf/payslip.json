@@ -1,0 +1,78 @@
+{
+  "entities": [
+    {
+      "end": 119,
+      "page": 1,
+      "source": "rule",
+      "start": 110,
+      "token": "<CIF_8bed41406db3>",
+      "type": "CIF",
+      "validated": true
+    },
+    {
+      "end": 176,
+      "page": 1,
+      "source": "rule",
+      "start": 167,
+      "token": "<NIF_e5c79e87c452>",
+      "type": "NIF",
+      "validated": true
+    },
+    {
+      "end": 207,
+      "page": 1,
+      "source": "rule",
+      "start": 193,
+      "token": "<NAF_f4476a74ac22>",
+      "type": "NAF",
+      "validated": true
+    },
+    {
+      "end": 240,
+      "generalized": "1980-1989",
+      "page": 1,
+      "source": "rule",
+      "start": 230,
+      "type": "DATE_OF_BIRTH",
+      "validated": true
+    },
+    {
+      "end": 262,
+      "generalized": "Madrid",
+      "page": 1,
+      "source": "rule",
+      "start": 257,
+      "type": "POSTCODE",
+      "validated": true
+    },
+    {
+      "end": 285,
+      "page": 1,
+      "source": "rule",
+      "start": 274,
+      "token": "<PHONE_3a2cad063d76>",
+      "type": "PHONE",
+      "validated": true
+    },
+    {
+      "end": 335,
+      "page": 1,
+      "source": "rule",
+      "start": 307,
+      "token": "<EMAIL_f242e8d5ba74>",
+      "type": "EMAIL",
+      "validated": true
+    },
+    {
+      "end": 592,
+      "page": 1,
+      "source": "rule",
+      "start": 563,
+      "token": "<IBAN_3df610bb7458>",
+      "type": "IBAN",
+      "validated": true
+    }
+  ],
+  "pagesWithoutText": [],
+  "schemaVersion": 1
+}

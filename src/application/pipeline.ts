@@ -6,37 +6,44 @@ import { type Replacement, render } from "../domain/replacement.ts";
 import { err, ok, type Result } from "../domain/result.ts";
 import { type RunOptions, renderManifest } from "./manifest.ts";
 import { outputNames } from "./output-names.ts";
-import type { Hasher, OutputFile, TextExtractor } from "./ports.ts";
+import type { Hasher, InputFile, OutputFile, TextExtractor } from "./ports.ts";
 import { renderReport } from "./report.ts";
 
 // The steps of one document, as pure functions (ADR 0003). Choosing replacements sits between
 // the two, because it needs the entities of every document in the run.
 
-export interface InputFile {
-  readonly name: string;
-  readonly bytes: Uint8Array;
-}
-
 export interface ScannedDocument {
   readonly input: InputFile;
   readonly document: Document;
+  readonly extractor: string;
+  readonly pagesWithoutText: readonly number[];
   readonly entities: readonly Entity[];
 }
 
 /** Extracts the text and detects its entities. The error says why, for people to read. */
-export function scan(input: InputFile, extractor: TextExtractor): Result<ScannedDocument, string> {
+export async function scan(
+  input: InputFile,
+  extractor: TextExtractor,
+): Promise<Result<ScannedDocument, string>> {
   // Outputs keep the input's name, so it must not give anything away.
   if (detect({ pages: [{ number: 1, text: input.name }] }).length > 0) {
     return err("the file name contains personal data; rename the file");
   }
-  const document = extractor.extract(input.bytes);
-  if (!document.ok) return document;
-  return ok({ input, document: document.value, entities: detect(document.value) });
+  const extraction = await extractor.extract(input);
+  if (!extraction.ok) return extraction;
+  const { document, extractor: reader, pagesWithoutText } = extraction.value;
+  return ok({
+    input,
+    document,
+    extractor: reader,
+    pagesWithoutText,
+    entities: detect(document),
+  });
 }
 
 /** Builds the three outputs of a document. */
 export function buildOutputs(
-  { input, document, entities }: ScannedDocument,
+  { input, document, extractor, pagesWithoutText, entities }: ScannedDocument,
   replacements: ReadonlyMap<Entity, Replacement>,
   hasher: Hasher,
   options: RunOptions,
@@ -47,17 +54,18 @@ export function buildOutputs(
     if (replacement === undefined) throw new Error(`No replacement for an entity: ${entity.type}`);
     return replacement;
   };
-  const pages = document.pages.map(({ number, text }) =>
-    replaceEntities(
+  const pages = document.pages.map(({ number, text }) => {
+    const anonymized = replaceEntities(
       text,
       entities.filter(({ span }) => span.page === number),
       (entity) => render(entity, replacementFor(entity)),
-    ),
-  );
+    );
+    return document.pages.length > 1 ? `<!-- page ${number} -->\n${anonymized}` : anonymized;
+  });
   const names = outputNames(input.name);
   return [
-    { name: names.markdown, content: pages.join("\n") },
-    { name: names.report, content: renderReport(entities, replacementFor) },
-    { name: names.manifest, content: renderManifest(input.bytes, hasher, options) },
+    { name: names.markdown, content: pages.join("\n\n") },
+    { name: names.report, content: renderReport(entities, replacementFor, pagesWithoutText) },
+    { name: names.manifest, content: renderManifest(input.bytes, hasher, options, extractor) },
   ];
 }
