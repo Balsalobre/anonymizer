@@ -78,7 +78,7 @@ JSON has sorted keys, two-space indentation and a final line break.
   "inputSha256": "…64 hex characters…",
   "keyFingerprint": "630dcd2966c4",
   "models": [],
-  "ruleSetVersion": 1,
+  "ruleSetVersion": 2,
   "schemaVersion": 1,
   "toolVersion": "0.0.0"
 }

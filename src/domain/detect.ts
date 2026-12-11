@@ -1,4 +1,4 @@
-import type { Document } from "./document.ts";
+import { type Document, labelAbove } from "./document.ts";
 import type { Entity } from "./entity.ts";
 import { resolveOverlaps } from "./overlap.ts";
 import { birthDate } from "./recognizers/birth-date.ts";
@@ -28,13 +28,13 @@ const RECOGNIZERS: readonly Recognizer[] = [
 ];
 
 /** Goes up whenever a change in the rules can change an output. Recorded in the manifest. */
-export const RULE_SET_VERSION = 1;
+export const RULE_SET_VERSION = 2;
 
 /** Finds the personal data that rules can recognize, sorted and without overlaps. */
 export function detect(document: Document): Entity[] {
   const entities = document.pages.flatMap((page) =>
     RECOGNIZERS.flatMap(({ type, find }) =>
-      find(page.text).map(
+      find(page.text, { labelAbove: (offset) => labelAbove(page, offset) }).map(
         ({ start, end, validated }): Entity => ({
           type,
           span: { page: page.number, start, end },

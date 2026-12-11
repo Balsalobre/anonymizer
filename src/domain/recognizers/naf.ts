@@ -16,10 +16,10 @@ const isLabelled = labelMatcher(
 
 export const naf: Recognizer = {
   type: "NAF",
-  find: (text) =>
+  find: (text, context) =>
     candidates(text, NAF).flatMap(({ start, end, text: value, groups: [split] }) => {
       const validated = isValid(compact(value));
-      const reported = validated || split !== "" || isLabelled(text, start);
+      const reported = validated || split !== "" || isLabelled(text, start, context);
       return reported ? [{ start, end, validated }] : [];
     }),
 };

@@ -13,6 +13,7 @@ domain word is added here in the same change that introduces it.
 | **Candidate**           | A match found by a rule before validation.                                                                                                                 |
 | **Validated**           | A candidate whose check digit or format has been confirmed. A candidate that fails is an **invalid candidate**, still reported.                            |
 | **Label**               | Words that announce a value and confirm what it is, such as `código postal` before a postcode.                                                             |
+| **Cell**                | A piece of a line of a PDF page with no big gap inside. Three spaces separate cells in the text; a **label above** is the cell right above another.        |
 | **Recognizer**          | A rule that finds candidates of one entity type and validates them.                                                                                        |
 | **Detector**            | Anything that produces entities: the set of recognizers, or a NER model.                                                                                   |
 | **Overlap resolution**  | The deterministic step that turns possibly overlapping entities into a sorted, non-overlapping list.                                                       |

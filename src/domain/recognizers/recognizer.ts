@@ -6,10 +6,16 @@ export interface Match {
   readonly validated: boolean;
 }
 
+/** What a rule may ask about the page besides its text. */
+export interface Context {
+  /** The whole text of the cell right above the one that holds this offset, if known. */
+  readonly labelAbove: (offset: number) => string | undefined;
+}
+
 /** A rule that finds candidates of one type and validates them. */
 export interface Recognizer {
   readonly type: EntityType;
-  readonly find: (text: string) => Match[];
+  readonly find: (text: string, context: Context) => Match[];
 }
 
 // Pieces of regular expressions, for patterns with the `u` flag.

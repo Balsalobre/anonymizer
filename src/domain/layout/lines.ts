@@ -29,7 +29,7 @@ export interface Row {
 }
 
 /** Between two cells. Three, because a rule accepts one space inside a value (spec EXT). */
-const CELL_SEPARATOR = "   ";
+export const CELL_SEPARATOR = "   ";
 const NO_GAP = 0.15;
 const SPACE_GAP = 1;
 const BOX_RUN = 5;

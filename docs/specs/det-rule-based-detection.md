@@ -65,6 +65,8 @@ Postcodes and dates have no check digit: `28013` may be an amount. They count on
 A label is a whole word, matched ignoring case and accents. Between it and the value
 there can be only spaces, `:`, `.`, `-` and at most one line break.
 
+In a PDF, the label may also be the **whole cell right above** the value (spec `EXT`).
+
 | Type            | Labels                                                                                                         |
 | --------------- | -------------------------------------------------------------------------------------------------------------- |
 | `POSTCODE`      | `C.P.`, `CP`, `código postal`, `cód. postal`                                                                   |

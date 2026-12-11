@@ -19,10 +19,10 @@ const isLabelled = labelMatcher(
 /** The Spanish account number used before IBAN: the same account, so the same entity type. */
 export const ccc: Recognizer = {
   type: "IBAN",
-  find: (text) =>
+  find: (text, context) =>
     candidates(text, CCC).flatMap(({ start, end, text: value }) => {
       const validated = isValid(compact(value));
-      const reported = validated || GROUPED.test(value) || isLabelled(text, start);
+      const reported = validated || GROUPED.test(value) || isLabelled(text, start, context);
       return reported ? [{ start, end, validated }] : [];
     }),
 };

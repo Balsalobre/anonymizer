@@ -32,7 +32,7 @@ const isLabelled = labelMatcher(
 
 export const birthDate: Recognizer = {
   type: "DATE_OF_BIRTH",
-  find: (text) => {
+  find: (text, context) => {
     const dates = [
       ...dated(text, DAY_FIRST, ([day = "", , month = "", year = ""]) => [day, month, year]),
       ...dated(text, YEAR_FIRST, ([year = "", month = "", day = ""]) => [day, month, year]),
@@ -42,7 +42,7 @@ export const birthDate: Recognizer = {
         year,
       ]),
     ];
-    return dates.filter(({ start }) => isLabelled(text, start));
+    return dates.filter(({ start }) => isLabelled(text, start, context));
   },
 };
 
