@@ -103,70 +103,70 @@ JSON has sorted keys, two-space indentation and a final line break.
   fixed time
 - **When** it is processed
 - **Then** the three outputs match the files in `test/golden/`, byte for byte
-- **Test:** `src/application/anonymize-documents.test.ts` › "PIP-01"
+- **Test:** `src/anonymization/application/anonymize-documents.test.ts` › "PIP-01"
 
 ### PIP-02 · Same input, same output
 
 - **Given** one document processed twice, at different times
 - **When** the outputs are compared
 - **Then** they are identical except for `generatedAt`
-- **Test:** `src/application/anonymize-documents.test.ts` › "PIP-02"
+- **Test:** `src/anonymization/application/anonymize-documents.test.ts` › "PIP-02"
 
 ### PIP-03 · No original value in the output
 
 - **Given** the document of PIP-01
 - **When** it is processed
 - **Then** none of its entities' original values is in any of the three outputs
-- **Test:** `src/application/anonymize-documents.test.ts` › "PIP-03"
+- **Test:** `src/anonymization/application/anonymize-documents.test.ts` › "PIP-03"
 
 ### PIP-04 · Nothing to replace
 
 - **Given** a text without personal data, and an empty file
 - **When** they are processed
 - **Then** the Markdown equals the text and the report has `"entities": []`
-- **Test:** `src/application/anonymize-documents.test.ts` › "PIP-04"
+- **Test:** `src/anonymization/application/anonymize-documents.test.ts` › "PIP-04"
 
 ### PIP-05 · One document fails
 
 - **Given** `a.txt` in UTF-8 and `b.txt`, which is not
 - **When** they are processed
 - **Then** `a` has its three outputs, `b` has none, and `b.txt: not valid UTF-8` is reported
-- **Test:** `src/application/anonymize-documents.test.ts` › "PIP-05"
+- **Test:** `src/anonymization/application/anonymize-documents.test.ts` › "PIP-05"
 
 ### PIP-06 · Byte order mark
 
 - **Given** a file that starts with a byte order mark, then `12345678Z`
 - **When** it is processed
 - **Then** the NIF goes from 0 to 9 and the Markdown has no byte order mark
-- **Test:** `src/application/anonymize-documents.test.ts` › "PIP-06"
+- **Test:** `src/anonymization/application/anonymize-documents.test.ts` › "PIP-06"
 
 ### PIP-07 · Two inputs, one output
 
 - **Given** `renta.txt` and `renta.md`
 - **When** they are processed
 - **Then** the run fails with the message above and nothing is written
-- **Test:** `src/application/anonymize-documents.test.ts` › "PIP-07"
+- **Test:** `src/anonymization/application/anonymize-documents.test.ts` › "PIP-07"
 
 ### PIP-08 · Outputs that clash with a manifest
 
 - **Given** `renta.txt` and `renta.manifest.txt`, which both write `renta.manifest.json`
 - **When** they are processed
 - **Then** the run fails and nothing is written
-- **Test:** `src/application/anonymize-documents.test.ts` › "PIP-08"
+- **Test:** `src/anonymization/application/anonymize-documents.test.ts` › "PIP-08"
 
 ### PIP-09 · Personal data in the file name
 
 - **Given** a file called `nomina-12345678Z.txt`
 - **When** it is processed
 - **Then** that document fails with the message above and has no outputs
-- **Test:** `src/application/anonymize-documents.test.ts` › "PIP-09"
+- **Test:** `src/anonymization/application/anonymize-documents.test.ts` › "PIP-09"
 
 ### PIP-10 · The manifest identifies the input
 
 - **Given** two files that differ in one byte
 - **When** they are processed
 - **Then** their `inputSha256` differ, and neither manifest contains the key
-- **Test:** `src/application/anonymize-documents.test.ts` › "PIP-10"
+- **Test:** `src/anonymization/application/anonymize-documents.test.ts` › "PIP-10"
 
 ## Out of scope / pending
 

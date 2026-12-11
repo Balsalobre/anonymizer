@@ -1,4 +1,4 @@
-import type { Glyph } from "../../src/domain/layout/lines.ts";
+import type { Glyph } from "../../src/extraction/index.ts";
 
 export const SIZE = 10;
 const WIDTH = SIZE / 2;

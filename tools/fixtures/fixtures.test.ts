@@ -1,9 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
-import { pdfiumExtractor } from "../../src/adapters/outbound/pdf/pdfium-extractor.ts";
-import { detect } from "../../src/domain/detect.ts";
-import { ENTITY_TYPES } from "../../src/domain/entity.ts";
+import { detect, ENTITY_TYPES } from "../../src/detection/index.ts";
+import { pdfiumExtractor } from "../../src/extraction/infrastructure/pdf/pdfium-extractor.ts";
 import { scan, valid } from "../../test/support/scan.ts";
 import { type DrawnValue, FIXTURES_FOLDER, generateFixtures } from "./fixtures.ts";
 

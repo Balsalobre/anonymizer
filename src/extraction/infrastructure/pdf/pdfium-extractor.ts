@@ -1,5 +1,5 @@
 // Reads PDFs with PDFium compiled to WebAssembly (ADR 0013). PDFium gives one box per character;
-// turning boxes into lines is the domain's job (src/domain/layout).
+// turning boxes into lines is the domain's job (extraction/domain/layout).
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { init } from "@embedpdf/pdfium";

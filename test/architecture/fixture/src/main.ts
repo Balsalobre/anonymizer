@@ -1,3 +1,4 @@
-import { write } from "./adapters/outbound/fs/writer.ts";
+import { write } from "./anonymization/infrastructure/fs/writer.ts";
+import { read } from "./extraction/infrastructure/plain-text/reader.ts";
 
-export const wired = write;
+export const wired = { read, write };

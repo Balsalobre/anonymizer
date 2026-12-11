@@ -44,8 +44,8 @@ run offline under Bun with byte-for-byte repeatable output.
 2. **Node.js for the ONNX adapters only** (same TypeScript code, behind the same port), if the
    WASM backend is also unusable. The rest stays on Bun.
 
-The hexagonal design (ADR 0007) keeps either change local to `adapters/outbound/ner` and
-`adapters/outbound/classifier`.
+The hexagonal design (ADR 0015) keeps either change local to `detection/infrastructure/ner` and
+`classification/infrastructure`.
 
 ## Consequences
 

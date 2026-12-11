@@ -87,35 +87,35 @@ label may be replaced by mistake: better than leaving personal data in sight.
   right later
 - **When** its text is extracted
 - **Then** it is `NIF   12345678Z\nCódigo postal   28013`
-- **Test:** `src/domain/layout/lines.test.ts` and `src/adapters/outbound/pdf/pdfium-extractor.test.ts` › "EXT-01"
+- **Test:** `src/extraction/domain/layout/lines.test.ts` and `src/extraction/infrastructure/pdf/pdfium-extractor.test.ts` › "EXT-01"
 
 ### EXT-02 · Spaces
 
 - **Given** letter-spaced text, two cells in one line, and a line whose baselines differ by 1 point
 - **When** it is extracted
 - **Then** the first has no extra spaces, the cells are three spaces apart, and the line is one
-- **Test:** `src/domain/layout/lines.test.ts` › "EXT-02"
+- **Test:** `src/extraction/domain/layout/lines.test.ts` › "EXT-02"
 
 ### EXT-03 · One box per character
 
 - **Given** `87654321X` with one character every 14 points
 - **When** it is extracted
 - **Then** it is `87654321X`, and `a b c d`, with only four characters, keeps its spaces
-- **Test:** `src/domain/layout/lines.test.ts` › "EXT-03"
+- **Test:** `src/extraction/domain/layout/lines.test.ts` › "EXT-03"
 
 ### EXT-04 · Rotated text
 
 - **Given** a page with a NIF in the margin, turned 90°
 - **When** it is extracted
 - **Then** it goes after the rest, and the NIF is detected
-- **Test:** `src/domain/layout/lines.test.ts` and `src/adapters/outbound/pdf/pdfium-extractor.test.ts` › "EXT-04"
+- **Test:** `src/extraction/domain/layout/lines.test.ts` and `src/extraction/infrastructure/pdf/pdfium-extractor.test.ts` › "EXT-04"
 
 ### EXT-05 · Label above its value
 
 - **Given** the form above
 - **When** it is scanned
 - **Then** `28013` is a validated postcode
-- **Test:** `src/domain/layout/page.test.ts` › "EXT-05"
+- **Test:** `src/extraction/domain/layout/page.test.ts` › "EXT-05"
 
 ### EXT-06 · Not the label above
 
@@ -123,14 +123,14 @@ label may be replaced by mistake: better than leaving personal data in sight.
   values
 - **When** it is scanned
 - **Then** there is no postcode
-- **Test:** `src/domain/layout/page.test.ts` › "EXT-06"
+- **Test:** `src/extraction/domain/layout/page.test.ts` › "EXT-06"
 
 ### EXT-07 · Invisible characters
 
 - **Given** a NIF with a soft hyphen inside, and a name with its accent as a separate character
 - **When** they are extracted
 - **Then** the NIF is detected and the accent is joined to its letter
-- **Test:** `src/domain/layout/lines.test.ts` › "EXT-07"
+- **Test:** `src/extraction/domain/layout/lines.test.ts` › "EXT-07"
 
 ### EXT-08 · Several pages
 
@@ -138,49 +138,49 @@ label may be replaced by mistake: better than leaving personal data in sight.
 - **When** it is processed
 - **Then** the Markdown has the three page marks, the report has the page of each NIF and
   `"pagesWithoutText": [2]`, and the message says `no text on pages 2`
-- **Test:** `src/adapters/outbound/pdf/pdfium-extractor.test.ts` › "EXT-08", `src/application/anonymize-documents.test.ts` › "EXT-08" and `test/cli/command-line.test.ts` › "EXT-08"
+- **Test:** `src/extraction/infrastructure/pdf/pdfium-extractor.test.ts` › "EXT-08", `src/anonymization/application/anonymize-documents.test.ts` › "EXT-08" and `test/cli/command-line.test.ts` › "EXT-08"
 
 ### EXT-09 · No text at all
 
 - **Given** a PDF whose only content is a drawing
 - **When** it is processed
 - **Then** it fails with its message
-- **Test:** `src/adapters/outbound/pdf/pdfium-extractor.test.ts` › "EXT-09"
+- **Test:** `src/extraction/infrastructure/pdf/pdfium-extractor.test.ts` › "EXT-09"
 
 ### EXT-10 · Cannot be opened
 
 - **Given** a protected PDF, a text file called `renta.pdf`, and an empty file
 - **When** they are processed
 - **Then** each fails with its message, and the other documents of the run are written
-- **Test:** `src/adapters/outbound/pdf/pdfium-extractor.test.ts` › "EXT-10" and `test/cli/command-line.test.ts` › "EXT-10"
+- **Test:** `src/extraction/infrastructure/pdf/pdfium-extractor.test.ts` › "EXT-10" and `test/cli/command-line.test.ts` › "EXT-10"
 
 ### EXT-11 · Fillable fields
 
 - **Given** a PDF with a field that has a value, and one with an empty field
 - **When** they are processed
 - **Then** the first fails with its message and the second is processed
-- **Test:** `src/adapters/outbound/pdf/pdfium-extractor.test.ts` › "EXT-11"
+- **Test:** `src/extraction/infrastructure/pdf/pdfium-extractor.test.ts` › "EXT-11"
 
 ### EXT-12 · Unreadable text
 
 - **Given** pages where 5 % and 6 % of the characters cannot be identified
 - **When** they are extracted
 - **Then** the first has `�` in their place, and the second fails with its message
-- **Test:** `src/adapters/outbound/pdf/pdfium-extractor.test.ts` › "EXT-12" (`isUnreadable`)
+- **Test:** `src/extraction/infrastructure/pdf/pdfium-extractor.test.ts` › "EXT-12" (`isUnreadable`)
 
 ### EXT-13 · Metadata stays out
 
 - **Given** a PDF whose author is `Persona Ficticia`
 - **When** it is processed
 - **Then** no output contains it
-- **Test:** `src/adapters/outbound/pdf/pdfium-extractor.test.ts` › "EXT-13"
+- **Test:** `src/extraction/infrastructure/pdf/pdfium-extractor.test.ts` › "EXT-13"
 
 ### EXT-14 · Same input, same output
 
 - **Given** the two documents of `FIX`
 - **When** they are processed twice
 - **Then** the outputs match the files in `test/golden/`, and the same NIF has the same token in both
-- **Test:** `src/application/pdf-documents.test.ts` › "EXT-14"
+- **Test:** `test/pdf/pdf-documents.test.ts` › "EXT-14"
 
 ## Out of scope / pending
 

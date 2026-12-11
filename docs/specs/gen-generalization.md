@@ -40,14 +40,14 @@ useful for analysis (ADR 0004).
 - **Given** the text `C.P. 28013`
 - **When** it is processed
 - **Then** the text is `C.P. <POSTCODE=Madrid>`
-- **Test:** `src/domain/generalize.test.ts` › "GEN-01"
+- **Test:** `src/pseudonymization/domain/generalize.test.ts` › "GEN-01"
 
 ### GEN-02 · Every province
 
 - **Given** the prefixes `01` to `52`
 - **When** they are generalized
 - **Then** each gives the province in the list, for example `01001` Álava and `52001` Melilla
-- **Test:** `src/domain/generalize.test.ts` › "GEN-02"
+- **Test:** `src/pseudonymization/domain/generalize.test.ts` › "GEN-02"
 
 ### GEN-03 · Date of birth to decade
 
@@ -55,22 +55,22 @@ useful for analysis (ADR 0004).
 - **When** it is processed
 - **Then** each becomes `<DATE_OF_BIRTH=1980-1989>`; `01/01/1990` becomes
   `<DATE_OF_BIRTH=1990-1999>`
-- **Test:** `src/domain/generalize.test.ts` › "GEN-03"
+- **Test:** `src/pseudonymization/domain/generalize.test.ts` › "GEN-03"
 
 ### GEN-04 · Invalid values get a token
 
 - **Given** the test key and each of `C.P. 99001` and `Fecha de nacimiento: 31/02/1980`
 - **When** it is processed
 - **Then** the value becomes a token (`<POSTCODE_b285cfdf6dde>` for the first)
-- **Test:** `src/domain/generalize.test.ts` › "GEN-04"; known token in
-  `src/application/pseudonymization.test.ts` › "GEN-04"
+- **Test:** `src/pseudonymization/domain/generalize.test.ts` › "GEN-04"; known token in
+  `src/pseudonymization/application/pseudonymization.test.ts` › "GEN-04"
 
 ### GEN-05 · What is kept
 
 - **Given** the text `Nómina de 30/11/2026. Líquido: 1.234,56 €`
 - **When** it is processed
 - **Then** the text does not change
-- **Test:** `src/domain/generalize.test.ts` › "GEN-05"
+- **Test:** `src/pseudonymization/domain/generalize.test.ts` › "GEN-05"
 
 ## Out of scope / pending
 

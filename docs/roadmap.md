@@ -12,37 +12,41 @@ starts. Three releases close the three parts of the project; each comes with a w
 
 ## Target structure
 
-Hexagonal architecture (ADR 0007), one bounded context. Arrows point the way dependencies go.
+Hexagonal architecture inside bounded contexts (ADR 0015). Each context has up to three layers,
+created when they have code, and exposes its public API through an `index.ts`. Contexts depend on
+each other in one direction: `anonymization → pseudonymization → detection → extraction → shared`.
 
 ```
 src/
-  domain/                  # pure: no I/O, no frameworks
-    entity.ts              # Entity, EntityType, Span
-    document.ts            # Document, Page, TextBlock, DocumentClass
-    token.ts               # Token (value object), token format
-    recognizers/           # validated rules: nif.ts, iban.ts, naf.ts, cups.ts, phone.ts, email.ts…
-    overlap.ts             # resolving overlapping detections
-    generalize.ts          # postcode → province, birth date → decade of birth
-  application/             # use cases and ports; depends only on domain
-    ports.ts               # TextExtractor, Ocr, EntityDetector, DocumentClassifier, KeyStore, OutputWriter, Hasher
-    pipeline.ts            # typed steps and their composition (ADR 0003)
-    manifest.ts            # run manifest
-    anonymize-documents.ts # the use case
-  adapters/
-    inbound/
-      cli/                 # `anonymizer run <input> <output>`
-      web/                 # Bun.serve on 127.0.0.1, upload and side-by-side view
-    outbound/
-      pdf/                 # text layer extraction with positions
-      ocr/                 # Tesseract (v0.2)
-      ner/                 # ONNX token classification (transformers.js)
-      classifier/          # fingerprints + zero-shot NLI (v0.2)
-      keystore/            # HMAC key from a local file
-      fs/                  # writes Markdown, JSON and manifest
-  main.ts                  # composition root: the only place that wires adapters to ports
+  shared/                  # Result: what has no owner
+  extraction/              # what does this file say, and where
+    domain/                # Document, Page, cells, layout (lines.ts, page.ts)
+    application/           # ports (TextExtractor, InputFile), extractor-by-extension
+    infrastructure/        # plain-text/, pdf/ (PDFium), ocr/ (Tesseract, v0.2)
+    index.ts
+  detection/               # what personal data is in it
+    domain/                # Entity, Span, recognizers/ (nif, iban, naf, cups…), overlap, normalize
+    application/           # EntityDetector port, with NER (phase 3)
+    infrastructure/        # ner/ (ONNX token classification, transformers.js)
+    index.ts
+  pseudonymization/        # what replaces each piece of it
+    domain/                # token, replacement, replace, generalize
+    application/           # ports (Hasher, KeyStore, Key), key-fingerprint
+    infrastructure/        # crypto/, keystore/
+    index.ts
+  anonymization/           # the whole run
+    application/           # anonymize-documents, pipeline (ADR 0003), manifest, report, ports (OutputWriter)
+    infrastructure/        # cli/, fs/ (writes Markdown, JSON and manifest), web/ (phase 4)
+    index.ts
+  main.ts                  # composition root: the only place that wires infrastructure to ports
+  # later: classification/ (phase 6), analysis/ (phase 7), llm/ (phase 8), each in its own ADR
 tools/
   fixtures/                # synthetic document generator (ADR 0008)
+  guard/                   # refuses files that could be real documents
 test/
+  architecture/            # fixture that proves each dependency rule fails when it should
+  cli/ pdf/                # end-to-end tests that cross contexts
+  support/                 # helpers shared by tests
   fixtures/                # generated synthetic documents, committed
   golden/                  # expected outputs, byte for byte
 docs/
@@ -56,7 +60,7 @@ Makefile                   # project commands (dev, test, lint, check, run…)
 ### Phase 0 · Foundations
 
 - Dev environment in containers (ADR 0009): pinned `oven/bun` image, `compose.yaml`, `Makefile`.
-- TypeScript strict, `bun test`, lint and format, dependency-cruiser rules (ADR 0007), CI on
+- TypeScript strict, `bun test`, lint and format, dependency-cruiser rules (ADR 0007, then 0015), CI on
   GitHub Actions with actions pinned by SHA, Dependabot.
 - **Spike (throwaway, documented):** prove that transformers.js + ONNX Runtime run a small NER
   model inside Bun in the container, with a fixed thread count and repeatable output, and that
