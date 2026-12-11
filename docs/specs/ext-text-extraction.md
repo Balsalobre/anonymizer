@@ -94,14 +94,14 @@ label may be replaced by mistake: better than leaving personal data in sight.
 - **Given** letter-spaced text, two cells in one line, and a line whose baselines differ by 1 point
 - **When** it is extracted
 - **Then** the first has no extra spaces, the cells are three spaces apart, and the line is one
-- **Test:** No test yet
+- **Test:** `src/domain/layout/lines.test.ts` › "EXT-02"
 
 ### EXT-03 · One box per character
 
 - **Given** `87654321X` with one character every 14 points
 - **When** it is extracted
 - **Then** it is `87654321X`, and `a b c d`, with only four characters, keeps its spaces
-- **Test:** No test yet
+- **Test:** `src/domain/layout/lines.test.ts` › "EXT-03"
 
 ### EXT-04 · Rotated text
 
