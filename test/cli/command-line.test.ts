@@ -98,7 +98,7 @@ describe("run", () => {
     const before = new Date().toISOString();
     await anonymizer("run", "in", "out");
     const manifest = JSON.parse(await read("out/a.manifest.json"));
-    expect(manifest).toMatchObject({ toolVersion: "0.0.0", keyFingerprint: "630dcd2966c4" });
+    expect(manifest).toMatchObject({ toolVersion: "0.1.0", keyFingerprint: "630dcd2966c4" });
     expect(manifest.generatedAt >= before).toBe(true);
     expect(manifest.generatedAt <= new Date().toISOString()).toBe(true);
   });

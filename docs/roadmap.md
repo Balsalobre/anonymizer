@@ -106,7 +106,7 @@ Makefile                   # project commands (dev, test, lint, check, run…)
 - Worker on an internal network behind a stock proxy (ADR 0012), smoke test that proves no
   egress.
 - Release `v0.1.0` and write-up #1 (anonymization).
-- Specs: `WEB`, `NET`. **Done** except the release and the write-up.
+- Specs: `WEB`, `NET`. **Done:** released as `v0.1.0`; the write-up is pending.
 
 ### Phase 5 · OCR for scanned documents
 

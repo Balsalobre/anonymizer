@@ -6,17 +6,18 @@ without exposing who they belong to.
 Feed it a tax return, a payslip, a bank statement or any other PDF, and it produces:
 
 - an **anonymized Markdown** version, where every personal datum is replaced by a stable token
-  (`<NIF_7f3a91c2e05d>`, `<PERSON_2c91e0b4a7f3>`), and
-- a **JSON report** with the document class, the entities found (type, position and token, never
-  the original value) and the useful fields already generalized (province instead of postcode,
-  decade of birth instead of date of birth).
+  (`<NIF_7f3a91c2e05d>`, `<PERSON_2c91e0b4a7f3>`),
+- a **JSON report** with the entities found (type, position and token, never the original value),
+  with the useful ones already generalized (province instead of postcode, decade of birth instead
+  of date of birth), and
+- a **manifest** that says exactly what produced the output.
 
 The same person gets the same token in every document of a dataset, so a tax return and a
 payslip can still be joined, without anyone knowing whose they are.
 
-> **Status:** phase 4 done: NIF, IBAN, phone and other structured data in `.txt`, `.md` and PDF
-> files with a text layer; names and organizations found by a local model; a local web screen.
-> **Addresses are not detected yet**, and scanned documents come later; see the
+> **Status:** v0.1.0: NIF, IBAN, phone and other structured data in `.txt`, `.md` and PDF files
+> with a text layer; names and organizations found by a local model; a local web screen.
+> **Addresses are not detected yet**, and scanned documents and document classes come later; see the
 > [roadmap](docs/roadmap.md) and the [architecture decisions](docs/adr/README.md).
 
 ## Try it
@@ -44,8 +45,8 @@ way out to the network.
 - **Deterministic.** Same input, same key and same model versions give byte-for-byte the same
   output. Every run writes a manifest that says exactly what produced it.
 - **Explainable detection.** Validated rules first (Spanish DNI/NIE check letter, IBAN mod 97,
-  Social Security number…), then a small local NER model for what rules cannot see (names,
-  addresses, companies in free text).
+  Social Security number…), then a small local NER model for what rules cannot see (names and
+  companies in free text).
 - **No real documents in this repository, ever.** Every fixture is synthetic.
 
 ## Pseudonymized is not anonymous
