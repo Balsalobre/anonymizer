@@ -341,7 +341,7 @@ describe("verification and model detection", () => {
         : [],
   };
 
-  test("VER fails a document whose output still holds a known value, and writes nothing", async () => {
+  test("VER-02 fails a document whose output still holds a known value, and writes nothing", async () => {
     const files = new Map<string, string>();
     // The detector reports "Ficticio" at the wrong offsets, so replacement cuts the wrong text.
     const result = await anonymizeDocuments(

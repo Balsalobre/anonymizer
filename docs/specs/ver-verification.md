@@ -2,7 +2,7 @@
 
 - **Code:** VER
 - **Status:** done
-- **Last reviewed:** 2026-12-11
+- **Last reviewed:** 2026-12-12
 
 ## Goal
 
@@ -24,14 +24,15 @@ outputs and fails the document if anything survived.
 - **Given** the outputs and the entities found in the input
 - **When** the outputs are checked
 - **Then** the number of original values still present as whole words is returned
-- **Test:** `verify.test.ts` › "VER finds a value that survived, as a whole word only"
+- **Test:** `src/anonymization/application/verify.test.ts` › "VER-01"
 
 ### VER-02 · A failed check writes nothing
 
 - **Given** an output that still holds an original value
 - **When** the document is preview-processed or run
 - **Then** the result is an error with the count, and no file is written
-- **Test:** `preview.test.ts` › "says why a file cannot be read" (error path); `anonymize-documents.test.ts`
+- **Test:** `src/anonymization/application/preview.test.ts` › "VER-02";
+  `src/anonymization/application/anonymize-documents.test.ts` › "VER-02"
 
 ## Out of scope / pending
 

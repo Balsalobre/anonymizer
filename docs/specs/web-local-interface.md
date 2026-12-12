@@ -2,7 +2,7 @@
 
 - **Code:** WEB
 - **Status:** done
-- **Last reviewed:** 2026-12-11
+- **Last reviewed:** 2026-12-12
 
 ## Goal
 
@@ -30,38 +30,50 @@ with what was found highlighted, without using the command line.
 
 - **When** `GET /`
 - **Then** 200, the page, and a CSP that allows no outside resource
-- **Test:** `handler.test.ts` › "serves the page with a policy that allows no outside resource"
+- **Test:** `src/anonymization/infrastructure/web/handler.test.ts` › "WEB-01"
 
 ### WEB-02 · Health check
 
-- **Test:** `handler.test.ts` › "answers the health check"
+- **Test:** `src/anonymization/infrastructure/web/handler.test.ts` › "WEB-02"
 
 ### WEB-03 · A foreign host is refused
 
-- **Test:** `handler.test.ts` › "refuses a host that is not this machine"
+- **Test:** `src/anonymization/infrastructure/web/handler.test.ts` › "WEB-03"
 
 ### WEB-04 · A foreign origin is refused
 
-- **Test:** `handler.test.ts` › "refuses a request sent from a page of another origin"
+- **Test:** `src/anonymization/infrastructure/web/handler.test.ts` › "WEB-04"
 
 ### WEB-05 · Upload
 
 - **Given** a document
 - **When** it is posted to `/api/anonymize`
 - **Then** the preview is returned
-- **Test:** `handler.test.ts` › "returns what was found in an uploaded document"; `preview.test.ts` › "gives the original, where the data is, and the outputs"
+- **Test:** `src/anonymization/infrastructure/web/handler.test.ts` › "WEB-05"; `src/anonymization/application/preview.test.ts` › "WEB-05"
 
 ### WEB-06 · Only the file name
 
-- **Test:** `handler.test.ts` › "passes only the file name, not the folders of its path"
+- **Given** a file uploaded with the folders of its path in its name (`C:\Users\x\a.txt`)
+- **When** it is posted to `/api/anonymize`
+- **Then** the document is processed with its base name only (`a.txt`)
+- **Test:** `src/anonymization/infrastructure/web/handler.test.ts` › "WEB-06"
 
 ### WEB-07 · A failure is explained
 
-- **Test:** `handler.test.ts` › "explains why a document failed"
+- **Given** a document that cannot be processed (a file that cannot be read, a name with personal
+  data)
+- **When** it is posted to `/api/anonymize`
+- **Then** the answer is **422** with `{ "error": "..." }`, a reason for people that quotes nothing
+  from the document
+- **Test:** `src/anonymization/infrastructure/web/handler.test.ts` › "WEB-07";
+  `src/anonymization/application/preview.test.ts` › "WEB-07"
 
 ### WEB-08 · No file, unknown route
 
-- **Test:** `handler.test.ts` › "rejects a request with no file, and unknown routes"
+- **Given** a post to `/api/anonymize` with no `file` part, or a request to any other route
+- **When** it is handled
+- **Then** the answer is **400** for the first and **404** for the second
+- **Test:** `src/anonymization/infrastructure/web/handler.test.ts` › "WEB-08"
 
 ## Out of scope / pending
 

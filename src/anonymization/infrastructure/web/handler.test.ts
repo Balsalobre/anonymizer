@@ -25,7 +25,7 @@ function upload(name = "a.txt", content = "NIF 12345678Z") {
 }
 
 describe("local web screen", () => {
-  test("serves the page with a policy that allows no outside resource", async () => {
+  test("WEB-01 serves the page with a policy that allows no outside resource", async () => {
     const response = await handle(request("/"), analyze);
     expect(response.status).toBe(200);
     const policy = response.headers.get("content-security-policy") ?? "";
@@ -34,27 +34,27 @@ describe("local web screen", () => {
     expect(await response.text()).toContain("Drop a document");
   });
 
-  test("answers the health check", async () => {
+  test("WEB-02 answers the health check", async () => {
     expect(await (await handle(request("/healthz"), analyze)).text()).toBe("ok");
   });
 
-  test("refuses a host that is not this machine", async () => {
+  test("WEB-03 refuses a host that is not this machine", async () => {
     expect((await handle(request("/", {}, "example.com"), analyze)).status).toBe(421);
     expect((await handle(request("/", {}, "localhost:8080"), analyze)).status).toBe(200);
   });
 
-  test("refuses a request sent from a page of another origin", async () => {
+  test("WEB-04 refuses a request sent from a page of another origin", async () => {
     const hostile = request("/healthz", { headers: { origin: "http://evil.example" } });
     expect((await handle(hostile, analyze)).status).toBe(421);
   });
 
-  test("returns what was found in an uploaded document", async () => {
+  test("WEB-05 returns what was found in an uploaded document", async () => {
     const response = await handle(upload(), analyze);
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual(preview);
   });
 
-  test("passes only the file name, not the folders of its path", async () => {
+  test("WEB-06 passes only the file name, not the folders of its path", async () => {
     let seen = "";
     await handle(upload("C:\\Users\\x\\a.txt"), async (input) => {
       seen = input.name;
@@ -63,13 +63,13 @@ describe("local web screen", () => {
     expect(seen).toBe("a.txt");
   });
 
-  test("explains why a document failed", async () => {
+  test("WEB-07 explains why a document failed", async () => {
     const response = await handle(upload(), async () => err("unsupported file type"));
     expect(response.status).toBe(422);
     expect(await response.json()).toEqual({ error: "unsupported file type" });
   });
 
-  test("rejects a request with no file, and unknown routes", async () => {
+  test("WEB-08 rejects a request with no file, and unknown routes", async () => {
     const empty = request("/api/anonymize", { method: "POST", body: new FormData() });
     expect((await handle(empty, analyze)).status).toBe(400);
     expect((await handle(request("/other"), analyze)).status).toBe(404);
