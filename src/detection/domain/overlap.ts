@@ -1,7 +1,8 @@
 import { ENTITY_TYPES, type Entity } from "./entity.ts";
 
 /**
- * Keeps one entity wherever several overlap and sorts the result. The longest wins, so that a
+ * Keeps one entity wherever several overlap and sorts the result. A rule beats a model; then the
+ * longest wins, so that a
  * short match never leaves the rest of a longer value in sight; then the validated one; then the
  * first type in glossary order.
  */
@@ -19,6 +20,7 @@ const typeOrder = ({ type }: Entity): number => ENTITY_TYPES.indexOf(type);
 
 function byPriority(a: Entity, b: Entity): number {
   return (
+    Number(b.source === "rule") - Number(a.source === "rule") ||
     length(b) - length(a) ||
     Number(b.validated) - Number(a.validated) ||
     typeOrder(a) - typeOrder(b) ||

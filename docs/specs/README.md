@@ -13,11 +13,11 @@ test change in the same commit. Template: [_template.md](_template.md).
 | `PIP` | [Pipeline, outputs and manifest](pip-pipeline.md)                                | 1     | done        |
 | `CLI` | [Command-line interface](cli-command-line.md)                                    | 1     | done        |
 | `EXT` | [Text extraction from PDF](ext-text-extraction.md)                               | 2     | done        |
-| `FIX` | [Synthetic fixtures and the no-real-documents guard](fix-synthetic-fixtures.md)  | 2     | done        |
-| `NER` | Model-based detection                                                            | 3     | not written |
-| `VER` | Verification of the output                                                       | 3     | not written |
-| `WEB` | Local web interface                                                              | 4     | not written |
-| `NET` | Offline guarantee                                                                | 4     | not written |
+| `FIX` | [Synthetic fixtures and the no-real-documents guard](fix-synthetic-fixtures.md)  | 2, 3  | in progress |
+| `NER` | [Model-based detection](ner-model-detection.md)                                  | 3     | done        |
+| `VER` | [Verification of the output](ver-verification.md)                                | 3     | done        |
+| `WEB` | [Local web interface](web-local-interface.md)                                    | 4     | done        |
+| `NET` | [Offline guarantee](net-offline-guarantee.md)                                    | 4     | done        |
 | `OCR` | Scanned documents                                                                | 5     | not written |
 | `CLS` | Document classification                                                          | 6     | not written |
 | `ANA` | Analysis of anonymized data                                                      | 7     | not written |

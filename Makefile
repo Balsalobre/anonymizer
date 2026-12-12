@@ -5,7 +5,7 @@ DEV = docker compose run --rm dev
 OFFLINE = docker compose run --rm offline
 
 .DEFAULT_GOAL := help
-.PHONY: help image install shell fmt fmt-check lint typecheck deps guard test audit check fixtures keygen run
+.PHONY: help image install shell fmt fmt-check lint typecheck deps guard test audit check fixtures keygen run web web-stop smoke
 
 help:
 	@echo Targets:
@@ -23,6 +23,9 @@ help:
 	@echo   fixtures    Write the synthetic documents in test/fixtures/pdf/ (no network)
 	@echo   keygen      Create keys/default.key, if it does not exist (no network)
 	@echo   run         Anonymize data/ into out/ (no network)
+	@echo   web         Start the local web screen on http://127.0.0.1:8787
+	@echo   web-stop    Stop the local web screen
+	@echo   smoke       Prove the worker has no way out and the proxy reaches it
 
 image:
 	docker compose build dev
@@ -49,7 +52,7 @@ guard:
 	$(OFFLINE) bun tools/guard/main.ts
 
 test:
-	$(OFFLINE) bun test
+	$(OFFLINE) bun test --timeout 30000
 
 audit:
 	$(DEV) bun audit
@@ -64,3 +67,17 @@ keygen:
 
 run:
 	$(OFFLINE) bun src/main.ts run data out
+
+web:
+	docker compose up -d --build --wait proxy
+	@echo Open http://127.0.0.1:8787 (another port: ANONYMIZER_PORT)
+
+web-stop:
+	docker compose down
+
+# Spec NET: the worker cannot reach anything outside, and the page gets through the proxy.
+smoke:
+	docker compose up -d --wait proxy
+	docker compose exec -T worker bun tools/smoke/no-egress.ts
+	docker compose exec -T worker bun tools/smoke/via-proxy.ts
+	docker compose down

@@ -22,5 +22,6 @@ File names: `NNNN-short-title.md`.
 | [0013](0013-pdfium-for-reading-pdfs.md)                    | PDFium for reading PDFs, and our own reading order               | Accepted           |
 | [0014](0014-asynchronous-extractor-port-and-page-cells.md) | An asynchronous extractor port, and cells in the page            | Accepted           |
 | [0015](0015-bounded-contexts.md)                           | Bounded contexts, each with its own layers                       | Accepted           |
+| [0016](0016-ner-model-and-web-screen.md)                   | A multilingual NER model, and a thin local web screen            | Accepted           |
 
 Planned (see the [roadmap](../roadmap.md)): OCR engine, analytical store, LLM runtime and model.

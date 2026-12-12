@@ -1,15 +1,22 @@
+import type { EntityDetector } from "../../../detection/index.ts";
 import type { TextExtractor } from "../../../extraction/index.ts";
 import { type Hasher, type KeyStore, keyFingerprint } from "../../../pseudonymization/index.ts";
+import { err } from "../../../shared/result.ts";
 import { anonymizeDocuments, type DocumentResult } from "../../application/anonymize-documents.ts";
 import type { OutputWriter } from "../../application/ports.ts";
+import { previewDocument } from "../../application/preview.ts";
+import type { WebServer } from "../../application/web-server.ts";
 import { type Command, parseCommand, USAGE } from "./command.ts";
 import { findInput, isInside, readDocuments } from "./input.ts";
 
 export interface CliDependencies {
   readonly extractor: TextExtractor;
+  readonly detector: EntityDetector;
+  readonly models?: readonly string[];
   readonly hasher: Hasher;
   readonly keyStore: KeyStore;
   readonly writerFor: (folder: string) => OutputWriter;
+  readonly webServer: WebServer;
   readonly toolVersion: string;
   readonly now: () => string;
   readonly out: (line: string) => void;
@@ -30,6 +37,8 @@ export async function runCli(args: readonly string[], cli: CliDependencies): Pro
         return await keygen(command.key, cli);
       case "run":
         return await run(command, cli);
+      case "serve":
+        return await serve(command, cli);
     }
   } catch (error) {
     return fail(cli, describe(error));
@@ -69,27 +78,64 @@ async function run(
     return fail(cli, `The output folder must be outside the input folder: ${input.folder}`);
   }
 
-  const key = await cli.keyStore.read(location);
-  if (!key.ok) {
-    return fail(
-      cli,
-      key.error === "missing"
-        ? `Key file not found: ${location}. Create it with: anonymizer keygen ${location}`
-        : `Invalid key file: ${location}. Expected 64 hex characters.`,
-    );
-  }
+  const key = await readKey(location, cli);
+  if (!key.ok) return fail(cli, key.error);
 
   const results = await anonymizeDocuments(
     await readDocuments(input),
-    { extractor: cli.extractor, hasher: cli.hasher, writer: cli.writerFor(output) },
-    { key: key.value, toolVersion: cli.toolVersion, generatedAt: cli.now() },
+    {
+      extractor: cli.extractor,
+      detector: cli.detector,
+      hasher: cli.hasher,
+      writer: cli.writerFor(output),
+    },
+    {
+      key: key.value,
+      toolVersion: cli.toolVersion,
+      generatedAt: cli.now(),
+      ...(cli.models ? { models: cli.models } : {}),
+    },
   );
   if (!results.ok) return fail(cli, results.error.message);
 
   for (const result of results.value) report(result, cli);
   for (const name of input.skipped) cli.out(`skipped ${name}: unsupported file type`);
-  cli.out("Names and addresses are not detected yet. Review the output before sharing it.");
+  cli.out(
+    "Names and organizations come from a model that can miss some, and addresses are not detected. Review the output before sharing it.",
+  );
   return results.value.some(({ status }) => status === "failed") ? 1 : 0;
+}
+
+async function readKey(location: string, cli: CliDependencies) {
+  const key = await cli.keyStore.read(location);
+  if (key.ok) return key;
+  return err(
+    key.error === "missing"
+      ? `Key file not found: ${location}. Create it with: anonymizer keygen ${location}`
+      : `Invalid key file: ${location}. Expected 64 hex characters.`,
+  );
+}
+
+async function serve(
+  { key: location, host, port }: Extract<Command, { name: "serve" }>,
+  cli: CliDependencies,
+): Promise<ExitCode> {
+  const key = await readKey(location, cli);
+  if (!key.ok) return fail(cli, key.error);
+  cli.webServer.listen({ host, port }, (input) =>
+    previewDocument(
+      input,
+      { extractor: cli.extractor, detector: cli.detector, hasher: cli.hasher },
+      {
+        key: key.value,
+        toolVersion: cli.toolVersion,
+        generatedAt: cli.now(),
+        ...(cli.models ? { models: cli.models } : {}),
+      },
+    ),
+  );
+  cli.out(`Listening on http://${host}:${port}`);
+  return 0;
 }
 
 function report(result: DocumentResult, cli: CliDependencies): void {

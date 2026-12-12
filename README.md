@@ -14,9 +14,10 @@ Feed it a tax return, a payslip, a bank statement or any other PDF, and it produ
 The same person gets the same token in every document of a dataset, so a tax return and a
 payslip can still be joined, without anyone knowing whose they are.
 
-> **Status:** phase 2 done: NIF, IBAN, phone and other structured data in `.txt`, `.md` and PDF
-> files with a text layer. **Names and addresses are not detected yet**, and scanned documents come
-> later; see the [roadmap](docs/roadmap.md) and the [architecture decisions](docs/adr/README.md).
+> **Status:** phase 4 done: NIF, IBAN, phone and other structured data in `.txt`, `.md` and PDF
+> files with a text layer; names and organizations found by a local model; a local web screen.
+> **Addresses are not detected yet**, and scanned documents come later; see the
+> [roadmap](docs/roadmap.md) and the [architecture decisions](docs/adr/README.md).
 
 ## Try it
 
@@ -30,6 +31,10 @@ make run
 
 The results are in `out/`. Git ignores `data/`, `out/` and `keys/`. Keep the key: without it, new
 outputs cannot be joined with earlier ones.
+
+Prefer a screen? `make web` and open http://127.0.0.1:8787: drop a document and see the original
+next to the anonymized text. `make web-stop` stops it, and `make smoke` proves the worker has no
+way out to the network.
 
 ## Principles
 

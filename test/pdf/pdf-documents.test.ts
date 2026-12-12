@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { anonymizeDocuments } from "../../src/anonymization/index.ts";
+import { ruleDetector } from "../../src/detection/index.ts";
 import { pdfiumExtractor } from "../../src/extraction/infrastructure/pdf/pdfium-extractor.ts";
 import { nodeHasher } from "../../src/pseudonymization/infrastructure/crypto/node-hasher.ts";
 import { generateFixtures } from "../../tools/fixtures/fixtures.ts";
@@ -28,6 +29,7 @@ async function run(generatedAt: string) {
     inputs,
     {
       extractor: pdfiumExtractor,
+      detector: ruleDetector,
       hasher: nodeHasher,
       writer: {
         write: async ({ name, content }) => {

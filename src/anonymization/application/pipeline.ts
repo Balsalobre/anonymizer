@@ -1,4 +1,4 @@
-import { detect, type Entity } from "../../detection/index.ts";
+import { detect, type Entity, type EntityDetector } from "../../detection/index.ts";
 import type { Document, InputFile, TextExtractor } from "../../extraction/index.ts";
 import {
   type Hasher,
@@ -27,6 +27,7 @@ export interface ScannedDocument {
 export async function scan(
   input: InputFile,
   extractor: TextExtractor,
+  detector: EntityDetector,
 ): Promise<Result<ScannedDocument, string>> {
   // Outputs keep the input's name, so it must not give anything away.
   if (detect({ pages: [{ number: 1, text: input.name }] }).length > 0) {
@@ -40,7 +41,7 @@ export async function scan(
     document,
     extractor: reader,
     pagesWithoutText,
-    entities: detect(document),
+    entities: await detector.detect(document),
   });
 }
 

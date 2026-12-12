@@ -1,3 +1,4 @@
+import type { EntityDetector } from "../../detection/index.ts";
 import type { InputFile, TextExtractor } from "../../extraction/index.ts";
 import type { Hasher } from "../../pseudonymization/index.ts";
 import { chooseReplacements } from "../../pseudonymization/index.ts";
@@ -6,9 +7,11 @@ import type { RunOptions } from "./manifest.ts";
 import { findClash } from "./output-names.ts";
 import { buildOutputs, scan } from "./pipeline.ts";
 import type { OutputWriter } from "./ports.ts";
+import { countSurvivors } from "./verify.ts";
 
 export interface Dependencies {
   readonly extractor: TextExtractor;
+  readonly detector: EntityDetector;
   readonly hasher: Hasher;
   readonly writer: OutputWriter;
 }
@@ -35,14 +38,17 @@ export interface RunFailure {
  */
 export async function anonymizeDocuments(
   inputs: readonly InputFile[],
-  { extractor, hasher, writer }: Dependencies,
+  { extractor, detector, hasher, writer }: Dependencies,
   options: RunOptions,
 ): Promise<Result<readonly DocumentResult[], RunFailure>> {
   const clash = findClash(inputs.map(({ name }) => name));
   if (clash !== undefined) return err({ message: clash });
 
   const scans = await Promise.all(
-    inputs.map(async (input) => ({ name: input.name, result: await scan(input, extractor) })),
+    inputs.map(async (input) => ({
+      name: input.name,
+      result: await scan(input, extractor, detector),
+    })),
   );
   const scanned = scans.flatMap(({ result }) => (result.ok ? [result.value] : []));
 
@@ -52,14 +58,34 @@ export async function anonymizeDocuments(
   );
   if (!replacements.ok) return err({ message: replacements.error.message });
 
-  const outputs = scanned.flatMap((document) =>
-    buildOutputs(document, replacements.value, hasher, options),
-  );
+  // Verification (ADR 0005): every value found anywhere in the run is searched for in each output.
+  const known = scanned.flatMap(({ entities }) => entities);
+  const survived = new Map<string, number>();
+  const outputs = scanned.flatMap((document) => {
+    const built = buildOutputs(document, replacements.value, hasher, options);
+    const count = countSurvivors(
+      built.map(({ content }) => content),
+      known,
+    );
+    if (count > 0) {
+      survived.set(document.input.name, count);
+      return [];
+    }
+    return built;
+  });
   for (const output of outputs) await writer.write(output);
 
   return ok(
     scans.map(({ name, result }): DocumentResult => {
       if (!result.ok) return { status: "failed", name, reason: result.error };
+      const count = survived.get(name);
+      if (count !== undefined) {
+        return {
+          status: "failed",
+          name,
+          reason: `verification failed: ${count} original value(s) survived in the output; nothing was written`,
+        };
+      }
       const { entities, pagesWithoutText } = result.value;
       const notValidated = entities.filter(({ validated }) => !validated).length;
       return {

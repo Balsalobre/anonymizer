@@ -34,6 +34,8 @@ domain word is added here in the same change that introduces it.
 | **Manifest**            | The record of what produced an output: input hash, versions, configuration, models, key fingerprint.                                                       |
 | **Verification**        | The final step that searches the output for any original value and fails the document if one survived.                                                     |
 | **Fingerprint (class)** | A keyword or layout feature that identifies a document class without a model.                                                                              |
+| **NER**                 | Named-entity recognition: a local model that finds names of people and organizations. A rule always beats it.                                              |
+| **Worker**              | The container that runs our code for the web screen, on a network with no way out. A stock proxy is the only thing published.                              |
 | **Fixture**             | A synthetic document used in tests. Never a real one.                                                                                                      |
 | **Golden file**         | The expected output for a fixture, compared byte for byte.                                                                                                 |
 | **Bounded context**     | A part of the code that owns its own words and rules: `extraction`, `detection`, `pseudonymization`, `anonymization`. Its folder holds its own layers.     |

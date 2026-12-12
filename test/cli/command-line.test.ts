@@ -8,7 +8,8 @@ import { put as draw, makePdf } from "../support/pdf.ts";
 
 const MAIN = join(import.meta.dir, "..", "..", "src", "main.ts");
 const KEY = "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f";
-const WARNING = "Names and addresses are not detected yet. Review the output before sharing it.";
+const WARNING =
+  "Names and organizations come from a model that can miss some, and addresses are not detected. Review the output before sharing it.";
 const NOT_UTF8 = Uint8Array.from([0x41, 0xff, 0xfe, 0x42]);
 
 let folder: string;

@@ -1,7 +1,7 @@
 # Synthetic fixtures and the no-real-documents guard
 
 - **Code:** FIX
-- **Status:** done
+- **Status:** proposed (phase 3 changes: free text, names, addresses, organizations)
 - **Last reviewed:** 2026-12-11
 
 ## Goal
@@ -19,8 +19,9 @@ Have realistic documents to test with, and make it hard for a real one to enter 
 | ---------------- | ---------------------------------------------------------------------------------------------- |
 | `payslip.pdf`    | One page: labels to the left of their values, a table of amounts                               |
 | `tax-return.pdf` | Two pages, like a Modelo 100: labels above, numbered boxes, one box per character, margin text |
+| `notice.pdf`     | One page: a letter in running text, with names, addresses and organizations inside sentences   |
 
-- Both belong to the same invented person, so their tokens must match.
+- All three belong to the same invented person, so their tokens must match.
 - They imitate the structure of the real forms, not their logos or exact design, and every page
   says `DOCUMENTO SINTÉTICO`.
 - The small cases of `EXT` (protected, blank…) are drawn by each test and not committed.
@@ -30,16 +31,18 @@ Have realistic documents to test with, and make it hard for a real one to enter 
 A made-up NIF with the right letter **may belong to somebody**. Values are valid, so the rules
 accept them, but from ranges that, as far as we know, nobody has been given:
 
-| Type         | Values                                  |
-| ------------ | --------------------------------------- |
-| `NIF`, `NIE` | From `99.990.000` up, and `Z9990000` up |
-| `CIF`        | `B9999xxxx`                             |
-| `IBAN`       | Bank and branch `9999 9999`             |
-| `NAF`        | Province `99`                           |
-| `CUPS`       | Distributor `9999`                      |
-| `PHONE`      | `600 000 0xx`                           |
-| `EMAIL`      | `example.com`                           |
-| Name         | With the word `Ficticio` or `Ficticia`  |
+| Type         | Values                                                                           |
+| ------------ | -------------------------------------------------------------------------------- |
+| `NIF`, `NIE` | From `99.990.000` up, and `Z9990000` up                                          |
+| `CIF`        | `B9999xxxx`                                                                      |
+| `IBAN`       | Bank and branch `9999 9999`                                                      |
+| `NAF`        | Province `99`                                                                    |
+| `CUPS`       | Distributor `9999`                                                               |
+| `PHONE`      | `600 000 0xx`                                                                    |
+| `EMAIL`      | `example.com`                                                                    |
+| Name         | With the word `Ficticio` or `Ficticia`                                           |
+| Address      | Street `Calle Ficticia` or `Avenida Ficticia`, postcode `28013` or `28001`       |
+| Organization | With the word `Ficticia` or `Ficticio`, as in `Gestoría Ficticia Asesores, S.L.` |
 
 Account numbers without IBAN use the same bank and branch. A postcode and a date of birth identify
 nobody on their own, so those are ordinary ones. Mobile numbers have no range reserved for
@@ -47,6 +50,27 @@ fiction: theirs is only very unlikely.
 
 The last digits come from a fixed seed. Check digits are computed by the generator itself, **not
 with the code it tests**: one bug shared by both would go unnoticed.
+
+### Names, addresses and organizations
+
+Detectors that read free text (`NER`) are measured against what the generator **says it drew**, so
+every person, address and organization on a page is recorded with its type, its text and its page,
+like any other value (`PERSON`, `ADDRESS`, `ORGANIZATION`). Rules cannot find them, so FIX-02 keeps
+checking only the types rules can recognize.
+
+`notice.pdf` is where they appear **inside sentences**, which is the hard case:
+
+- the invented person's full name in running text, and again written surname first in capitals
+  (`FICTICIA EJEMPLAR, PERSONA`), as forms print it;
+- two other people, with their `Don` and `Doña` (`Don Ficticio Pruebas Ejemplar` is the name the
+  phase 0 spike missed);
+- an address with its street, number, floor and postcode in one line, so that a postcode rule and an
+  address overlap;
+- two organizations, one of them the employer of `payslip.pdf`;
+- capitalized words that are none of those (a month, a town used as a place, `Estimada`), so a
+  detector that tags too much is seen.
+
+In `payslip.pdf` and `tax-return.pdf` the name, the employer and an address are recorded too.
 
 ### The guard
 
@@ -72,19 +96,37 @@ also fails if git has any file in the first three, or any `*.key`.
 
 ### FIX-02 · The whole set of types
 
-- **Given** the two PDFs
+- **Given** the PDFs
 - **When** they are scanned
-- **Then** between them there is at least one validated entity of every phase 1 type, and exactly the
-  ones the generator says it drew
+- **Then** between them there is at least one validated entity of every type rules can recognize, and
+  exactly the ones the generator says it drew
 - **Test:** `tools/fixtures/fixtures.test.ts` › "FIX-02"; it scans each value after its label, and
   then reads the PDFs themselves
 
 ### FIX-03 · Nobody's values
 
-- **Given** the two PDFs
+- **Given** the PDFs
 - **When** they are scanned
-- **Then** every value, except postcodes and dates of birth, is in the ranges above
+- **Then** every value, except postcodes and dates of birth, is in the ranges above, including names,
+  addresses and organizations
 - **Test:** `tools/fixtures/fixtures.test.ts` › "FIX-03"
+
+### FIX-08 · Names in running text
+
+- **Given** `notice.pdf`
+- **When** it is read
+- **Then** every person, address and organization the generator says it drew is in the text, written
+  exactly like that, inside a sentence, and the postcode of the address is also found by the rules
+- **Test:** No test yet: `notice.pdf` is not generated yet
+
+### FIX-09 · Everything drawn is recorded
+
+- **Given** the three PDFs
+- **When** the generator says what it drew
+- **Then** it lists the persons, addresses and organizations with their page, and the words that look
+  like names but are not any (a month, a town as a place, `Estimada`) are in the document and not in
+  the list
+- **Test:** No test yet: the generator does not record names, addresses and organizations yet
 
 ### FIX-04 · A file that should not be there
 
@@ -117,5 +159,6 @@ also fails if git has any file in the first three, or any `*.key`.
 
 ## Out of scope / pending
 
-- Scanned pages with noise (phase 5) and names in context for NER (phase 3).
+- Scanned pages with noise (phase 5) and bank statements, with names in transaction descriptions
+  (when phase 6 needs them).
 - The guard cannot recognize a real document pasted as text.

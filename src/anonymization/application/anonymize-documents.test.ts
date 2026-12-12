@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { join } from "node:path";
-import { detect } from "../../detection/index.ts";
+import type { Entity } from "../../detection/index.ts";
+import { detect, ruleDetector } from "../../detection/index.ts";
 import {
   extractorByExtension,
   type InputFile,
@@ -50,6 +51,7 @@ async function run(
         ".md": plainTextExtractor,
         ".pdf": pagesExtractor,
       }),
+      detector: ruleDetector,
       hasher,
       writer: {
         write: async ({ name, content }) => {
@@ -268,5 +270,58 @@ describe("pipeline", () => {
       error: { message: expect.stringContaining("Token collision in type NIF.") },
     });
     expect(files.size).toBe(0);
+  });
+});
+
+describe("verification and model detection", () => {
+  const fakeNer = {
+    detect: async () => [
+      {
+        type: "PERSON" as const,
+        span: { page: 1, start: 5, end: 12 },
+        text: "Ficticio",
+        source: "ner" as const,
+        validated: false,
+      },
+    ],
+  };
+
+  test("VER fails a document whose output still holds a known value, and writes nothing", async () => {
+    const files = new Map<string, string>();
+    // The detector reports "Ficticio" at the wrong offsets, so replacement cuts the wrong text.
+    const result = await anonymizeDocuments(
+      [input("a.txt", "Hola Ficticio Ficticio")],
+      {
+        extractor: extractorByExtension({ ".txt": plainTextExtractor }),
+        detector: fakeNer,
+        hasher: nodeHasher,
+        writer: { write: async ({ name, content }) => void files.set(name, content) },
+      },
+      { key: TEST_KEY, toolVersion: "0.0.0", generatedAt: MORNING },
+    );
+    expect(result.ok && result.value[0]?.status).toBe("failed");
+    expect(files.size).toBe(0);
+  });
+
+  test("NER an entity from a model is replaced like any other", async () => {
+    const files = new Map<string, string>();
+    const detector = {
+      detect: async () => [
+        { ...((await fakeNer.detect())[0] as Entity), span: { page: 1, start: 5, end: 13 } },
+      ],
+    };
+    const result = await anonymizeDocuments(
+      [input("a.txt", "Hola Ficticio")],
+      {
+        extractor: extractorByExtension({ ".txt": plainTextExtractor }),
+        detector,
+        hasher: nodeHasher,
+        writer: { write: async ({ name, content }) => void files.set(name, content) },
+      },
+      { key: TEST_KEY, toolVersion: "0.0.0", generatedAt: MORNING, models: ["fake@1"] },
+    );
+    expect(result.ok && result.value[0]?.status).toBe("done");
+    expect(files.get("a.md")).toMatch(/^Hola <PERSON_[0-9a-f]{12}>$/);
+    expect(files.get("a.manifest.json")).toContain("fake@1");
   });
 });

@@ -95,7 +95,7 @@ Makefile                   # project commands (dev, test, lint, check, run…)
 - ONNX NER adapter for names, addresses and organizations, fixed model revision and hash.
 - Overlap resolution between rules and NER (ADR 0005); among rules it comes in phase 1.
 - Verification step: re-scan the output and fail if any known value survived.
-- Specs: `NER`, `VER`.
+- Specs: `NER`, `VER`. **Done:** [ADR 0016](adr/0016-ner-model-and-web-screen.md).
 
 ### Phase 4 · Local web and offline guarantee → **v0.1**
 
@@ -103,7 +103,7 @@ Makefile                   # project commands (dev, test, lint, check, run…)
 - Worker on an internal network behind a stock proxy (ADR 0012), smoke test that proves no
   egress.
 - Release `v0.1.0` and write-up #1 (anonymization).
-- Specs: `WEB`, `NET`.
+- Specs: `WEB`, `NET`. **Done** except the release and the write-up.
 
 ### Phase 5 · OCR for scanned documents
 

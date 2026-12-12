@@ -15,7 +15,8 @@ keys/
 .env.*
 
 # Downloaded model weights (fetched by the build, pinned by hash)
-models/
+models/*
+!models/ner.sha256
 
 # Editors and OS
 .vscode/
