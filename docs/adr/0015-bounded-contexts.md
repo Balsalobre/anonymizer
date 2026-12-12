@@ -1,6 +1,7 @@
 # ADR 0015 · Bounded contexts, each with its own layers
 
-- **Status:** Accepted (2026-12-11).
+- **Status:** Accepted (2026-12-11); the direction between contexts is superseded by
+  [ADR 0017](0017-independent-contexts-and-one-orchestrator.md).
 - **Supersedes:** [ADR 0007](0007-hexagonal-architecture.md).
 - **Related:** [roadmap](../roadmap.md) (target structure), [GLOSSARY](../../GLOSSARY.md),
   [ADR 0003](0003-deterministic-typed-pipeline.md).

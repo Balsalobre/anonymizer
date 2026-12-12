@@ -9,6 +9,7 @@ domain word is added here in the same change that introduces it.
 | **Document class**      | What kind of document it is: `tax_return`, `payslip`, `bank_statement`, `utility_bill`, `other`.                                                           |
 | **Entity**              | A piece of personal data found in a document: a type, a span and where it came from.                                                                       |
 | **Entity type**         | The kind of personal data: `NIF`, `NIE`, `CIF`, `IBAN`, `NAF`, `CUPS`, `PHONE`, `EMAIL`, `POSTCODE`, `DATE_OF_BIRTH`, `PERSON`, `ADDRESS`, `ORGANIZATION`. |
+| **Sensitive value**     | What pseudonymization replaces, in its own words: an entity type, a place, the text, its normalized value and whether it was validated. An entity fits it. |
 | **Span**                | Where an entity is: page plus start and end offsets in that page's text.                                                                                   |
 | **Candidate**           | A match found by a rule before validation.                                                                                                                 |
 | **Validated**           | A candidate whose check digit or format has been confirmed. A candidate that fails is an **invalid candidate**, still reported.                            |
@@ -18,7 +19,7 @@ domain word is added here in the same change that introduces it.
 | **Detector**            | Anything that produces entities: the set of recognizers, or a NER model.                                                                                   |
 | **Overlap resolution**  | The deterministic step that turns possibly overlapping entities into a sorted, non-overlapping list.                                                       |
 | **Token**               | The replacement for an entity in the output: `<TYPE_xxxxxxxxxxxx>` (12 hex characters), derived from the value with a keyed HMAC.                          |
-| **Normalized value**    | A value in the one form shared by every way of writing it. Tokens are derived from it.                                                                     |
+| **Normalized value**    | A value in the one form shared by every way of writing it. Detection works it out; tokens are derived from it.                                             |
 | **Collision**           | Two different normalized values of one type that get the same token. It fails the run.                                                                     |
 | **Run**                 | One execution of the tool, over one or several documents.                                                                                                  |
 | **Replacement**         | What takes the place of an entity in the output: a token or a generalized value.                                                                           |
@@ -39,5 +40,7 @@ domain word is added here in the same change that introduces it.
 | **Fixture**             | A synthetic document used in tests. Never a real one.                                                                                                      |
 | **Golden file**         | The expected output for a fixture, compared byte for byte.                                                                                                 |
 | **Bounded context**     | A part of the code that owns its own words and rules: `extraction`, `detection`, `pseudonymization`, `anonymization`. Its folder holds its own layers.     |
-| **Public API**          | What a context lets the others import: its `index.ts`. Nothing else of it can be imported from outside.                                                    |
-| **Shared kernel**       | The few things with no owner, in `src/shared/` (`Result`). It imports nothing.                                                                             |
+| **Public API**          | What a context lets the orchestrator import: its `index.ts`. Nothing else of it can be imported from outside.                                              |
+| **Leaf context**        | A context that imports only the shared kernel: `extraction`, `detection`, `pseudonymization`. It declares the input it needs in its own words (ADR 0017).  |
+| **Orchestrator**        | The one context that knows the others, `anonymization`: its use cases pass the output of one leaf to the next.                                             |
+| **Shared kernel**       | The few things with no owner, in `src/shared/`: `Result` and the entity types. It imports nothing.                                                         |

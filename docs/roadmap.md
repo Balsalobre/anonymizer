@@ -13,28 +13,30 @@ starts. Three releases close the three parts of the project; each comes with a w
 ## Target structure
 
 Hexagonal architecture inside bounded contexts (ADR 0015). Each context has up to three layers,
-created when they have code, and exposes its public API through an `index.ts`. Contexts depend on
-each other in one direction: `anonymization → pseudonymization → detection → extraction → shared`.
+created when they have code, and exposes its public API through an `index.ts`. `extraction`,
+`detection` and `pseudonymization` are leaves: they import only `shared`, and each declares the
+input it needs in its own words. `anonymization` is the one orchestrator that imports them all
+(ADR 0017).
 
 ```
 src/
-  shared/                  # Result: what has no owner
+  shared/                  # Result and the entity types: what has no owner
   extraction/              # what does this file say, and where
     domain/                # Document, Page, cells, layout (lines.ts, page.ts)
     application/           # ports (TextExtractor, InputFile), extractor-by-extension
     infrastructure/        # plain-text/, pdf/ (PDFium), ocr/ (Tesseract, v0.2)
     index.ts
   detection/               # what personal data is in it
-    domain/                # Entity, Span, recognizers/ (nif, iban, naf, cups…), overlap, normalize
+    domain/                # PagedText, labelAbove, Entity, Span, recognizers/ (nif, iban…), overlap, normalize
     application/           # EntityDetector port, with NER (phase 3)
     infrastructure/        # ner/ (ONNX token classification, transformers.js)
     index.ts
   pseudonymization/        # what replaces each piece of it
-    domain/                # token, replacement, replace, generalize
+    domain/                # SensitiveValue, token, replacement, replace, generalize
     application/           # ports (Hasher, KeyStore, Key), key-fingerprint
     infrastructure/        # crypto/, keystore/
     index.ts
-  anonymization/           # the whole run
+  anonymization/           # the whole run: the orchestrator
     application/           # anonymize-documents, pipeline (ADR 0003), manifest, report, ports (OutputWriter)
     infrastructure/        # cli/, fs/ (writes Markdown, JSON and manifest), web/ (phase 4)
     index.ts
