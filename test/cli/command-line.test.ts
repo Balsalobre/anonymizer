@@ -50,6 +50,20 @@ async function list(name: string): Promise<string[]> {
 }
 
 describe("run", () => {
+  test("PIP-11 a name in the file name, with the real model", async () => {
+    await putKey();
+    await put("in/Lucia Fernandez carta.txt");
+    await put("in/nomina_lucia_fernandez.txt");
+    await put("in/nomina.txt");
+    const { code, stdout, stderr } = await anonymizer("run", "in", "out");
+    const reason = "the file name contains personal data; rename the file";
+    expect(code).toBe(1);
+    expect(stderr).toContain(`failed Lucia Fernandez carta.txt: ${reason}`);
+    expect(stderr).toContain(`failed nomina_lucia_fernandez.txt: ${reason}`);
+    expect(stdout).toContain("ok nomina.txt");
+    expect(await list("out")).toEqual(["nomina.json", "nomina.manifest.json", "nomina.md"]);
+  }, 60000);
+
   test("CLI-01 a folder", async () => {
     await putKey();
     await put("in/b.txt", "NIF 12345678Z y 12345678A");

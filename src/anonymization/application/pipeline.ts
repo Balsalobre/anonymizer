@@ -29,8 +29,12 @@ export async function scan(
   extractor: TextExtractor,
   detector: EntityDetector,
 ): Promise<Result<ScannedDocument, string>> {
-  // Outputs keep the input's name, so it must not give anything away.
-  if (detect({ pages: [{ number: 1, text: input.name }] }).length > 0) {
+  // Outputs keep the input's name, so it must not give anything away (spec PIP-11).
+  // As it is, for the rules (a NIF, an email); as words, for the rules and the model, which sees
+  // names in the raw name (`a.md`) that are not there.
+  const asItIs = detect({ pages: [{ number: 1, text: input.name }] });
+  const words = await detector.detect({ pages: [{ number: 1, text: asWords(input.name) }] });
+  if (asItIs.length > 0 || words.length > 0) {
     return err("the file name contains personal data; rename the file");
   }
   const extraction = await extractor.extract(input);
@@ -43,6 +47,18 @@ export async function scan(
     pagesWithoutText,
     entities: await detector.detect(document),
   });
+}
+
+/**
+ * A file name as words a model can read: no extension, `_`, `-` and `.` as spaces, and each word
+ * with its first letter in capitals, because names in file names are often in lower case.
+ */
+export function asWords(fileName: string): string {
+  return fileName
+    .replace(/\.[^.]*$/u, "")
+    .replace(/[_.-]+/gu, " ")
+    .replace(/(?<![\p{L}\p{N}])\p{Ll}/gu, (letter) => letter.toUpperCase())
+    .trim();
 }
 
 /** Builds the three outputs of a document. */

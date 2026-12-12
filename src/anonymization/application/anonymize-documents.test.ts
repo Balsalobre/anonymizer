@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { join } from "node:path";
-import type { Entity } from "../../detection/index.ts";
+import type { EntityDetector } from "../../detection/index.ts";
 import { detect, ruleDetector } from "../../detection/index.ts";
 import {
   extractorByExtension,
@@ -40,7 +40,11 @@ const pagesExtractor: TextExtractor = {
 
 async function run(
   inputs: InputFile[],
-  { generatedAt = MORNING, hasher = nodeHasher }: { generatedAt?: string; hasher?: Hasher } = {},
+  {
+    generatedAt = MORNING,
+    hasher = nodeHasher,
+    detector = ruleDetector,
+  }: { generatedAt?: string; hasher?: Hasher; detector?: EntityDetector } = {},
 ) {
   const files = new Map<string, string>();
   const result = await anonymizeDocuments(
@@ -51,7 +55,7 @@ async function run(
         ".md": plainTextExtractor,
         ".pdf": pagesExtractor,
       }),
-      detector: ruleDetector,
+      detector,
       hasher,
       writer: {
         write: async ({ name, content }) => {
@@ -204,6 +208,45 @@ describe("pipeline", () => {
     expect([...files.keys()].sort()).toEqual(["b.json", "b.manifest.json", "b.md"]);
   });
 
+  test("PIP-11 a name in the file name", async () => {
+    const shown: string[] = [];
+    const detector: EntityDetector = {
+      detect: async (document) => {
+        const found = await ruleDetector.detect(document);
+        for (const { number, text } of document.pages) {
+          shown.push(text);
+          const start = text.indexOf("Lucia Fernandez");
+          if (start >= 0) {
+            found.push({
+              type: "PERSON",
+              span: { page: number, start, end: start + 15 },
+              text: "Lucia Fernandez",
+              source: "ner",
+              validated: false,
+            });
+          }
+        }
+        return found;
+      },
+    };
+    const names = ["Lucia Fernandez carta.txt", "nomina_lucia_fernandez.txt"];
+    const { result, files } = await run(
+      names.map((name) => input(name, "a")),
+      { detector },
+    );
+    expect(result).toMatchObject({
+      ok: true,
+      value: names.map((name) => ({
+        status: "failed",
+        name,
+        reason: "the file name contains personal data; rename the file",
+      })),
+    });
+    expect(files.size).toBe(0);
+    expect(shown).toContain("Lucia Fernandez Carta");
+    expect(shown).toContain("Nomina Lucia Fernandez");
+  });
+
   test("PIP-10 the manifest identifies the input", async () => {
     const { files } = await run([input("a.txt", "uno"), input("b.txt", "dos")]);
     const [a, b] = [json(files, "a.manifest.json"), json(files, "b.manifest.json")];
@@ -280,16 +323,20 @@ describe("pipeline", () => {
 });
 
 describe("verification and model detection", () => {
-  const fakeNer = {
-    detect: async () => [
-      {
-        type: "PERSON" as const,
-        span: { page: 1, start: 5, end: 12 },
-        text: "Ficticio",
-        source: "ner" as const,
-        validated: false,
-      },
-    ],
+  // Finds "Ficticio" only in the text of a document, not in its file name.
+  const fakeNer: EntityDetector = {
+    detect: async ({ pages }) =>
+      pages[0]?.text.includes("Ficticio")
+        ? [
+            {
+              type: "PERSON" as const,
+              span: { page: 1, start: 5, end: 12 },
+              text: "Ficticio",
+              source: "ner" as const,
+              validated: false,
+            },
+          ]
+        : [],
   };
 
   test("VER fails a document whose output still holds a known value, and writes nothing", async () => {
@@ -305,16 +352,21 @@ describe("verification and model detection", () => {
       },
       { key: TEST_KEY, toolVersion: "0.0.0", generatedAt: MORNING },
     );
-    expect(result.ok && result.value[0]?.status).toBe("failed");
+    expect(result.ok && result.value[0]).toMatchObject({
+      status: "failed",
+      reason: expect.stringContaining("verification failed"),
+    });
     expect(files.size).toBe(0);
   });
 
   test("NER an entity from a model is replaced like any other", async () => {
     const files = new Map<string, string>();
-    const detector = {
-      detect: async () => [
-        { ...((await fakeNer.detect())[0] as Entity), span: { page: 1, start: 5, end: 13 } },
-      ],
+    const detector: EntityDetector = {
+      detect: async (document) =>
+        (await fakeNer.detect(document)).map((entity) => ({
+          ...entity,
+          span: { page: 1, start: 5, end: 13 },
+        })),
     };
     const result = await anonymizeDocuments(
       [input("a.txt", "Hola Ficticio")],

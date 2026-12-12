@@ -2,7 +2,7 @@
 
 - **Code:** PIP
 - **Status:** done
-- **Last reviewed:** 2026-12-11
+- **Last reviewed:** 2026-12-12
 
 ## Goal
 
@@ -28,7 +28,13 @@ must fail the whole run.
 - A **document** that fails is reported and the others continue:
   - `renta.txt: not valid UTF-8`
   - `nomina-12345678Z.txt: the file name contains personal data; rename the file`. Outputs keep the
-    input's name, so it is scanned like the text.
+    input's name, so it is scanned twice. **As it is**, by the rules, which find a NIF or an email
+    in it. **As words**, by the same detector as the text, rules **and** model: the extension is
+    left out, `_`, `-` and `.` count as spaces, and every word starts with a capital, because names
+    in file names are often in lower case (`nomina_lucia_fernandez.pdf` is shown as
+    `Nomina Lucia Fernandez`). The model never sees the name as it is: it finds names in `a.md`. A
+    word that only looks like a name (`contrato_alquiler.pdf`) fails a document that did not need
+    to; that only asks for a rename, while a name that gets through is in every output's name.
 - The whole **run** fails, with nothing written, on a token collision or when two inputs would write
   the same file: `renta.txt and renta.md would both write renta.md`. Upper and lower case count as
   the same, as they do on Windows.
@@ -168,9 +174,18 @@ JSON has sorted keys, two-space indentation and a final line break.
 - **Then** their `inputSha256` differ, and neither manifest contains the key
 - **Test:** `src/anonymization/application/anonymize-documents.test.ts` › "PIP-10"
 
+### PIP-11 · A name in the file name
+
+- **Given** a detector that finds a `PERSON` in `Lucia Fernandez`, and the files
+  `Lucia Fernandez carta.txt` and `nomina_lucia_fernandez.pdf`
+- **When** they are processed
+- **Then** both fail with the message above and have no outputs, and the detector was shown
+  `Lucia Fernandez Carta` and `Nomina Lucia Fernandez`; with the real model, `nomina.txt` next to
+  them is anonymized as usual
+- **Test:** `src/anonymization/application/anonymize-documents.test.ts` › "PIP-11"; with the real
+  model, `test/cli/command-line.test.ts` › "PIP-11"
+
 ## Out of scope / pending
 
 - Document class and its fields in the report (phase 6), and page marks in the Markdown (phase 2).
-- The verification step (phase 3, `VER`).
-- A person's name in a file name is not detected until phase 3.
 - `inputSha256` lets someone who already has the original confirm that it is the same file.
