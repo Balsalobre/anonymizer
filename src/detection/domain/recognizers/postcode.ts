@@ -3,7 +3,9 @@ import { candidates, type Recognizer, wholeValue } from "./recognizer.ts";
 
 const POSTCODE = wholeValue("\\d{5}");
 
-const isLabelled = labelMatcher("c.p", "cp", "codigo postal", "cod. postal");
+export const POSTCODE_LABELS = ["c.p", "cp", "codigo postal", "cod. postal"];
+
+const isLabelled = labelMatcher(...POSTCODE_LABELS);
 
 export const postcode: Recognizer = {
   type: "POSTCODE",

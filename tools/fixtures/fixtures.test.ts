@@ -36,9 +36,11 @@ describe("FIX-01 Always the same", () => {
   });
 });
 
+const NAMES: readonly string[] = ["PERSON", "ADDRESS", "ORGANIZATION"];
+
 describe("FIX-02 The whole set of types", () => {
   test("every phase 1 type is drawn", async () => {
-    const phase1 = ENTITY_TYPES.filter((t) => !["PERSON", "ADDRESS", "ORGANIZATION"].includes(t));
+    const phase1 = ENTITY_TYPES.filter((t) => !NAMES.includes(t));
     expect(new Set((await drawn()).map(({ type }) => type))).toEqual(new Set(phase1));
   });
 
@@ -62,12 +64,10 @@ describe("FIX-02 Reading the PDFs", () => {
     for (const { name, bytes, values } of await generateFixtures()) {
       const extraction = await pdfiumExtractor.extract({ name, bytes });
       if (!extraction.ok) throw new Error(`${name}: ${extraction.error}`);
-      const found = detect(extraction.value.document).map(({ span, type, text, validated }) => ({
-        page: span.page,
-        type,
-        text,
-        validated,
-      }));
+      // Names after a label are found too (DET-56), but the generator does not record them yet (FIX-09).
+      const found = detect(extraction.value.document)
+        .filter(({ type }) => !NAMES.includes(type))
+        .map(({ span, type, text, validated }) => ({ page: span.page, type, text, validated }));
       const key = (value: { page: number; type: string; text: string }) =>
         `${value.page} ${value.type} ${value.text}`;
       expect(found.map(key).sort()).toEqual(values.map(key).sort());

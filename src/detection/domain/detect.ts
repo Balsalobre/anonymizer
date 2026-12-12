@@ -7,6 +7,7 @@ import { cif } from "./recognizers/cif.ts";
 import { cups } from "./recognizers/cups.ts";
 import { email } from "./recognizers/email.ts";
 import { iban } from "./recognizers/iban.ts";
+import { labelledOrganization, labelledPerson } from "./recognizers/labelled-name.ts";
 import { naf } from "./recognizers/naf.ts";
 import { nie, nif } from "./recognizers/nif.ts";
 import { phone } from "./recognizers/phone.ts";
@@ -25,10 +26,12 @@ const RECOGNIZERS: readonly Recognizer[] = [
   email,
   postcode,
   birthDate,
+  labelledPerson,
+  labelledOrganization,
 ];
 
 /** Goes up whenever a change in the rules can change an output. Recorded in the manifest. */
-export const RULE_SET_VERSION = 2;
+export const RULE_SET_VERSION = 3;
 
 /** Finds the personal data that rules can recognize, sorted and without overlaps. */
 export function detect(document: Document): Entity[] {

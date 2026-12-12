@@ -2,7 +2,7 @@
 
 - **Code:** DET
 - **Status:** done
-- **Last reviewed:** 2026-12-11
+- **Last reviewed:** 2026-12-12
 
 ## Goal
 
@@ -67,12 +67,26 @@ there can be only spaces, `:`, `.`, `-` and at most one line break.
 
 In a PDF, the label may also be the **whole cell right above** the value (spec `EXT`).
 
-| Type            | Labels                                                                                                         |
-| --------------- | -------------------------------------------------------------------------------------------------------------- |
-| `POSTCODE`      | `C.P.`, `CP`, `código postal`, `cód. postal`                                                                   |
-| `DATE_OF_BIRTH` | `fecha de nacimiento`, `fecha nacimiento`, `f. nacimiento`, `f. nac.`, `nacido el`, `nacida el`, `nacido/a el` |
-| `IBAN` (CCC)    | `CCC`, `código cuenta cliente`, `número de cuenta`, `nº de cuenta`, `cuenta`                                   |
-| `NAF`           | `NAF`, `NUSS`, `número de afiliación`, `nº afiliación`, `seguridad social`, `S.S.`                             |
+| Type            | Labels                                                                                                                                                    |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POSTCODE`      | `C.P.`, `CP`, `código postal`, `cód. postal`                                                                                                              |
+| `DATE_OF_BIRTH` | `fecha de nacimiento`, `fecha nacimiento`, `f. nacimiento`, `f. nac.`, `nacido el`, `nacida el`, `nacido/a el`                                            |
+| `IBAN` (CCC)    | `CCC`, `código cuenta cliente`, `número de cuenta`, `nº de cuenta`, `cuenta`                                                                              |
+| `NAF`           | `NAF`, `NUSS`, `número de afiliación`, `nº afiliación`, `seguridad social`, `S.S.`                                                                        |
+| `PERSON`        | `trabajador`, `trabajadora`, `trabajador/a`, `empleado`, `empleada`, `nombre y apellidos`, `apellidos y nombre`, `titular`, `contribuyente`, `declarante` |
+| `ORGANIZATION`  | `empresa`, `razón social`, `entidad`, `pagador`                                                                                                           |
+
+### Names after a label
+
+A model can miss a name, above all one in capitals; a form says where the name is. After a
+`PERSON` or `ORGANIZATION` label, the **value** is the rest of the line (or of the cell, in a PDF),
+up to the end of the line or to two spaces in a row, with no spaces at either end. It is taken
+only if it has one to six words of letters, joined by spaces, commas, hyphens, apostrophes and
+dots (`GARCIA PEREZ, ANTONIO JOSE`, `José Mª Castañeda`, `TRANSPORTES QUILES SA`). It is never
+`validated`, and as a rule's entity it beats any model's entity it overlaps. A value that is itself a
+label of this table, or that starts with the name of a type (`NIF`, `NIE`, `CIF`, `IBAN`, `CCC`,
+`NAF`, `NUSS`, `CUPS`), is not a name: in a column of labels the cell below `Empresa` is `CIF`,
+and in a row of them the cell after `Pagador` is `NIF del pagador`.
 
 ### Overlaps between rules
 
@@ -316,6 +330,35 @@ All values are synthetic (ADR 0008).
 - **Then** there is one `DATE_OF_BIRTH` with `validated: false`
 - **Test:** `src/detection/domain/recognizers/birth-date.test.ts` › "DET-55"
 
+### Names after a label
+
+#### DET-56 · A name in capitals after a label
+
+- **Given** `TRABAJADOR: GARCIA PEREZ, ANTONIO JOSE` and, on its own line,
+  `Nombre y apellidos: Nerea Goikoetxea Urrutia`
+- **When** they are scanned
+- **Then** there is one `PERSON` with `validated: false` covering `GARCIA PEREZ, ANTONIO JOSE`, and
+  another covering `Nerea Goikoetxea Urrutia`
+- **Test:** `src/detection/domain/recognizers/labelled-name.test.ts` › "DET-56"
+
+#### DET-57 · An organization, and where the value ends
+
+- **Given** `EMPRESA: TRANSPORTES HERMANOS QUILES SA        CIF: B12345674`
+- **When** it is scanned
+- **Then** there is one `ORGANIZATION` covering `TRANSPORTES HERMANOS QUILES SA`, and the `CIF` is
+  found as before
+- **Test:** `src/detection/domain/recognizers/labelled-name.test.ts` › "DET-57"
+
+#### DET-58 · What is not a name
+
+- **Given** `Titular: 12345678Z`; `Empresa:` with nothing after it;
+  `Trabajador: el que figura en el contrato firmado por ambas partes`, which has more than six
+  words; the row of labels `Pagador   NIF del pagador`; and, in a PDF, a column of labels where
+  `CIF` is in the cell below `Empresa`
+- **When** they are scanned
+- **Then** no `PERSON` or `ORGANIZATION` is found, and the NIF is found as before
+- **Test:** `src/detection/domain/recognizers/labelled-name.test.ts` › "DET-58"
+
 ### Overlaps
 
 #### DET-60 · The longest match wins
@@ -341,7 +384,7 @@ All values are synthetic (ADR 0008).
 
 ## Out of scope / pending
 
-- Names, addresses and organizations, and overlaps between rules and NER (phase 3, `NER`).
+- Names and organizations with no label, and addresses: names and organizations come from the model (`NER`); addresses are not detected yet.
 - Values split across lines, and forms where the label and the value are in different table cells
   (phase 2, `EXT`).
 - Not recognized, so **left in sight**: partly masked IBANs, a DNI without its letter or leading

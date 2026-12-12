@@ -8,13 +8,15 @@ const GROUPED = new RegExp(
 );
 const WEIGHTS = [1, 2, 4, 8, 5, 10, 9, 7, 3, 6];
 
-const isLabelled = labelMatcher(
+export const CCC_LABELS = [
   "ccc",
   "codigo cuenta cliente",
   "numero de cuenta",
   "nº de cuenta",
   "cuenta",
-);
+];
+
+const isLabelled = labelMatcher(...CCC_LABELS);
 
 /** The Spanish account number used before IBAN: the same account, so the same entity type. */
 export const ccc: Recognizer = {

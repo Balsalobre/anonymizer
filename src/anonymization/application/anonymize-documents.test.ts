@@ -85,6 +85,10 @@ describe("pipeline", () => {
       "payslip.manifest.json",
       "payslip.md",
     ]);
+    if (process.env["UPDATE_GOLDEN"]) {
+      for (const [name, content] of files)
+        await Bun.write(join(ROOT, "test/golden", name), content);
+    }
     for (const [name, content] of files) {
       expect(content).toBe(await Bun.file(join(ROOT, "test/golden", name)).text());
     }
@@ -103,6 +107,8 @@ describe("pipeline", () => {
         "NAF",
         "NIE",
         "NIF",
+        "ORGANIZATION",
+        "PERSON",
         "PHONE",
         "POSTCODE",
       ].sort(),

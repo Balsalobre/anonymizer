@@ -1,9 +1,9 @@
 DOCUMENTO SINTÉTICO
 RECIBO DE SALARIO
 Periodo: 01/11/2026 a 30/11/2026
-Empresa   Empresa Ficticia, S.L.
+Empresa   <ORGANIZATION_cd14a6007d52>
 CIF   <CIF_8bed41406db3>
-Trabajador/a   Persona Ficticia Ejemplar
+Trabajador/a   <PERSON_aa56327f4361>
 NIF   <NIF_e5c79e87c452>
 Nº afiliación   <NAF_f4476a74ac22>
 Fecha de nacimiento   <DATE_OF_BIRTH=1980-1989>

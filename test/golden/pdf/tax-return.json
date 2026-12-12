@@ -10,6 +10,15 @@
       "validated": true
     },
     {
+      "end": 111,
+      "page": 1,
+      "source": "rule",
+      "start": 86,
+      "token": "<PERSON_aa56327f4361>",
+      "type": "PERSON",
+      "validated": false
+    },
+    {
       "end": 181,
       "generalized": "1980-1989",
       "page": 1,
@@ -71,6 +80,15 @@
       "token": "<NIF_e5c79e87c452>",
       "type": "NIF",
       "validated": true
+    },
+    {
+      "end": 93,
+      "page": 2,
+      "source": "rule",
+      "start": 71,
+      "token": "<ORGANIZATION_cd14a6007d52>",
+      "type": "ORGANIZATION",
+      "validated": false
     },
     {
       "end": 105,

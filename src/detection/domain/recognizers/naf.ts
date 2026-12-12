@@ -5,14 +5,16 @@ import { candidates, compact, type Recognizer, wholeValue } from "./recognizer.t
 const SPLIT = "[ \\u00A0/-]";
 const NAF = wholeValue(`\\d{12}|\\d{2}(${SPLIT})\\d{8}${SPLIT}\\d{2}`);
 
-const isLabelled = labelMatcher(
+export const NAF_LABELS = [
   "naf",
   "nuss",
   "numero de afiliacion",
   "nº afiliacion",
   "seguridad social",
   "s.s",
-);
+];
+
+const isLabelled = labelMatcher(...NAF_LABELS);
 
 export const naf: Recognizer = {
   type: "NAF",

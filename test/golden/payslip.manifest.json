@@ -4,7 +4,7 @@
   "inputSha256": "05d363de98df77b4fee6f9493a303975a5e2e8f1ed34dddb38581ce25b559151",
   "keyFingerprint": "630dcd2966c4",
   "models": [],
-  "ruleSetVersion": 2,
+  "ruleSetVersion": 3,
   "schemaVersion": 1,
   "textExtractor": "plain-text",
   "toolVersion": "0.0.0"

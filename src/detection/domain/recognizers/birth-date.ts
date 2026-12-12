@@ -20,7 +20,7 @@ const DAY_FIRST = wholeValue("(\\d{1,2})([/.-])(\\d{1,2})\\2(\\d{4}|\\d{2})");
 const YEAR_FIRST = wholeValue("(\\d{4})-(\\d{2})-(\\d{2})");
 const IN_WORDS = wholeValue(`(\\d{1,2}) de (${MONTHS.join("|")}) del? (\\d{4})`);
 
-const isLabelled = labelMatcher(
+export const BIRTH_DATE_LABELS = [
   "fecha de nacimiento",
   "fecha nacimiento",
   "f. nacimiento",
@@ -28,7 +28,9 @@ const isLabelled = labelMatcher(
   "nacido el",
   "nacida el",
   "nacido/a el",
-);
+];
+
+const isLabelled = labelMatcher(...BIRTH_DATE_LABELS);
 
 export const birthDate: Recognizer = {
   type: "DATE_OF_BIRTH",

@@ -1,10 +1,10 @@
 NÓMINA (documento sintético)
 Periodo: 01/11/2026 a 30/11/2026
 
-Empresa: Empresa Ficticia, S.L.
+Empresa: <ORGANIZATION_cd14a6007d52>
 CIF: <CIF_ada095935ef6>
 
-Trabajador/a: Persona Ficticia Ejemplar
+Trabajador/a: <PERSON_aa56327f4361>
 NIF: <NIF_6daa784a6ada>
 NIE anterior: <NIE_a307c07c8a47>
 Fecha de nacimiento: <DATE_OF_BIRTH=1980-1989>

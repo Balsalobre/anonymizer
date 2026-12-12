@@ -2,7 +2,7 @@
 DOCUMENTO SINTÉTICO
 DECLARACIÓN DE LA RENTA 2025
 NIF   Apellidos y nombre
-<NIF_e5c79e87c452>   Persona Ficticia Ejemplar
+<NIF_e5c79e87c452>   <PERSON_aa56327f4361>
 Fecha de nacimiento   Código postal   Provincia   Teléfono
 <DATE_OF_BIRTH=1980-1989>   <POSTCODE=Madrid>   Madrid   <PHONE_3a2cad063d76>
 NIE anterior   CUPS de la vivienda   Correo electrónico
@@ -13,7 +13,7 @@ Declarante: <NIF_e5c79e87c452>
 DOCUMENTO SINTÉTICO
 RENDIMIENTOS DEL TRABAJO
 Pagador   NIF del pagador
-Empresa Ficticia, S.L.   <CIF_8bed41406db3>
+<ORGANIZATION_cd14a6007d52>   <CIF_8bed41406db3>
 Retribuciones dinerarias   0003   28.148,04
 Cotizaciones a la Seguridad Social   0013   1.323,00
 Rendimiento neto   0022   26.825,04

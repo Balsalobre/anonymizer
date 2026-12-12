@@ -1,6 +1,15 @@
 {
   "entities": [
     {
+      "end": 94,
+      "page": 1,
+      "source": "rule",
+      "start": 72,
+      "token": "<ORGANIZATION_cd14a6007d52>",
+      "type": "ORGANIZATION",
+      "validated": false
+    },
+    {
       "end": 109,
       "page": 1,
       "source": "rule",
@@ -8,6 +17,15 @@
       "token": "<CIF_ada095935ef6>",
       "type": "CIF",
       "validated": true
+    },
+    {
+      "end": 150,
+      "page": 1,
+      "source": "rule",
+      "start": 125,
+      "token": "<PERSON_aa56327f4361>",
+      "type": "PERSON",
+      "validated": false
     },
     {
       "end": 166,
