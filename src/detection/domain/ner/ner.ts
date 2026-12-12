@@ -66,6 +66,63 @@ export function decodeEntities(
   return entities;
 }
 
+/** Tokens the model reads at once, besides its two special tokens (spec NER). */
+export const WINDOW = 510;
+const WINDOW_OVERLAP = 64;
+
+/** Part of a token list read in one go. Labels are kept only from `keepFrom` to `keepTo`. */
+export interface Window {
+  readonly start: number;
+  readonly end: number;
+  readonly keepFrom: number;
+  readonly keepTo: number;
+}
+
+/**
+ * Covers `count` tokens with overlapping windows. Each token takes its label from the window where
+ * it is furthest from an edge: where two windows overlap, the border is in the middle.
+ */
+export function windows(count: number, size = WINDOW, overlap = WINDOW_OVERLAP): Window[] {
+  const spans: { start: number; end: number }[] = [];
+  for (let start = 0; start < count; start += size - overlap) {
+    const end = Math.min(start + size, count);
+    spans.push({ start, end });
+    if (end === count) break;
+  }
+  return spans.map(({ start, end }, i) => {
+    const previous = spans[i - 1];
+    const next = spans[i + 1];
+    return {
+      start,
+      end,
+      keepFrom: previous === undefined ? start : Math.floor((start + previous.end) / 2),
+      keepTo: next === undefined ? end : Math.floor((next.start + end) / 2),
+    };
+  });
+}
+
+/**
+ * Writes each word in capitals as a name (`GARCIA` becomes `Garcia`), because the model learnt names
+ * written that way. A letter whose lower case has another length stays, so offsets never move.
+ */
+export function readableCase(text: string): string {
+  return text.replace(/[\p{L}\p{N}]+/gu, (word) => {
+    const letters = word.match(/\p{L}/gu) ?? [];
+    const inCapitals = letters.length >= 2 && !/\p{N}/u.test(word) && word === word.toUpperCase();
+    if (!inCapitals || word === word.toLowerCase()) return word;
+    const [first = "", ...rest] = word;
+    return (
+      first +
+      rest
+        .map((character) => {
+          const lower = character.toLowerCase();
+          return lower.length === character.length ? lower : character;
+        })
+        .join("")
+    );
+  });
+}
+
 /** Cuts a page into pieces the model can read, at line breaks where it can. */
 export function chunkText(text: string, maxLength = 1000): { offset: number; text: string }[] {
   const chunks: { offset: number; text: string }[] = [];
