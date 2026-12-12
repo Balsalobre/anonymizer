@@ -84,6 +84,14 @@ runs on the machine (ADR 0005, ADR 0016).
   lower case is two characters long, stays as it is
 - **Test:** `src/detection/domain/ner/ner.test.ts` › "NER-07"; `src/detection/application/detectors.test.ts` › "NER-07"
 
+### NER-08 · A model's entity is replaced like any other
+
+- **Given** `Hola Ficticio`, and a model that finds a `PERSON` in `Ficticio`
+- **When** it is processed with the model `fake@1`
+- **Then** the document is done, the Markdown reads `Hola <PERSON_…>` with a 12-hex token, and the
+  manifest lists `fake@1` in `models`
+- **Test:** `src/anonymization/application/anonymize-documents.test.ts` › "NER-08"
+
 ## Out of scope / pending
 
 - Addresses, places and dates found by the model.

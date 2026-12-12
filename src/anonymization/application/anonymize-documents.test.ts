@@ -298,8 +298,8 @@ describe("pipeline", () => {
     expect(json(files, "b.manifest.json").textExtractor).toBe("fake-pdf 1.0");
   });
 
-  test("a file type nobody reads fails on its own", async () => {
-    const { result } = await run([input("a.docx", "uno"), input("b.txt", "dos")]);
+  test("PIP-12 a file type nobody reads fails on its own", async () => {
+    const { result, files } = await run([input("a.docx", "uno"), input("b.txt", "dos")]);
     expect(result).toMatchObject({
       ok: true,
       value: [
@@ -307,6 +307,7 @@ describe("pipeline", () => {
         { status: "done", name: "b.txt" },
       ],
     });
+    expect([...files.keys()].sort()).toEqual(["b.json", "b.manifest.json", "b.md"]);
   });
 
   test("PSE-07 a collision between documents writes nothing", async () => {
@@ -361,7 +362,7 @@ describe("verification and model detection", () => {
     expect(files.size).toBe(0);
   });
 
-  test("NER an entity from a model is replaced like any other", async () => {
+  test("NER-08 an entity from a model is replaced like any other", async () => {
     const files = new Map<string, string>();
     const detector: EntityDetector = {
       detect: async (document) =>

@@ -185,6 +185,13 @@ JSON has sorted keys, two-space indentation and a final line break.
 - **Test:** `src/anonymization/application/anonymize-documents.test.ts` › "PIP-11"; with the real
   model, `test/cli/command-line.test.ts` › "PIP-11"
 
+### PIP-12 · A file type nobody reads
+
+- **Given** `a.docx` and `b.txt`
+- **When** they are processed
+- **Then** `a.docx` fails with `unsupported file type` and has no outputs, and `b.txt` is done
+- **Test:** `src/anonymization/application/anonymize-documents.test.ts` › "PIP-12"
+
 ## Out of scope / pending
 
 - Document class and its fields in the report (phase 6), and page marks in the Markdown (phase 2).
