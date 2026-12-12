@@ -115,7 +115,7 @@ label may be replaced by mistake: better than leaving personal data in sight.
 - **Given** the form above
 - **When** it is scanned
 - **Then** `28013` is a validated postcode
-- **Test:** `src/extraction/domain/layout/page.test.ts` › "EXT-05"
+- **Test:** `test/pdf/labels-above.test.ts` › "EXT-05"
 
 ### EXT-06 · Not the label above
 
@@ -123,7 +123,7 @@ label may be replaced by mistake: better than leaving personal data in sight.
   values
 - **When** it is scanned
 - **Then** there is no postcode
-- **Test:** `src/extraction/domain/layout/page.test.ts` › "EXT-06"
+- **Test:** `test/pdf/labels-above.test.ts` › "EXT-06"
 
 ### EXT-07 · Invisible characters
 

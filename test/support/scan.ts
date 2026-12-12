@@ -1,5 +1,5 @@
-import type { EntityType } from "../../src/detection/index.ts";
 import { detect } from "../../src/detection/index.ts";
+import type { EntityType } from "../../src/shared/entity-type.ts";
 
 export interface Found {
   type: EntityType;

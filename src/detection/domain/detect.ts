@@ -1,5 +1,5 @@
-import { type Document, labelAbove } from "../../extraction/index.ts";
 import type { Entity } from "./entity.ts";
+import { normalize } from "./normalize.ts";
 import { resolveOverlaps } from "./overlap.ts";
 import { birthDate } from "./recognizers/birth-date.ts";
 import { ccc } from "./recognizers/ccc.ts";
@@ -13,6 +13,7 @@ import { nie, nif } from "./recognizers/nif.ts";
 import { phone } from "./recognizers/phone.ts";
 import { postcode } from "./recognizers/postcode.ts";
 import type { Recognizer } from "./recognizers/recognizer.ts";
+import { labelAbove, type PagedText } from "./text.ts";
 
 const RECOGNIZERS: readonly Recognizer[] = [
   nif,
@@ -34,17 +35,21 @@ const RECOGNIZERS: readonly Recognizer[] = [
 export const RULE_SET_VERSION = 3;
 
 /** Finds the personal data that rules can recognize, sorted and without overlaps. */
-export function detect(document: Document): Entity[] {
+export function detect(document: PagedText): Entity[] {
   const entities = document.pages.flatMap((page) =>
     RECOGNIZERS.flatMap(({ type, find }) =>
       find(page.text, { labelAbove: (offset) => labelAbove(page, offset) }).map(
-        ({ start, end, validated }): Entity => ({
-          type,
-          span: { page: page.number, start, end },
-          text: page.text.slice(start, end),
-          source: "rule",
-          validated,
-        }),
+        ({ start, end, validated }): Entity => {
+          const text = page.text.slice(start, end);
+          return {
+            type,
+            span: { page: page.number, start, end },
+            text,
+            normalized: normalize({ type, text, validated }),
+            source: "rule",
+            validated,
+          };
+        },
       ),
     ),
   );

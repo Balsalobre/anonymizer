@@ -1,6 +1,7 @@
-import type { EntityDetector, EntityType } from "../../detection/index.ts";
+import type { EntityDetector } from "../../detection/index.ts";
 import type { InputFile, TextExtractor } from "../../extraction/index.ts";
 import { chooseReplacements, type Hasher } from "../../pseudonymization/index.ts";
+import type { EntityType } from "../../shared/entity-type.ts";
 import { err, ok, type Result } from "../../shared/result.ts";
 import type { RunOptions } from "./manifest.ts";
 import { buildOutputs, scan } from "./pipeline.ts";

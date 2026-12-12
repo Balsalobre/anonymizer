@@ -1,4 +1,6 @@
-import type { Entity, EntityType } from "../entity.ts";
+import type { EntityType } from "../../../shared/entity-type.ts";
+import type { Entity } from "../entity.ts";
+import { normalize } from "../normalize.ts";
 
 /** One piece of text the model labelled, as the model writes the label (`B-PER`, `I-ORG`, `O`). */
 export interface LabeledToken {
@@ -38,10 +40,12 @@ export function decodeEntities(
   let open: { type: EntityType; start: number; end: number } | undefined;
   const close = () => {
     if (open !== undefined) {
+      const value = text.slice(open.start, open.end);
       entities.push({
         type: open.type,
         span: { page, start: open.start, end: open.end },
-        text: text.slice(open.start, open.end),
+        text: value,
+        normalized: normalize({ type: open.type, text: value, validated: false }),
         source: "ner",
         validated: false,
       });

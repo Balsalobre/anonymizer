@@ -1,5 +1,5 @@
 import PDFDocument from "pdfkit";
-import type { EntityType } from "../../src/detection/index.ts";
+import type { EntityType } from "../../src/shared/entity-type.ts";
 
 /** A personal value drawn on a page: what a detector must find there, and nothing else. */
 export interface DrawnValue {

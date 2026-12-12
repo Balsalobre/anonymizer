@@ -1,4 +1,4 @@
-import type { Entity } from "../../detection/index.ts";
+import type { SensitiveValue } from "./sensitive-value.ts";
 
 /** By the first two digits of the postcode: 01 is the first one. */
 const PROVINCES = [
@@ -57,7 +57,7 @@ const PROVINCES = [
 ];
 
 /** The coarser value of a quasi-identifier, or `undefined` if the entity needs a token instead. */
-export function generalize({ type, text, validated }: Entity): string | undefined {
+export function generalize({ type, text, validated }: SensitiveValue): string | undefined {
   if (!validated) return undefined;
   if (type === "POSTCODE") return PROVINCES[Number(text.slice(0, 2)) - 1];
   if (type === "DATE_OF_BIRTH") return decade(text);

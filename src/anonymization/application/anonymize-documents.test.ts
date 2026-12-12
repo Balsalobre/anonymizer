@@ -221,6 +221,7 @@ describe("pipeline", () => {
               type: "PERSON",
               span: { page: number, start, end: start + 15 },
               text: "Lucia Fernandez",
+              normalized: "LUCIAFERNANDEZ",
               source: "ner",
               validated: false,
             });
@@ -332,6 +333,7 @@ describe("verification and model detection", () => {
               type: "PERSON" as const,
               span: { page: 1, start: 5, end: 12 },
               text: "Ficticio",
+              normalized: "FICTICIO",
               source: "ner" as const,
               validated: false,
             },

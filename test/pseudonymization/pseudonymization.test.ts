@@ -1,11 +1,13 @@
+// These scenarios check normalization (detection) and tokens (pseudonymization) together, so they
+// live outside src/: a leaf context imports no other one, not even in its tests (ADR 0017).
 import { describe, expect, test } from "bun:test";
-import type { Entity } from "../../detection/index.ts";
-import { detect } from "../../detection/index.ts";
-import { replaceEntities } from "../domain/replace.ts";
-import { assignTokens } from "../domain/token.ts";
-import { nodeHasher } from "../infrastructure/crypto/node-hasher.ts";
-import { keyFingerprint } from "./key-fingerprint.ts";
-import type { Hasher, Key } from "./ports.ts";
+import type { Entity } from "../../src/detection/index.ts";
+import { detect } from "../../src/detection/index.ts";
+import { keyFingerprint } from "../../src/pseudonymization/application/key-fingerprint.ts";
+import type { Hasher, Key } from "../../src/pseudonymization/application/ports.ts";
+import { replaceEntities } from "../../src/pseudonymization/domain/replace.ts";
+import { assignTokens } from "../../src/pseudonymization/domain/token.ts";
+import { nodeHasher } from "../../src/pseudonymization/infrastructure/crypto/node-hasher.ts";
 
 // The public test key (ADR 0004): bytes 00, 01… 1f.
 const TEST_KEY: Key = Uint8Array.from({ length: 32 }, (_, index) => index);

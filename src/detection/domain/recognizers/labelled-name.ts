@@ -1,4 +1,4 @@
-import type { EntityType } from "../entity.ts";
+import type { EntityType } from "../../../shared/entity-type.ts";
 import { BIRTH_DATE_LABELS } from "./birth-date.ts";
 import { CCC_LABELS } from "./ccc.ts";
 import { isLabel, labelMatcher } from "./label.ts";

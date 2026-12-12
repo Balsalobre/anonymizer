@@ -5,7 +5,11 @@ import { compact } from "./recognizers/recognizer.ts";
 const CUPS_SUPPLY_POINT_LENGTH = 20;
 
 /** One form for every way of writing the same value, so they all get the same token (ADR 0004). */
-export function normalize({ type, text, validated }: Entity): string {
+export function normalize({
+  type,
+  text,
+  validated,
+}: Pick<Entity, "type" | "text" | "validated">): string {
   switch (type) {
     case "EMAIL":
       return text.toLowerCase();

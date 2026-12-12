@@ -1,4 +1,4 @@
-import type { EntityType } from "../entity.ts";
+import type { EntityType } from "../../../shared/entity-type.ts";
 
 export interface Match {
   readonly start: number;

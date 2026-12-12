@@ -1,10 +1,10 @@
-import type { Document } from "../../extraction/index.ts";
 import type { Entity } from "../domain/entity.ts";
 import type { LabeledToken } from "../domain/ner/ner.ts";
+import type { PagedText } from "../domain/text.ts";
 
 /** Anything that finds entities in a document. */
 export interface EntityDetector {
-  detect(document: Document): Promise<Entity[]>;
+  detect(document: PagedText): Promise<Entity[]>;
 }
 
 /** A token classification model: labels each token of a short text. */

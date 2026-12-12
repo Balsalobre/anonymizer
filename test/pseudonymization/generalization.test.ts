@@ -1,9 +1,15 @@
+// These scenarios check normalization (detection) and tokens (pseudonymization) together, so they
+// live outside src/: a leaf context imports no other one, not even in its tests (ADR 0017).
 import { describe, expect, test } from "bun:test";
-import type { Entity } from "../../detection/index.ts";
-import { detect } from "../../detection/index.ts";
-import { generalize } from "./generalize.ts";
-import { replaceEntities } from "./replace.ts";
-import { chooseReplacements, type Replacement, render } from "./replacement.ts";
+import type { Entity } from "../../src/detection/index.ts";
+import { detect } from "../../src/detection/index.ts";
+import { generalize } from "../../src/pseudonymization/domain/generalize.ts";
+import { replaceEntities } from "../../src/pseudonymization/domain/replace.ts";
+import {
+  chooseReplacements,
+  type Replacement,
+  render,
+} from "../../src/pseudonymization/domain/replacement.ts";
 
 const FAKE_HASH = () => "abcdef012345".padEnd(64, "0");
 

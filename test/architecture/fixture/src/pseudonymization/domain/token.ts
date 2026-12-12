@@ -1,3 +1,3 @@
-import type { Entity } from "../../detection/index.ts";
+import type { Result } from "../../shared/result.ts";
 
-export type Token = { entity: Entity };
+export type Token = { value: string; result: Result };

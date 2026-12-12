@@ -1,8 +1,9 @@
-import type { Document } from "../../extraction/index.ts";
 import { detect } from "../domain/detect.ts";
 import type { Entity } from "../domain/entity.ts";
 import { chunkText, decodeEntities, readableCase } from "../domain/ner/ner.ts";
+import { normalize } from "../domain/normalize.ts";
 import { resolveOverlaps } from "../domain/overlap.ts";
+import type { PagedText } from "../domain/text.ts";
 import type { EntityDetector, TokenClassifier } from "./ports.ts";
 
 /** Rules only. */
@@ -11,7 +12,7 @@ export const ruleDetector: EntityDetector = { detect: async (document) => detect
 /** Names and organizations found by a model. */
 export function nerDetector(classifier: TokenClassifier): EntityDetector {
   return {
-    detect: async (document: Document) => {
+    detect: async (document: PagedText) => {
       const found: Entity[] = [];
       for (const page of document.pages) {
         for (const chunk of chunkText(page.text)) {
@@ -25,6 +26,7 @@ export function nerDetector(classifier: TokenClassifier): EntityDetector {
               ...entity,
               span: { page: page.number, start, end },
               text: page.text.slice(start, end),
+              normalized: normalize({ ...entity, text: page.text.slice(start, end) }),
             });
           }
         }

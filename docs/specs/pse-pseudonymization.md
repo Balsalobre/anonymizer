@@ -56,7 +56,7 @@ The test key is the public one: bytes `00`, `01`… `1f` (ADR 0004).
   | `+34600000001`             | `<PHONE_4fb5ae0f264b>` |
   | `persona@example.com`      | `<EMAIL_f9d128b60f0e>` |
 
-- **Test:** `src/pseudonymization/application/pseudonymization.test.ts` › "PSE-01"
+- **Test:** `test/pseudonymization/pseudonymization.test.ts` › "PSE-01"
 
 ### PSE-02 · One value, several spellings
 
@@ -65,28 +65,28 @@ The test key is the public one: bytes `00`, `01`… `1f` (ADR 0004).
   `ES0021000000000001RK`, `ES0021000000000001RK1F`; `28/12345678/40`, `281234567840`
 - **When** they are pseudonymized
 - **Then** all the values in a group get the same token
-- **Test:** `src/pseudonymization/application/pseudonymization.test.ts` › "PSE-02"
+- **Test:** `test/pseudonymization/pseudonymization.test.ts` › "PSE-02"
 
 ### PSE-03 · Account number and IBAN
 
 - **Given** `2100 0418 45 0200051332` and `ES91 2100 0418 4502 0005 1332`
 - **When** they are pseudonymized
 - **Then** both become `<IBAN_3fd012231a0c>`
-- **Test:** `src/pseudonymization/application/pseudonymization.test.ts` › "PSE-03"
+- **Test:** `test/pseudonymization/pseudonymization.test.ts` › "PSE-03"
 
 ### PSE-04 · Another key
 
 - **Given** the same value and two different keys
 - **When** it is pseudonymized with each
 - **Then** the tokens differ
-- **Test:** `src/pseudonymization/application/pseudonymization.test.ts` › "PSE-04"
+- **Test:** `test/pseudonymization/pseudonymization.test.ts` › "PSE-04"
 
 ### PSE-05 · Invalid candidates are hidden too
 
 - **Given** the test key and the text `NIF 12345678A`
 - **When** it is pseudonymized
 - **Then** the text is `NIF <NIF_64dcea40ea55>`
-- **Test:** `src/pseudonymization/application/pseudonymization.test.ts` › "PSE-05"
+- **Test:** `test/pseudonymization/pseudonymization.test.ts` › "PSE-05"
 
 ### PSE-06 · The rest of the text is untouched
 
@@ -94,14 +94,14 @@ The test key is the public one: bytes `00`, `01`… `1f` (ADR 0004).
 - **When** it is pseudonymized with the test key
 - **Then** the text is
   `Año\t2026 😀\r\nNIF: <NIF_6daa784a6ada>, email: <EMAIL_f9d128b60f0e>.\r\n`
-- **Test:** `src/pseudonymization/application/pseudonymization.test.ts` › "PSE-06"
+- **Test:** `test/pseudonymization/pseudonymization.test.ts` › "PSE-06"
 
 ### PSE-07 · Collision
 
 - **Given** a `Hasher` that always returns the same hash, and two documents with a different NIF each
 - **When** the run executes
 - **Then** it fails with the message above and nothing is written
-- **Test:** `src/pseudonymization/application/pseudonymization.test.ts` and
+- **Test:** `test/pseudonymization/pseudonymization.test.ts` and
   `src/anonymization/application/anonymize-documents.test.ts` › "PSE-07"
 
 ### PSE-08 · Not a collision
@@ -109,14 +109,14 @@ The test key is the public one: bytes `00`, `01`… `1f` (ADR 0004).
 - **Given** the same `Hasher`, and the same NIF written in two ways
 - **When** the run executes
 - **Then** it succeeds
-- **Test:** `src/pseudonymization/application/pseudonymization.test.ts` › "PSE-08"
+- **Test:** `test/pseudonymization/pseudonymization.test.ts` › "PSE-08"
 
 ### PSE-09 · Key fingerprint
 
 - **Given** the test key
 - **When** its fingerprint is computed
 - **Then** it is `630dcd2966c4`
-- **Test:** `src/pseudonymization/application/pseudonymization.test.ts` › "PSE-09"
+- **Test:** `test/pseudonymization/pseudonymization.test.ts` › "PSE-09"
 
 ## Out of scope / pending
 

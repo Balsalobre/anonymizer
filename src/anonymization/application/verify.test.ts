@@ -6,6 +6,7 @@ const person = (text: string): Entity => ({
   type: "PERSON",
   span: { page: 1, start: 0, end: text.length },
   text,
+  normalized: text,
   source: "ner",
   validated: false,
 });

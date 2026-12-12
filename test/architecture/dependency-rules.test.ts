@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { cruise, type IViolation } from "dependency-cruiser";
 import extractDepcruiseConfig from "dependency-cruiser/config-utl/extract-depcruise-config";
 
-// The rules of ADR 0015 must fail when they should, not just pass on a clean `src/`.
+// The rules of ADR 0015 and 0017 must fail when they should, not just pass on a clean `src/`.
 // The fixture breaks each rule on purpose; see test/architecture/fixture/README.md.
 
 const ROOT = join(import.meta.dir, "..", "..");
@@ -27,20 +27,20 @@ async function violationsInFixture(): Promise<string[]> {
 const PLANTED = [
   "adapters-do-not-import-each-other: src/extraction/infrastructure/pdf/bad-imports-other-adapter.ts -> src/extraction/infrastructure/plain-text/reader.ts",
   "application-does-not-reach-infrastructure: src/extraction/application/bad-imports-infrastructure.ts -> src/extraction/infrastructure/plain-text/reader.ts",
-  "contexts-talk-through-index: src/detection/infrastructure/ner/bad-reaches-into-context.ts -> src/extraction/domain/document.ts",
-  "detection-is-upstream-of-pseudonymization: src/detection/domain/bad-imports-downstream.ts -> src/pseudonymization/index.ts",
+  "contexts-talk-through-index: src/anonymization/infrastructure/fs/bad-reaches-into-context.ts -> src/extraction/domain/document.ts",
   "domain-is-pure: src/extraction/domain/bad-imports-infrastructure.ts -> src/extraction/infrastructure/plain-text/reader.ts",
   "domain-is-pure: src/extraction/domain/bad-imports-package.ts -> fs",
-  "extraction-is-upstream: src/extraction/domain/bad-imports-downstream.ts -> src/detection/index.ts",
   "index-is-domain-and-application-only: src/detection/index.ts -> src/detection/infrastructure/ner/model.ts",
+  "leaf-contexts-are-independent: src/detection/domain/bad-imports-other-leaf.test.ts -> src/extraction/index.ts",
+  "leaf-contexts-are-independent: src/extraction/domain/bad-imports-downstream.ts -> src/detection/index.ts",
+  "leaf-contexts-are-independent: src/pseudonymization/domain/bad-imports-downstream.ts -> src/anonymization/index.ts",
   "no-circular: src/extraction/domain/cycle-a.ts -> src/extraction/domain/cycle-b.ts",
   "not-to-unresolvable: src/extraction/infrastructure/plain-text/bad-unresolvable.ts -> ./missing.ts",
   "nothing-imports-main: src/anonymization/infrastructure/cli/bad-imports-main.ts -> src/main.ts",
-  "pseudonymization-is-upstream-of-anonymization: src/pseudonymization/domain/bad-imports-downstream.ts -> src/anonymization/index.ts",
   "shared-is-the-base: src/shared/bad-imports-context.ts -> src/extraction/index.ts",
 ];
 
-describe("architecture rules (ADR 0015)", () => {
+describe("architecture rules (ADR 0015, 0017)", () => {
   test("report exactly the violations planted in the fixture", async () => {
     expect(await violationsInFixture()).toEqual(PLANTED);
   });

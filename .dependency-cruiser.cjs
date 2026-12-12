@@ -1,10 +1,12 @@
-// Architecture rules (ADR 0015). Run by `make deps`; a violation fails `make check` and CI.
+// Architecture rules (ADR 0015, 0017). Run by `make deps`; a violation fails `make check` and CI.
 // Paths are relative to the folder being checked, so the same rules run against `src/` and
 // against the fixture in test/architecture/ that proves each rule fails when it should.
 //
 // src/<context>/{domain,application,infrastructure}/ and src/<context>/index.ts, plus src/shared/.
-// Direction between contexts: anonymization -> pseudonymization -> detection -> extraction -> shared.
-// Test files (*.test.ts) may import their test runner, fakes and adapters, so the rules skip them.
+// Between contexts: extraction, detection and pseudonymization are leaves that import only
+// src/shared; anonymization is the one orchestrator that imports their index.ts.
+// Test files (*.test.ts) may import their test runner, fakes and adapters, so most rules skip
+// them; the leaf rule does not: a test that needs two contexts lives in test/.
 
 const TEST = "\\.test\\.ts$";
 const SHARED = "^src/shared/";
@@ -62,25 +64,15 @@ module.exports = {
       to: { pathNot: SHARED },
     },
     {
-      name: "extraction-is-upstream",
-      comment: "extraction imports no other context.",
+      name: "leaf-contexts-are-independent",
+      comment:
+        "extraction, detection and pseudonymization import no other context, not even in their tests: only anonymization puts them together.",
       severity: "error",
-      from: { path: "^src/extraction/", pathNot: TEST },
-      to: { path: "^src/(detection|pseudonymization|anonymization)/" },
-    },
-    {
-      name: "detection-is-upstream-of-pseudonymization",
-      comment: "detection imports only extraction.",
-      severity: "error",
-      from: { path: "^src/detection/", pathNot: TEST },
-      to: { path: "^src/(pseudonymization|anonymization)/" },
-    },
-    {
-      name: "pseudonymization-is-upstream-of-anonymization",
-      comment: "pseudonymization imports only detection and extraction.",
-      severity: "error",
-      from: { path: "^src/pseudonymization/", pathNot: TEST },
-      to: { path: "^src/anonymization/" },
+      from: { path: "^src/(extraction|detection|pseudonymization)/" },
+      to: {
+        path: "^src/(extraction|detection|pseudonymization|anonymization)/",
+        pathNot: "^src/$1/",
+      },
     },
     {
       name: "nothing-imports-main",

@@ -18,8 +18,3 @@ export interface Page {
 export interface Document {
   readonly pages: readonly Page[];
 }
-
-/** The cell above the one that holds this offset (spec EXT). */
-export function labelAbove(page: Page, offset: number): string | undefined {
-  return page.cells?.find((cell) => cell.start <= offset && offset < cell.end)?.above;
-}

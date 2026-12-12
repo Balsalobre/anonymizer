@@ -1,5 +1,6 @@
-import { type Entity, type EntityType, normalize } from "../../detection/index.ts";
+import type { EntityType } from "../../shared/entity-type.ts";
 import { err, ok, type Result } from "../../shared/result.ts";
+import type { SensitiveValue } from "./sensitive-value.ts";
 
 const TOKEN_HEX_LENGTH = 12;
 
@@ -17,14 +18,14 @@ export type Hash = (value: string) => string;
  * Gives each entity its token. Takes all the entities of a run, because two different values with
  * the same token must fail the run instead of being merged silently (ADR 0004).
  */
-export function assignTokens(
-  entities: readonly Entity[],
+export function assignTokens<T extends SensitiveValue>(
+  entities: readonly T[],
   hash: Hash,
-): Result<ReadonlyMap<Entity, string>, TokenCollision> {
-  const tokens = new Map<Entity, string>();
+): Result<ReadonlyMap<T, string>, TokenCollision> {
+  const tokens = new Map<T, string>();
   const valueOfToken = new Map<string, string>();
   for (const entity of entities) {
-    const value = normalize(entity);
+    const value = entity.normalized;
     const token = `<${entity.type}_${hash(value).slice(0, TOKEN_HEX_LENGTH)}>`;
     if ((valueOfToken.get(token) ?? value) !== value) return err(collision(entity.type));
     valueOfToken.set(token, value);

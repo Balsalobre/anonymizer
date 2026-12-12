@@ -1,12 +1,14 @@
 import { describe, expect, test } from "bun:test";
 import { scan, valid } from "../../../test/support/scan.ts";
-import type { Entity, EntityType } from "./entity.ts";
+import type { EntityType } from "../../shared/entity-type.ts";
+import type { Entity } from "./entity.ts";
 import { resolveOverlaps } from "./overlap.ts";
 
 const entity = (type: EntityType, start: number, end: number, validated: boolean): Entity => ({
   type,
   span: { page: 1, start, end },
   text: "x".repeat(end - start),
+  normalized: "X".repeat(end - start),
   source: "rule",
   validated,
 });

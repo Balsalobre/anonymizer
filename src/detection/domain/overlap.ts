@@ -1,4 +1,5 @@
-import { ENTITY_TYPES, type Entity } from "./entity.ts";
+import { ENTITY_TYPES } from "../../shared/entity-type.ts";
+import type { Entity } from "./entity.ts";
 
 /**
  * Keeps one entity wherever several overlap and sorts the result. A rule beats a model; then the

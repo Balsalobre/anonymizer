@@ -50,6 +50,7 @@ describe("NER decoding", () => {
       type: "PERSON",
       span: span(0, 20),
       text: "x",
+      normalized: "X",
       source: "ner",
       validated: false,
     };
@@ -57,6 +58,7 @@ describe("NER decoding", () => {
       type: "NIF",
       span: span(5, 10),
       text: "y",
+      normalized: "Y",
       source: "rule",
       validated: true,
     };

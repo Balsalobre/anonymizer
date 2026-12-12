@@ -11,6 +11,7 @@ describe("detect", () => {
         type: "NIF",
         span: { page: 1, start: 5, end: 14 },
         text: "12345678Z",
+        normalized: "12345678Z",
         source: "rule",
         validated: true,
       },

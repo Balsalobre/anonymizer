@@ -1,4 +1,4 @@
-import type { EntityType } from "../../src/detection/index.ts";
+import type { EntityType } from "../../src/shared/entity-type.ts";
 import { type DrawnDocument, Sheet } from "./sheet.ts";
 import type { Person } from "./values.ts";
 
