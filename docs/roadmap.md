@@ -37,8 +37,9 @@ src/
     infrastructure/        # crypto/, keystore/
     index.ts
   anonymization/           # the whole run: the orchestrator
-    application/           # anonymize-documents, pipeline (ADR 0003), manifest, report, ports (OutputWriter)
-    infrastructure/        # cli/, fs/ (writes Markdown, JSON and manifest), web/ (phase 4)
+    application/           # use cases (anonymize-folder, serve-screen, create-key), anonymize-documents,
+                           # preview, pipeline (ADR 0003), manifest, report, ports (InputFolder, OutputWriter)
+    infrastructure/        # cli/ and web/ (inbound: parse, call a use case), fs/ (reads inputs, writes outputs)
     index.ts
   main.ts                  # composition root: the only place that wires infrastructure to ports
   # later: classification/ (phase 6), analysis/ (phase 7), llm/ (phase 8), each in its own ADR

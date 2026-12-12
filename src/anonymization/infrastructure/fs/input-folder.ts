@@ -3,19 +3,18 @@ import { readdir, readFile, realpath, stat } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
 import type { InputFile } from "../../../extraction/index.ts";
 import { err, ok, type Result } from "../../../shared/result.ts";
+import type { Input, InputFolder } from "../../application/ports.ts";
 
-export interface Input {
-  /** Where the documents are: the output must be somewhere else. */
-  readonly folder: string;
-  /** In file name order. */
-  readonly documents: readonly string[];
-  readonly skipped: readonly string[];
-}
+/** Documents in a folder of the file system, or one file. */
+export const fileInputFolder: InputFolder = {
+  find: findInput,
+  read: readDocuments,
+  isInside,
+};
 
 const isSupported = (name: string) => /\.(?:txt|md|pdf)$/i.test(name);
 
-/** Looks at what there is to read, without reading it. */
-export async function findInput(path: string): Promise<Result<Input, "missing">> {
+async function findInput(path: string): Promise<Result<Input, "missing">> {
   const found = await statOrUndefined(path);
   if (found === undefined) return err("missing");
   if (!found.isDirectory()) {
@@ -40,17 +39,17 @@ function classify(names: readonly string[], readable: (name: string) => boolean)
   };
 }
 
-export function readDocuments({ folder, documents }: Input): Promise<InputFile[]> {
+function readDocuments({ folder, documents }: Input): Promise<InputFile[]> {
   return Promise.all(
     documents.map(async (name) => ({ name, bytes: await readFile(join(folder, name)) })),
   );
 }
 
 /**
- * Whether a path, which may not exist yet, is a folder or anything inside it. Folders are compared
- * by their identity on disk: on Windows and macOS, `data` and `DATA` are the same one.
+ * Folders are compared by their identity on disk: on Windows and macOS, `data` and `DATA` are the
+ * same one.
  */
-export async function isInside(path: string, folder: string): Promise<boolean> {
+async function isInside(path: string, folder: string): Promise<boolean> {
   const target = await identity(folder);
   let current = await nearestExisting(resolve(path));
   while ((await identity(current)) !== target) {

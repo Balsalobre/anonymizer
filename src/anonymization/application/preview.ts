@@ -1,12 +1,11 @@
 import type { EntityDetector } from "../../detection/index.ts";
 import type { InputFile, TextExtractor } from "../../extraction/index.ts";
-import { chooseReplacements, type Hasher } from "../../pseudonymization/index.ts";
+import type { Hasher } from "../../pseudonymization/index.ts";
 import type { EntityType } from "../../shared/entity-type.ts";
-import { err, ok, type Result } from "../../shared/result.ts";
+import { ok, type Result } from "../../shared/result.ts";
 import type { RunOptions } from "./manifest.ts";
-import { buildOutputs, scan } from "./pipeline.ts";
+import { replacementsFor, scan, verifiedOutputs } from "./pipeline.ts";
 import type { OutputFile } from "./ports.ts";
-import { countSurvivors } from "./verify.ts";
 
 /** One piece of personal data found in the original, for a screen to highlight. */
 export interface PreviewEntity {
@@ -45,21 +44,10 @@ export async function previewDocument(
   if (!scanned.ok) return scanned;
   const { document, entities, pagesWithoutText } = scanned.value;
 
-  const replacements = chooseReplacements(entities, (value) =>
-    hasher.hmacSha256(options.key, value),
-  );
-  if (!replacements.ok) return err(replacements.error.message);
-
-  const outputs = buildOutputs(scanned.value, replacements.value, hasher, options);
-  const survivors = countSurvivors(
-    outputs.map(({ content }) => content),
-    entities,
-  );
-  if (survivors > 0) {
-    return err(
-      `verification failed: ${survivors} original value(s) survived in the output; nothing was written`,
-    );
-  }
+  const replacements = replacementsFor(entities, hasher, options);
+  if (!replacements.ok) return replacements;
+  const outputs = verifiedOutputs(scanned.value, replacements.value, entities, hasher, options);
+  if (!outputs.ok) return outputs;
   return ok({
     name: input.name,
     pages: document.pages.map(({ number, text }) => ({ number, text })),
@@ -71,6 +59,6 @@ export async function previewDocument(
       validated,
     })),
     pagesWithoutText,
-    outputs,
+    outputs: outputs.value,
   });
 }

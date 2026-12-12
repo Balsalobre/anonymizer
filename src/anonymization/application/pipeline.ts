@@ -1,6 +1,7 @@
 import { detect, type Entity, type EntityDetector } from "../../detection/index.ts";
 import type { Document, InputFile, TextExtractor } from "../../extraction/index.ts";
 import {
+  chooseReplacements,
   type Hasher,
   type Replacement,
   render,
@@ -11,9 +12,11 @@ import { type RunOptions, renderManifest } from "./manifest.ts";
 import { outputNames } from "./output-names.ts";
 import type { OutputFile } from "./ports.ts";
 import { renderReport } from "./report.ts";
+import { countSurvivors } from "./verify.ts";
 
-// The steps of one document, as pure functions (ADR 0003). Choosing replacements sits between
-// the two, because it needs the entities of every document in the run.
+// The steps of one document, as pure functions (ADR 0003): scan, then build verified outputs.
+// Choosing replacements sits between the two, because it needs the entities of every document in
+// the run. A run on disk and a preview in memory go through the same three.
 
 export interface ScannedDocument {
   readonly input: InputFile;
@@ -61,8 +64,41 @@ export function asWords(fileName: string): string {
     .trim();
 }
 
+/** Chooses a replacement for every entity of a run. The error says why, for people to read. */
+export function replacementsFor(
+  entities: readonly Entity[],
+  hasher: Hasher,
+  options: RunOptions,
+): Result<ReadonlyMap<Entity, Replacement>, string> {
+  const chosen = chooseReplacements(entities, (value) => hasher.hmacSha256(options.key, value));
+  return chosen.ok ? chosen : err(chosen.error.message);
+}
+
+/**
+ * Builds the outputs of a document and searches them for every value known in the run (ADR 0005).
+ * If one survived, there are no outputs: the error says how many, for people to read.
+ */
+export function verifiedOutputs(
+  document: ScannedDocument,
+  replacements: ReadonlyMap<Entity, Replacement>,
+  known: readonly Entity[],
+  hasher: Hasher,
+  options: RunOptions,
+): Result<OutputFile[], string> {
+  const outputs = buildOutputs(document, replacements, hasher, options);
+  const survivors = countSurvivors(
+    outputs.map(({ content }) => content),
+    known,
+  );
+  return survivors === 0
+    ? ok(outputs)
+    : err(
+        `verification failed: ${survivors} original value(s) survived in the output; nothing was written`,
+      );
+}
+
 /** Builds the three outputs of a document. */
-export function buildOutputs(
+function buildOutputs(
   { input, document, extractor, pagesWithoutText, entities }: ScannedDocument,
   replacements: ReadonlyMap<Entity, Replacement>,
   hasher: Hasher,

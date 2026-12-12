@@ -2,6 +2,7 @@
 import packageJson from "../package.json" with { type: "json" };
 import { runCli } from "./anonymization/infrastructure/cli/cli.ts";
 import { folderWriter } from "./anonymization/infrastructure/fs/folder-writer.ts";
+import { fileInputFolder } from "./anonymization/infrastructure/fs/input-folder.ts";
 import { bunWebServer } from "./anonymization/infrastructure/web/bun-web-server.ts";
 import { layeredDetector, nerDetector, ruleDetector } from "./detection/index.ts";
 import { onnxClassifier } from "./detection/infrastructure/ner/onnx-classifier.ts";
@@ -15,7 +16,6 @@ const classifier = onnxClassifier();
 
 process.exitCode = await runCli(process.argv.slice(2), {
   detector: layeredDetector(ruleDetector, nerDetector(classifier)),
-  models: [classifier.model],
   extractor: extractorByExtension({
     ".txt": plainTextExtractor,
     ".md": plainTextExtractor,
@@ -23,10 +23,14 @@ process.exitCode = await runCli(process.argv.slice(2), {
   }),
   hasher: nodeHasher,
   keyStore: fileKeyStore,
+  inputFolder: fileInputFolder,
   writerFor: folderWriter,
   webServer: bunWebServer,
-  toolVersion: packageJson.version,
-  now: () => new Date().toISOString(),
+  settings: {
+    toolVersion: packageJson.version,
+    now: () => new Date().toISOString(),
+    models: [classifier.model],
+  },
   out: console.log,
   error: console.error,
 });
