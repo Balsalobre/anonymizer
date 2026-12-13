@@ -15,7 +15,7 @@ runs on the machine (ADR 0005, ADR 0016).
   image is built into `/models` and checked against `models/ner.sha256`. It is never downloaded
   while the tool runs.
 - Labels kept: `PER` becomes `PERSON` and `ORG` becomes `ORGANIZATION`. Places, dates and weak
-  labels are ignored; addresses are not detected yet.
+  labels are ignored; addresses come only from the rules, after a label (spec `DET`).
 - Text is cut in chunks that keep every character, so no entity is lost at a border.
 - **The model reads every token.** It reads at most 512 tokens at a time, and a chunk of text
   can be longer than that (a table of amounts turns 1000 characters into about 550 tokens). A

@@ -38,21 +38,21 @@ anonymizer --help
 Results go to standard output and errors to standard error. Neither shows a value found in a
 document, nor the key.
 
-| When                    | Message                                                                                    |
-| ----------------------- | ------------------------------------------------------------------------------------------ |
-| Document done           | `ok renta.txt: 12 entities (1 not validated)`                                              |
-| Some page has no text   | `ok renta.pdf: 12 entities (1 not validated); no text on pages 2, 5`                       |
-| File skipped            | `skipped foto.png: unsupported file type`                                                  |
-| Document failed         | `failed renta.txt: not valid UTF-8`                                                        |
-| End of a run            | `Names and addresses are not detected yet. Review the output before sharing it.`           |
-| Key missing             | `Key file not found: keys/default.key. Create it with: anonymizer keygen keys/default.key` |
-| Key malformed           | `Invalid key file: keys/default.key. Expected 64 hex characters.`                          |
-| Input missing           | `Input not found: data`                                                                    |
-| Nothing to read         | `No .txt, .md or .pdf files in: data`                                                      |
-| Output inside the input | `The output folder must be outside the input folder: data`                                 |
-| Key created             | `Key created: keys/default.key (fingerprint 630dcd2966c4). Keep it private and backed up.` |
-| Key already there       | `Key file already exists: keys/default.key. It was not changed.`                           |
-| System error            | `Error: ` and what the system says, such as a full disk or a file that cannot be read      |
+| When                    | Message                                                                                                                                          |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Document done           | `ok renta.txt: 12 entities (1 not validated)`                                                                                                    |
+| Some page has no text   | `ok renta.pdf: 12 entities (1 not validated); no text on pages 2, 5`                                                                             |
+| File skipped            | `skipped foto.png: unsupported file type`                                                                                                        |
+| Document failed         | `failed renta.txt: not valid UTF-8`                                                                                                              |
+| End of a run            | `Names and organizations come from a model that can miss some, and only addresses after a label are found. Review the output before sharing it.` |
+| Key missing             | `Key file not found: keys/default.key. Create it with: anonymizer keygen keys/default.key`                                                       |
+| Key malformed           | `Invalid key file: keys/default.key. Expected 64 hex characters.`                                                                                |
+| Input missing           | `Input not found: data`                                                                                                                          |
+| Nothing to read         | `No .txt, .md or .pdf files in: data`                                                                                                            |
+| Output inside the input | `The output folder must be outside the input folder: data`                                                                                       |
+| Key created             | `Key created: keys/default.key (fingerprint 630dcd2966c4). Keep it private and backed up.`                                                       |
+| Key already there       | `Key file already exists: keys/default.key. It was not changed.`                                                                                 |
+| System error            | `Error: ` and what the system says, such as a full disk or a file that cannot be read                                                            |
 
 ### Exit codes
 

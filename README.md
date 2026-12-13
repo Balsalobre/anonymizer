@@ -17,7 +17,8 @@ payslip can still be joined, without anyone knowing whose they are.
 
 > **Status:** v0.1.0: NIF, IBAN, phone and other structured data in `.txt`, `.md` and PDF files
 > with a text layer; names and organizations found by a local model; a local web screen.
-> **Addresses are not detected yet**, and scanned documents and document classes come later; see the
+> **Addresses are found only after a label** (`Domicilio: …`), and scanned documents and document
+> classes come later; see the
 > [roadmap](docs/roadmap.md) and the [architecture decisions](docs/adr/README.md).
 
 ## Try it
