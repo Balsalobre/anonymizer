@@ -64,6 +64,16 @@ describe("run", () => {
     expect(await list("out")).toEqual(["nomina.json", "nomina.manifest.json", "nomina.md"]);
   }, 60000);
 
+  test("PIP-13 ordinary words in the file name, with the real model", async () => {
+    await putKey();
+    const names = ["extracto_banco", "contrato_alquiler_2024", "carta"];
+    for (const name of names) await put(`in/${name}.txt`);
+    const { code, stdout, stderr } = await anonymizer("run", "in", "out");
+    expect({ code, stderr }).toEqual({ code: 0, stderr: "" });
+    for (const name of names) expect(stdout).toContain(`ok ${name}.txt`);
+    expect(await list("out")).toHaveLength(names.length * 3);
+  }, 60000);
+
   test("CLI-01 a folder", async () => {
     await putKey();
     await put("in/b.txt", "NIF 12345678Z y 12345678A");

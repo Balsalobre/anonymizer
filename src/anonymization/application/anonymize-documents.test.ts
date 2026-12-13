@@ -248,6 +248,38 @@ describe("pipeline", () => {
     expect(shown).toContain("Nomina Lucia Fernandez");
   });
 
+  test("PIP-13 an organization in the file name", async () => {
+    const detector: EntityDetector = {
+      detect: async (document) => {
+        const found = await ruleDetector.detect(document);
+        for (const { number, text } of document.pages) {
+          const start = text.indexOf("Mercadona");
+          if (start >= 0) {
+            found.push({
+              type: "ORGANIZATION",
+              span: { page: number, start, end: start + 9 },
+              text: "Mercadona",
+              normalized: "MERCADONA",
+              source: "ner",
+              validated: false,
+            });
+          }
+        }
+        return found;
+      },
+    };
+    const { result, files } = await run([input("nomina_mercadona.txt", "a")], { detector });
+    expect(result).toMatchObject({
+      ok: true,
+      value: [{ status: "done", name: "nomina_mercadona.txt" }],
+    });
+    expect([...files.keys()].sort()).toEqual([
+      "nomina_mercadona.json",
+      "nomina_mercadona.manifest.json",
+      "nomina_mercadona.md",
+    ]);
+  });
+
   test("PIP-10 the manifest identifies the input", async () => {
     const { files } = await run([input("a.txt", "uno"), input("b.txt", "dos")]);
     const [a, b] = [json(files, "a.manifest.json"), json(files, "b.manifest.json")];

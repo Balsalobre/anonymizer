@@ -2,7 +2,7 @@
 
 - **Code:** PIP
 - **Status:** done
-- **Last reviewed:** 2026-12-12
+- **Last reviewed:** 2026-12-13
 
 ## Goal
 
@@ -32,9 +32,12 @@ must fail the whole run.
     in it. **As words**, by the same detector as the text, rules **and** model: the extension is
     left out, `_`, `-` and `.` count as spaces, and every word starts with a capital, because names
     in file names are often in lower case (`nomina_lucia_fernandez.pdf` is shown as
-    `Nomina Lucia Fernandez`). The model never sees the name as it is: it finds names in `a.md`. A
-    word that only looks like a name (`contrato_alquiler.pdf`) fails a document that did not need
-    to; that only asks for a rename, while a name that gets through is in every output's name.
+    `Nomina Lucia Fernandez`). The model never sees the name as it is: it finds names in `a.md`.
+    As words, **only a `PERSON` counts**: the model reads ordinary words of a file name as
+    organizations (`Extracto Banco`, `Contrato Alquiler 2024`, `Carta`), and an employer or a bank
+    in a file name (`nomina_mercadona.pdf`) says much less than a person's name. A word that only
+    looks like a person's name still fails a document that did not need to; that only asks for a
+    rename, while a name that gets through is in every output's name.
 - The whole **run** fails, with nothing written, on a token collision or when two inputs would write
   the same file: `renta.txt and renta.md would both write renta.md`. Upper and lower case count as
   the same, as they do on Windows.
@@ -191,6 +194,16 @@ JSON has sorted keys, two-space indentation and a final line break.
 - **When** they are processed
 - **Then** `a.docx` fails with `unsupported file type` and has no outputs, and `b.txt` is done
 - **Test:** `src/anonymization/application/anonymize-documents.test.ts` › "PIP-12"
+
+### PIP-13 · An organization in the file name
+
+- **Given** a detector that finds an `ORGANIZATION` in `Nomina Mercadona`, and the file
+  `nomina_mercadona.txt`; and, with the real model, `extracto_banco.txt`,
+  `contrato_alquiler_2024.txt` and `carta.txt`
+- **When** they are processed
+- **Then** all of them are anonymized as usual, and their outputs keep their names
+- **Test:** `src/anonymization/application/anonymize-documents.test.ts` › "PIP-13"; with the real
+  model, `test/cli/command-line.test.ts` › "PIP-13"
 
 ## Out of scope / pending
 

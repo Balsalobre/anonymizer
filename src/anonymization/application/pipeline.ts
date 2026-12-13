@@ -34,10 +34,11 @@ export async function scan(
 ): Promise<Result<ScannedDocument, string>> {
   // Outputs keep the input's name, so it must not give anything away (spec PIP-11).
   // As it is, for the rules (a NIF, an email); as words, for the rules and the model, which sees
-  // names in the raw name (`a.md`) that are not there.
+  // names in the raw name (`a.md`) that are not there. As words, only a person counts: the model
+  // reads ordinary words (`Extracto Banco`) as organizations (spec PIP-13).
   const asItIs = detect({ pages: [{ number: 1, text: input.name }] });
   const words = await detector.detect({ pages: [{ number: 1, text: asWords(input.name) }] });
-  if (asItIs.length > 0 || words.length > 0) {
+  if (asItIs.length > 0 || words.some(({ type }) => type === "PERSON")) {
     return err("the file name contains personal data; rename the file");
   }
   const extraction = await extractor.extract(input);
