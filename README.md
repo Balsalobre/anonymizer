@@ -15,7 +15,7 @@ Feed it a tax return, a payslip, a bank statement or any other PDF, and it produ
 The same person gets the same token in every document of a dataset, so a tax return and a
 payslip can still be joined, without anyone knowing whose they are.
 
-> **Status:** v0.1.0: NIF, IBAN, phone and other structured data in `.txt`, `.md` and PDF files
+> **Status:** v0.1.1: NIF, IBAN, phone and other structured data in `.txt`, `.md` and PDF files
 > with a text layer; names and organizations found by a local model; a local web screen.
 > **Addresses are found only after a label** (`Domicilio: …`), and scanned documents and document
 > classes come later; see the
