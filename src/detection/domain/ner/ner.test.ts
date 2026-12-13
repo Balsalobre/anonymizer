@@ -44,25 +44,31 @@ describe("NER decoding", () => {
     expect(chunks.every((c) => c.text.length <= 100)).toBe(true);
   });
 
-  test("NER-04 a rule beats a model even when the model span is longer", () => {
+  test("NER-04 a rule beats a model even when the model span is longer, and the rest is a remnant", () => {
+    const text = "Ana Ruiz 12345678Z López";
     const span = (start: number, end: number) => ({ page: 1, start, end });
     const ner: Entity = {
       type: "PERSON",
-      span: span(0, 20),
-      text: "x",
-      normalized: "X",
+      span: span(0, 24),
+      text,
+      normalized: text,
       source: "ner",
       validated: false,
     };
     const rule: Entity = {
       type: "NIF",
-      span: span(5, 10),
-      text: "y",
-      normalized: "Y",
+      span: span(9, 18),
+      text: "12345678Z",
+      normalized: "12345678Z",
       source: "rule",
       validated: true,
     };
-    expect(resolveOverlaps([ner, rule])).toEqual([rule]);
+    const resolved = resolveOverlaps([ner, rule]);
+    expect(resolved.map(({ type, text, span, source }) => ({ type, text, span, source }))).toEqual([
+      { type: "PERSON", text: "Ana Ruiz", span: span(0, 8), source: "ner" },
+      { type: "NIF", text: "12345678Z", span: span(9, 18), source: "rule" },
+      { type: "PERSON", text: "López", span: span(19, 24), source: "ner" },
+    ]);
   });
 
   test("NER-06 a text longer than the model's window is read in overlapping windows", () => {

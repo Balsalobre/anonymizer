@@ -2,7 +2,7 @@
 
 - **Code:** NER
 - **Status:** done
-- **Last reviewed:** 2026-12-12
+- **Last reviewed:** 2026-12-13
 
 ## Goal
 
@@ -27,7 +27,7 @@ runs on the machine (ADR 0005, ADR 0016).
   (`GARCIA PEREZ` becomes `Garcia Perez`). A letter whose lower case has another length is left as
   it is, so offsets never move. The entities keep the original text.
 - **A rule beats a model**, even when the model span is longer. Between two model spans, the
-  longest wins.
+  longest wins. What sticks out of the winner is kept as a **remnant** (spec `DET`, DET-63).
 - Model entities are never `validated`.
 
 ## Scenarios
@@ -57,7 +57,7 @@ runs on the machine (ADR 0005, ADR 0016).
 
 - **Given** a model span longer than a NIF that overlaps it
 - **When** overlaps are resolved
-- **Then** the NIF is kept
+- **Then** the NIF is kept, and each part of the model span outside it is a remnant
 - **Test:** `src/detection/domain/ner/ner.test.ts` › "NER-04"
 
 ### NER-05 · The real model

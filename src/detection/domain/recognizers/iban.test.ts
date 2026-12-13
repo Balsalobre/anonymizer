@@ -42,7 +42,7 @@ describe("IBAN and CCC", () => {
     expect(scan("Referencia 21000418460200051332")).toEqual([]);
   });
 
-  test("DET-23 account number right after another group of digits", () => {
+  test("DET-23 account number right after another group of digits, with no remnant (DET-63)", () => {
     expect(scan("1234 2100 0418 4502 0005 1332")).toEqual([
       valid("IBAN", "2100 0418 4502 0005 1332"),
     ]);

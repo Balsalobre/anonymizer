@@ -2,7 +2,7 @@
 
 - **Code:** DET
 - **Status:** done
-- **Last reviewed:** 2026-12-12
+- **Last reviewed:** 2026-12-13
 
 ## Goal
 
@@ -75,6 +75,7 @@ In a PDF, the label may also be the **whole cell right above** the value (spec `
 | `NAF`           | `NAF`, `NUSS`, `número de afiliación`, `nº afiliación`, `seguridad social`, `S.S.`                                                                        |
 | `PERSON`        | `trabajador`, `trabajadora`, `trabajador/a`, `empleado`, `empleada`, `nombre y apellidos`, `apellidos y nombre`, `titular`, `contribuyente`, `declarante` |
 | `ORGANIZATION`  | `empresa`, `razón social`, `entidad`, `pagador`                                                                                                           |
+| `ADDRESS`       | `domicilio`, `domicilio fiscal`, `domicilio habitual`, `dirección`, `dirección postal`                                                                    |
 
 ### Names after a label
 
@@ -88,11 +89,34 @@ label of this table, or that starts with the name of a type (`NIF`, `NIE`, `CIF`
 `NAF`, `NUSS`, `CUPS`), is not a name: in a column of labels the cell below `Empresa` is `CIF`,
 and in a row of them the cell after `Pagador` is `NIF del pagador`.
 
+### Addresses after a label
+
+Addresses have no check and no fixed shape, but forms say where they are. After an `ADDRESS` label,
+the **value** is taken as for names (the rest of the line or cell, up to two spaces in a row), with
+other words: one to twelve, joined by one space or a comma, each made of letters, digits and
+`º ª / . ' -` (`C/ Mayor, 5, 3º B`, `Avda. de la Constitución 12, Esc. 2, 4º Izda., 28013 Madrid`).
+It must hold at least one letter. It is never `validated`. `domicilio` and `dirección` are
+ordinary words of running text, so an address label must also **start its line or its cell** (after
+two spaces in a row, or as the cell above in a PDF): in `Datos del domicilio fiscal de la persona
+declarante`, the words after it are no address. A postcode inside the value is part of
+the address and is not generalized to its province; a postcode in a cell or line of its own, after
+its own label, is still a `POSTCODE`. As with names, a value that is itself a label of this spec, or
+that starts with the name of a type, is not an address.
+
 ### Overlaps between rules
 
 Only one entity survives where several overlap: the **longest** wins, then the validated one, then
 the first in glossary order. Length goes first because the aim is to hide: a short valid match must
 not leave the rest of a longer value in sight.
+
+The loser of an overlap may stick out of the winner: a model's `Banco Santander ES91…` loses to the
+rule's IBAN (spec `NER`), and `Banco Santander` would be left in sight. When the loser is a
+`PERSON`, an `ORGANIZATION` or an `ADDRESS`, each part of it that no kept entity covers, without
+spaces or punctuation at either end, is kept as a **remnant**: an entity of the loser's type and
+source, with `validated: false`, which gets its own replacement. A part with no letter or digit is
+dropped. A loser fully inside a winner leaves nothing. Other types leave no remnant: a piece of a
+NIF or an account is a few loose digits, and hiding them would only hide amounts and references
+next to it (`1234` before `2100 0418 4502 0005 1332`).
 
 ## Scenarios
 
@@ -359,6 +383,31 @@ All values are synthetic (ADR 0008).
 - **Then** no `PERSON` or `ORGANIZATION` is found, and the NIF is found as before
 - **Test:** `src/detection/domain/recognizers/labelled-name.test.ts` › "DET-58"
 
+### Addresses after a label
+
+#### DET-70 · An address after a label
+
+- **Given** `Domicilio fiscal: C/ Mayor, 5, 3º B, 28013 Madrid`; on its own line,
+  `DIRECCIÓN: AVDA. DE LA CONSTITUCIÓN 12   C.P.: 41001`;
+  `Titular: Persona Ficticia   Domicilio: Calle Falsa 1`; and, in a PDF, the cell
+  `Plaza de España 1` below the cell `Domicilio`
+- **When** they are scanned
+- **Then** there is one `ADDRESS` with `validated: false` covering `C/ Mayor, 5, 3º B, 28013 Madrid`,
+  with no `POSTCODE` inside it; one covering `AVDA. DE LA CONSTITUCIÓN 12`, followed by the
+  `POSTCODE` `41001` as before; one covering `Calle Falsa 1`, after the `PERSON`; and one covering
+  `Plaza de España 1`
+- **Test:** `src/detection/domain/recognizers/labelled-address.test.ts` › "DET-70"
+
+#### DET-71 · What is not an address
+
+- **Given** `Domicilio: 5`, which has no letter; `Domicilio:` with nothing after it; a value of more
+  than twelve words; `Dirección de correo electrónico: ana@example.com`; the row of labels
+  `Domicilio   Código postal`; `Domicilio: NIF 12345678Z`; and the running text
+  `Datos del domicilio fiscal de la persona declarante`
+- **When** they are scanned
+- **Then** no `ADDRESS` is found; the email and the NIF are found as before
+- **Test:** `src/detection/domain/recognizers/labelled-address.test.ts` › "DET-71"
+
 ### Overlaps
 
 #### DET-60 · The longest match wins
@@ -382,14 +431,27 @@ All values are synthetic (ADR 0008).
 - **Then** the validated one remains; or the `NIF`, which comes first in the glossary
 - **Test:** `src/detection/domain/overlap.test.ts` › "DET-62"
 
+#### DET-63 · What sticks out of the winner is still hidden
+
+- **Given** the text `Banco Santander ES91 2100 0418 4502 0005 1332, oficina 12`, a validated
+  rule `IBAN` over the account, and a model `ORGANIZATION` from `Banco` to `oficina`
+- **When** the overlap is resolved
+- **Then** the `IBAN` is kept, and two remnants of type `ORGANIZATION`, source `ner` and
+  `validated: false` cover `Banco Santander` and `oficina`; the `, ` between them is left out; and
+  `1234 2100 0418 4502 0005 1332` still gives one `IBAN` and no remnant of the invalid account
+  `1234 2100 0418 4502 0005`
+- **Test:** `src/detection/domain/overlap.test.ts` › "DET-63"; `iban.test.ts` › "DET-23"
+
 ## Out of scope / pending
 
-- Names and organizations with no label, and addresses: names and organizations come from the model (`NER`); addresses are not detected yet.
+- Names and organizations with no label come from the model (`NER`). Addresses with no label
+  (`vivo en la calle Mayor 5`, `28013 Madrid` on its own), and a municipality or province on its
+  own, are not detected.
 - Values split across lines, and forms where the label and the value are in different table cells
   (phase 2, `EXT`).
 - Not recognized, so **left in sight**: partly masked IBANs, a DNI without its letter or leading
   zero, employer Social Security codes, cadastral
   references, licence plates and passports.
 - A postcode or date of birth without a label is also left in sight.
-- If two entities overlap only in part, the end of the losing one stays in sight; the phase 3
-  verification (`VER`) must fail that document.
+- A remnant has its own token, taken from its own text, so it does not join with the whole value
+  in another document.
