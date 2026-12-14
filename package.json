@@ -16,7 +16,7 @@
     "@types/pdfkit": "0.17.7",
     "dependency-cruiser": "18.9.1",
     "pdfkit": "0.21.0",
-    "typescript": "6.0.3"
+    "typescript": "7.0.2"
   },
   "dependencies": {
     "@embedpdf/pdfium": "2.15.1",
