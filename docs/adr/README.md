@@ -25,5 +25,6 @@ File names: `NNNN-short-title.md`.
 | [0016](0016-ner-model-and-web-screen.md)                   | A multilingual NER model, and a thin local web screen            | Accepted                               |
 | [0017](0017-independent-contexts-and-one-orchestrator.md)  | Independent contexts, and one orchestrator that knows them all   | Accepted                               |
 | [0018](0018-tesseract-js-for-ocr.md)                       | tesseract.js for OCR                                             | Accepted                               |
+| [0019](0019-zero-shot-model-for-classification.md)         | A multilingual zero-shot model for document classification       | Accepted                               |
 
 Planned (see the [roadmap](../roadmap.md)): analytical store, LLM runtime and model.
