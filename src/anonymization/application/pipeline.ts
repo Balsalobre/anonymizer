@@ -23,6 +23,8 @@ export interface ScannedDocument {
   readonly document: Document;
   readonly extractor: string;
   readonly pagesWithoutText: readonly number[];
+  readonly pagesReadByOcr: readonly number[];
+  readonly unreadableWords: number;
   readonly entities: readonly Entity[];
 }
 
@@ -43,12 +45,20 @@ export async function scan(
   }
   const extraction = await extractor.extract(input);
   if (!extraction.ok) return extraction;
-  const { document, extractor: reader, pagesWithoutText } = extraction.value;
+  const {
+    document,
+    extractor: reader,
+    pagesWithoutText,
+    pagesReadByOcr,
+    unreadableWords,
+  } = extraction.value;
   return ok({
     input,
     document,
     extractor: reader,
     pagesWithoutText,
+    pagesReadByOcr,
+    unreadableWords,
     entities: await detector.detect(document),
   });
 }
@@ -100,7 +110,15 @@ export function verifiedOutputs(
 
 /** Builds the three outputs of a document. */
 function buildOutputs(
-  { input, document, extractor, pagesWithoutText, entities }: ScannedDocument,
+  {
+    input,
+    document,
+    extractor,
+    pagesWithoutText,
+    pagesReadByOcr,
+    unreadableWords,
+    entities,
+  }: ScannedDocument,
   replacements: ReadonlyMap<Entity, Replacement>,
   hasher: Hasher,
   options: RunOptions,
@@ -122,7 +140,14 @@ function buildOutputs(
   const names = outputNames(input.name);
   return [
     { name: names.markdown, content: pages.join("\n\n") },
-    { name: names.report, content: renderReport(entities, replacementFor, pagesWithoutText) },
+    {
+      name: names.report,
+      content: renderReport(entities, replacementFor, {
+        pagesWithoutText,
+        pagesReadByOcr,
+        unreadableWords,
+      }),
+    },
     { name: names.manifest, content: renderManifest(input.bytes, hasher, options, extractor) },
   ];
 }

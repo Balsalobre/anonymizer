@@ -76,10 +76,11 @@ describe("pdfiumExtractor", () => {
     expect(await pages(bytes)).toEqual(["NIF 12345678Z", "", "NIF 00000000T"]);
   });
 
-  test("EXT-09 a page with only a drawing has no text", async () => {
+  test("EXT-09 without OCR, a page with only a drawing has no text", async () => {
     const bytes = await makePdf((doc) => {
       doc.rect(50, 50, 200, 200).stroke();
     });
+    // The application always reads with OCR, and then the message is that of OCR-08.
     expect(await read(bytes)).toEqual({
       ok: false,
       error: "no text in this PDF; scanned documents are not supported yet",

@@ -114,7 +114,9 @@ Makefile                   # project commands (dev, test, lint, check, run…)
 - Detect pages without a text layer; Tesseract with Spanish data, fixed version.
 - Synthetic "scanned" fixtures (rasterized PDFs, with noise).
 - Planned ADR: OCR engine (tesseract.js vs native binary).
-- Specs: `OCR`.
+- Specs: `OCR`. **Done:** [ADR 0018](adr/0018-tesseract-js-for-ocr.md) (tesseract.js, two engines),
+  [spike 0003](spikes/0003-ocr-with-tesseract-js.md); pages read upright and turned, box edges
+  removed, unreadable words hidden and counted.
 
 ### Phase 6 · Document classification → **v0.2**
 

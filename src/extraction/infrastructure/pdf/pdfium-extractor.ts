@@ -4,9 +4,11 @@ import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { init } from "@embedpdf/pdfium";
 import { err, ok, type Result } from "../../../shared/result.ts";
-import type { Extraction, TextExtractor } from "../../application/ports.ts";
+import type { Extraction, TextExtractor, TextRecognizer } from "../../application/ports.ts";
+import { OCR_RULES_VERSION, readScannedPage } from "../../application/read-scanned-page.ts";
 import { type Glyph, layOut } from "../../domain/layout/lines.ts";
 import { pageOf } from "../../domain/layout/page.ts";
+import type { Grey } from "../../domain/ocr/image.ts";
 
 /** The version of the package: it can change an output, so the manifest records it. */
 export const PDFIUM_VERSION = "2.15.1";
@@ -15,6 +17,9 @@ const NOT_A_PDF = "not a valid PDF";
 const PROTECTED = "the PDF is password-protected; save a copy without a password";
 const FIELDS = "the PDF has fillable fields; print it to a new PDF first";
 const NO_TEXT = "no text in this PDF; scanned documents are not supported yet";
+const NO_TEXT_WITH_OCR = "no text in this PDF, not even with OCR";
+/** Pages without text are drawn at this resolution for OCR (spec OCR). */
+const OCR_DPI = 300;
 
 /** FPDF_GetLastError: wrong or missing password. */
 const ERROR_PASSWORD = 4;
@@ -39,12 +44,18 @@ function pdfium(): Promise<Pdfium> {
   return started;
 }
 
-export const pdfiumExtractor: TextExtractor = {
-  async extract({ bytes }) {
-    if (bytes.length === 0) return err(NOT_A_PDF);
-    return read(await pdfium(), bytes);
-  },
-};
+/** Reads PDFs; with a recognizer, pages with no text of their own are read by OCR. */
+export function pdfExtractor(recognizer?: TextRecognizer): TextExtractor {
+  return {
+    async extract({ bytes }) {
+      if (bytes.length === 0) return err(NOT_A_PDF);
+      return read(await pdfium(), bytes, recognizer);
+    },
+  };
+}
+
+/** Without OCR: tools and tests that only read text. */
+export const pdfiumExtractor: TextExtractor = pdfExtractor();
 
 /** Whether too many characters of a page could not be identified (EXT-12). */
 export function isUnreadable(characters: readonly string[]): boolean {
@@ -53,21 +64,29 @@ export function isUnreadable(characters: readonly string[]): boolean {
   return unknown / characters.length > UNREADABLE_SHARE;
 }
 
-function read(lib: Pdfium, bytes: Uint8Array): Result<Extraction, string> {
+async function read(
+  lib: Pdfium,
+  bytes: Uint8Array,
+  recognizer: TextRecognizer | undefined,
+): Promise<Result<Extraction, string>> {
   const { malloc, free } = lib.pdfium.wasmExports;
   const memory = malloc(bytes.length);
   heap(lib).set(bytes, memory);
   const document = lib.FPDF_LoadMemDocument(memory, bytes.length, "");
   try {
     if (!document) return err(lib.FPDF_GetLastError() === ERROR_PASSWORD ? PROTECTED : NOT_A_PDF);
-    return readPages(lib, document);
+    return await readPages(lib, document, recognizer);
   } finally {
     if (document) lib.FPDF_CloseDocument(document);
     free(memory);
   }
 }
 
-function readPages(lib: Pdfium, document: number): Result<Extraction, string> {
+async function readPages(
+  lib: Pdfium,
+  document: number,
+  recognizer: TextRecognizer | undefined,
+): Promise<Result<Extraction, string>> {
   const count = lib.FPDF_GetPageCount(document);
   // Before anything else: a form field is not part of the text, and leaving it out silently
   // would give a result that looks complete.
@@ -75,23 +94,66 @@ function readPages(lib: Pdfium, document: number): Result<Extraction, string> {
     if (withPage(lib, document, index, (page) => hasFilledField(lib, page))) return err(FIELDS);
   }
   const pages = [];
+  const pagesReadByOcr: number[] = [];
+  let unreadableWords = 0;
   for (let index = 0; index < count; index++) {
-    const glyphs = withPage(lib, document, index, (page) => glyphsOf(lib, page));
+    let glyphs = withPage(lib, document, index, (page) => glyphsOf(lib, page));
     const number = index + 1;
     if (isUnreadable(glyphs.map(({ text }) => text))) {
       return err(`the text of page ${number} cannot be read`);
+    }
+    if (recognizer && glyphs.length === 0) {
+      const image = withPage(lib, document, index, (page) => drawn(lib, page, OCR_DPI));
+      const read = await readScannedPage(recognizer, image, OCR_DPI);
+      if (read.readableWords > 0) {
+        glyphs = [...read.glyphs];
+        pagesReadByOcr.push(number);
+        unreadableWords += read.unreadableWords;
+      }
     }
     pages.push(pageOf(number, layOut(glyphs)));
   }
   const pagesWithoutText = pages
     .filter(({ text }) => text.trim() === "")
     .map(({ number }) => number);
-  if (pagesWithoutText.length === pages.length) return err(NO_TEXT);
+  if (pagesWithoutText.length === pages.length) return err(recognizer ? NO_TEXT_WITH_OCR : NO_TEXT);
+  const ocr =
+    recognizer && pagesReadByOcr.length > 0
+      ? `; ${recognizer.version}, ocr rules ${OCR_RULES_VERSION}`
+      : "";
   return ok({
     document: { pages },
-    extractor: `pdfium ${PDFIUM_VERSION}`,
+    extractor: `pdfium ${PDFIUM_VERSION}${ocr}`,
     pagesWithoutText,
+    pagesReadByOcr,
+    unreadableWords,
   });
+}
+
+/** The page drawn in grey at `dpi`, for OCR. */
+function drawn(lib: Pdfium, page: number, dpi: number): Grey {
+  const width = Math.round((lib.FPDF_GetPageWidthF(page) / 72) * dpi);
+  const height = Math.round((lib.FPDF_GetPageHeightF(page) / 72) * dpi);
+  const bitmap = lib.FPDFBitmap_Create(width, height, 0);
+  try {
+    lib.FPDFBitmap_FillRect(bitmap, 0, 0, width, height, 0xffffffff);
+    lib.FPDF_RenderPageBitmap(bitmap, page, 0, 0, width, height, 0, 0);
+    const buffer = lib.FPDFBitmap_GetBuffer(bitmap);
+    const stride = lib.FPDFBitmap_GetStride(bitmap);
+    const bgrx = heap(lib).subarray(buffer, buffer + stride * height);
+    const pixels = new Uint8Array(width * height);
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const at = y * stride + x * 4;
+        // Integer weights (ITU-R 601), so the grey is the same on every machine.
+        const [blue = 255, green = 255, red = 255] = bgrx.subarray(at, at + 3);
+        pixels[y * width + x] = (29 * blue + 150 * green + 77 * red) >> 8;
+      }
+    }
+    return { width, height, pixels };
+  } finally {
+    lib.FPDFBitmap_Destroy(bitmap);
+  }
 }
 
 function withPage<T>(lib: Pdfium, document: number, index: number, use: (page: number) => T): T {

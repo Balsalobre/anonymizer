@@ -7,7 +7,8 @@ import { bunWebServer } from "./anonymization/infrastructure/web/bun-web-server.
 import { layeredDetector, nerDetector, ruleDetector } from "./detection/index.ts";
 import { onnxClassifier } from "./detection/infrastructure/ner/onnx-classifier.ts";
 import { extractorByExtension } from "./extraction/index.ts";
-import { pdfiumExtractor } from "./extraction/infrastructure/pdf/pdfium-extractor.ts";
+import { tesseractRecognizer } from "./extraction/infrastructure/ocr/tesseract-recognizer.ts";
+import { pdfExtractor } from "./extraction/infrastructure/pdf/pdfium-extractor.ts";
 import { plainTextExtractor } from "./extraction/infrastructure/plain-text/plain-text-extractor.ts";
 import { nodeHasher } from "./pseudonymization/infrastructure/crypto/node-hasher.ts";
 import { fileKeyStore } from "./pseudonymization/infrastructure/keystore/file-key-store.ts";
@@ -19,7 +20,7 @@ process.exitCode = await runCli(process.argv.slice(2), {
   extractor: extractorByExtension({
     ".txt": plainTextExtractor,
     ".md": plainTextExtractor,
-    ".pdf": pdfiumExtractor,
+    ".pdf": pdfExtractor(tesseractRecognizer()),
   }),
   hasher: nodeHasher,
   keyStore: fileKeyStore,

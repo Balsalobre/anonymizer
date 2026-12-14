@@ -318,6 +318,22 @@ describe("PDF", () => {
     expect(JSON.parse(await read("out/renta.json")).pagesWithoutText).toEqual([2]);
   });
 
+  test("OCR-02 a scanned PDF is read by OCR, and the message says so", async () => {
+    await putKey();
+    await put(
+      "in/nomina.pdf",
+      await Bun.file(join(import.meta.dir, "..", "fixtures", "pdf", "payslip-scanned.pdf")).bytes(),
+    );
+    const { code, stdout, stderr } = await anonymizer("run", "in", "out");
+    expect({ code, stderr }).toEqual({ code: 0, stderr: "" });
+    expect(stdout).toMatch(
+      /^ok nomina\.pdf: \d+ entities \(\d+ not validated\); read by OCR: pages 1\n/,
+    );
+    expect(JSON.parse(await read("out/nomina.manifest.json")).textExtractor).toContain(
+      "tesseract.js",
+    );
+  }, 120_000);
+
   test("EXT-10 a PDF that cannot be read does not stop the others", async () => {
     await putKey();
     await put("in/falso.pdf", "esto no es un PDF");

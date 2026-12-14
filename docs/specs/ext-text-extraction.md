@@ -64,12 +64,15 @@ label may be replaced by mistake: better than leaving personal data in sight.
 | When                                    | What happens                                                                    |
 | --------------------------------------- | ------------------------------------------------------------------------------- |
 | Some page has no text                   | `ok renta.pdf: 12 entities (1 not validated); no text on pages 2, 5`            |
-| No page has text                        | Document fails: `no text in this PDF; scanned documents are not supported yet`  |
+| No page has text, not even with OCR     | Document fails: `no text in this PDF, not even with OCR` (spec `OCR`)           |
 | It is password-protected                | Document fails: `the PDF is password-protected; save a copy without a password` |
 | It cannot be opened                     | Document fails: `not a valid PDF`                                               |
 | Some fillable field has a value         | Document fails: `the PDF has fillable fields; print it to a new PDF first`      |
 | Over 5 % of a page's characters are `�` | Document fails: `the text of page 3 cannot be read`                             |
 
+- Since phase 5 a page with no text is read by OCR (spec `OCR`); only what OCR cannot read either
+  stays in `pagesWithoutText`. Without a recognizer (tests), the message is
+  `no text in this PDF; scanned documents are not supported yet`.
 - A fillable field is not part of the page's text. Leaving its value out without saying so would
   give a result that looks complete.
 - The message of `CLI` becomes `No .txt, .md or .pdf files in: data`.
@@ -144,8 +147,10 @@ label may be replaced by mistake: better than leaving personal data in sight.
 
 - **Given** a PDF whose only content is a drawing
 - **When** it is processed
-- **Then** it fails with its message
-- **Test:** `src/extraction/infrastructure/pdf/pdfium-extractor.test.ts` › "EXT-09"
+- **Then** it fails with its message: with OCR, `no text in this PDF, not even with OCR`; without a
+  recognizer, the old one
+- **Test:** `src/extraction/infrastructure/pdf/pdfium-extractor.test.ts` › "EXT-09" (without OCR)
+  and `src/extraction/infrastructure/ocr/ocr-extractor.test.ts` › "OCR-08 EXT-09" (with OCR)
 
 ### EXT-10 · Cannot be opened
 

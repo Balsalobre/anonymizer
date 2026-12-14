@@ -21,6 +21,8 @@
   "dependencies": {
     "@embedpdf/pdfium": "2.15.1",
     "@huggingface/transformers": "4.3.2",
-    "onnxruntime-node": "1.30.0"
+    "@tesseract.js-data/spa": "1.0.0",
+    "onnxruntime-node": "1.30.0",
+    "tesseract.js": "7.0.0"
   }
 }

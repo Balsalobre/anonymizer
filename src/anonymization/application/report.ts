@@ -4,11 +4,18 @@ import { toJson } from "./json.ts";
 
 const SCHEMA_VERSION = 1;
 
+/** How the pages were read (spec EXT, OCR). */
+export interface PagesRead {
+  readonly pagesWithoutText: readonly number[];
+  readonly pagesReadByOcr: readonly number[];
+  readonly unreadableWords: number;
+}
+
 /** The JSON report. Never includes an original value (ADR 0010). */
 export function renderReport(
   entities: readonly Entity[],
   replacementFor: (entity: Entity) => Replacement,
-  pagesWithoutText: readonly number[],
+  { pagesWithoutText, pagesReadByOcr, unreadableWords }: PagesRead,
 ): string {
   return toJson({
     entities: entities.map((entity) => ({
@@ -18,7 +25,9 @@ export function renderReport(
       validated: entity.validated,
       ...replacementFor(entity),
     })),
+    pagesReadByOcr,
     pagesWithoutText,
     schemaVersion: SCHEMA_VERSION,
+    unreadableWords,
   });
 }

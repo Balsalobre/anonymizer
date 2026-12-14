@@ -22,6 +22,9 @@ export type DocumentResult =
       readonly notValidated: number;
       /** Pages with no text, in a document that has some. */
       readonly pagesWithoutText: readonly number[];
+      /** Pages read by OCR, and the words it could not read (spec OCR). */
+      readonly pagesReadByOcr: readonly number[];
+      readonly unreadableWords: number;
     }
   | { readonly status: "failed"; readonly name: string; readonly reason: string };
 
@@ -71,7 +74,7 @@ export async function anonymizeDocuments(
       const outputs = built.get(name);
       if (outputs !== undefined && !outputs.ok)
         return { status: "failed", name, reason: outputs.error };
-      const { entities, pagesWithoutText } = result.value;
+      const { entities, pagesWithoutText, pagesReadByOcr, unreadableWords } = result.value;
       const notValidated = entities.filter(({ validated }) => !validated).length;
       return {
         status: "done",
@@ -79,6 +82,8 @@ export async function anonymizeDocuments(
         entities: entities.length,
         notValidated,
         pagesWithoutText,
+        pagesReadByOcr,
+        unreadableWords,
       };
     }),
   );

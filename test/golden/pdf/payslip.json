@@ -91,6 +91,8 @@
       "validated": true
     }
   ],
+  "pagesReadByOcr": [],
   "pagesWithoutText": [],
-  "schemaVersion": 1
+  "schemaVersion": 1,
+  "unreadableWords": 0
 }

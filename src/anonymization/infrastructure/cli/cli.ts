@@ -89,10 +89,19 @@ async function serve(
 
 function report(result: DocumentResult, cli: CliDependencies): void {
   if (result.status === "failed") cli.error(`failed ${result.name}: ${result.reason}`);
-  else {
-    const { name, entities, notValidated, pagesWithoutText } = result;
-    const blank =
-      pagesWithoutText.length > 0 ? `; no text on pages ${pagesWithoutText.join(", ")}` : "";
-    cli.out(`ok ${name}: ${entities} entities (${notValidated} not validated)${blank}`);
-  }
+  else cli.out(doneLine(result));
+}
+
+/** What the CLI says of a document it anonymized (specs CLI, EXT and OCR). */
+export function doneLine(result: Extract<DocumentResult, { status: "done" }>): string {
+  const { name, entities, notValidated, pagesWithoutText, pagesReadByOcr, unreadableWords } =
+    result;
+  const blank =
+    pagesWithoutText.length > 0 ? `; no text on pages ${pagesWithoutText.join(", ")}` : "";
+  const ocr = pagesReadByOcr.length > 0 ? `; read by OCR: pages ${pagesReadByOcr.join(", ")}` : "";
+  const unreadable =
+    unreadableWords > 0
+      ? `; ${unreadableWords} unreadable word${unreadableWords === 1 ? "" : "s"}`
+      : "";
+  return `ok ${name}: ${entities} entities (${notValidated} not validated)${blank}${ocr}${unreadable}`;
 }

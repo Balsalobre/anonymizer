@@ -24,6 +24,9 @@ const input = (name: string, content: string | Uint8Array): InputFile => ({
   bytes: typeof content === "string" ? new TextEncoder().encode(content) : content,
 });
 
+/** What OCR writes for a word it could not read (spec OCR). */
+const UNREADABLE_WORD = "<UNREADABLE>";
+
 const NOT_UTF8 = Uint8Array.from([0x41, 0xff, 0xfe, 0x42]);
 
 /** Stands for PDFium: pages are separated by a bar in the bytes, and an empty one has no text. */
@@ -34,6 +37,8 @@ const pagesExtractor: TextExtractor = {
       document: { pages: pages.map((text, index) => ({ number: index + 1, text })) },
       extractor: "fake-pdf 1.0",
       pagesWithoutText: pages.flatMap((text, index) => (text === "" ? [index + 1] : [])),
+      pagesReadByOcr: [],
+      unreadableWords: 0,
     });
   },
 };
@@ -44,7 +49,13 @@ async function run(
     generatedAt = MORNING,
     hasher = nodeHasher,
     detector = ruleDetector,
-  }: { generatedAt?: string; hasher?: Hasher; detector?: EntityDetector } = {},
+    extractor = pagesExtractor,
+  }: {
+    generatedAt?: string;
+    hasher?: Hasher;
+    detector?: EntityDetector;
+    extractor?: TextExtractor;
+  } = {},
 ) {
   const files = new Map<string, string>();
   const result = await anonymizeDocuments(
@@ -53,7 +64,7 @@ async function run(
       extractor: extractorByExtension({
         ".txt": plainTextExtractor,
         ".md": plainTextExtractor,
-        ".pdf": pagesExtractor,
+        ".pdf": extractor,
       }),
       detector,
       hasher,
@@ -149,13 +160,23 @@ describe("pipeline", () => {
       expect(files.get("a.md")).toBe(text);
       expect(json(files, "a.json")).toEqual({
         entities: [],
+        pagesReadByOcr: [],
         pagesWithoutText: [],
         schemaVersion: 1,
+        unreadableWords: 0,
       });
       expect(result).toEqual({
         ok: true,
         value: [
-          { status: "done", name: "a.txt", entities: 0, notValidated: 0, pagesWithoutText: [] },
+          {
+            status: "done",
+            name: "a.txt",
+            entities: 0,
+            notValidated: 0,
+            pagesWithoutText: [],
+            pagesReadByOcr: [],
+            unreadableWords: 0,
+          },
         ],
       });
     },
@@ -167,7 +188,15 @@ describe("pipeline", () => {
     expect(result).toEqual({
       ok: true,
       value: [
-        { status: "done", name: "a.txt", entities: 1, notValidated: 1, pagesWithoutText: [] },
+        {
+          status: "done",
+          name: "a.txt",
+          entities: 1,
+          notValidated: 1,
+          pagesWithoutText: [],
+          pagesReadByOcr: [],
+          unreadableWords: 0,
+        },
         { status: "failed", name: "b.txt", reason: "not valid UTF-8" },
       ],
     });
@@ -316,6 +345,26 @@ describe("pipeline", () => {
     expect(result).toMatchObject({
       ok: true,
       value: [{ status: "done", name: "renta.pdf", pagesWithoutText: [2] }],
+    });
+  });
+
+  test("OCR-07 the report says which pages OCR read and how many words it could not", async () => {
+    const scanned: TextExtractor = {
+      extract: async () =>
+        ok({
+          document: { pages: [{ number: 1, text: `Nombre ${UNREADABLE_WORD}` }] },
+          extractor: "fake-pdf 1.0; fake-ocr 1.0",
+          pagesWithoutText: [],
+          pagesReadByOcr: [1],
+          unreadableWords: 1,
+        }),
+    };
+    const { result, files } = await run([input("nomina.pdf", "")], { extractor: scanned });
+    expect(json(files, "nomina.json")).toMatchObject({ pagesReadByOcr: [1], unreadableWords: 1 });
+    expect(files.get("nomina.md")).toBe(`Nombre ${UNREADABLE_WORD}`);
+    expect(result).toMatchObject({
+      ok: true,
+      value: [{ status: "done", pagesReadByOcr: [1], unreadableWords: 1 }],
     });
   });
 

@@ -11,6 +11,8 @@ export const plainTextExtractor: TextExtractor = {
         document: { pages: [{ number: 1, text }] },
         extractor: "plain-text",
         pagesWithoutText: [],
+        pagesReadByOcr: [],
+        unreadableWords: 0,
       });
     } catch {
       return err("not valid UTF-8");
