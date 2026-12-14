@@ -15,13 +15,13 @@ Have realistic documents to test with, and make it hard for a real one to enter 
 
 `make fixtures` writes these to `test/fixtures/pdf/`, always byte for byte the same:
 
-| File                     | What it is                                                                                           |
-| ------------------------ | ---------------------------------------------------------------------------------------------------- |
-| `payslip.pdf`            | One page: labels to the left of their values, a table of amounts                                     |
-| `tax-return.pdf`         | Two pages, like a Modelo 100: labels above, numbered boxes, one box per character, margin text       |
-| `notice.pdf`             | One page: a letter in running text, with names, addresses and organizations inside sentences         |
+| File                     | What it is                                                                                                |
+| ------------------------ | --------------------------------------------------------------------------------------------------------- |
+| `payslip.pdf`            | One page: labels to the left of their values, a table of amounts                                          |
+| `tax-return.pdf`         | Two pages, like a Modelo 100: labels above, numbered boxes, one box per character, margin text            |
+| `notice.pdf`             | One page: a letter in running text, with names, addresses and organizations inside sentences              |
 | `payslip-scanned.pdf`    | The payslip as a light scan: a black-and-white image at 300 dpi, skewed 0.8°, with 0.5 % speckles (`OCR`) |
-| `tax-return-scanned.pdf` | The tax return as a scan: page 1 light, page 2 with 4 % speckles (`OCR`)                                    |
+| `tax-return-scanned.pdf` | The tax return as a scan: page 1 light, page 2 with 4 % speckles (`OCR`)                                  |
 
 - All three belong to the same invented person, so their tokens must match.
 - They imitate the structure of the real forms, not their logos or exact design, and every page

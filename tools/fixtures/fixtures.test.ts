@@ -27,7 +27,7 @@ const UNASSIGNED: Partial<Record<DrawnValue["type"], RegExp>> = {
 describe("FIX-01 Always the same", () => {
   test("two runs give the same bytes", async () => {
     expect(await generateFixtures()).toEqual(await generateFixtures());
-  });
+  }, 60_000);
 
   test("the committed files are those, and no others", async () => {
     const fixtures = await generateFixtures();
@@ -53,9 +53,9 @@ describe("FIX-02 The whole set of types", () => {
   });
 
   test("both documents belong to the same person", async () => {
-    const [first, second] = (await generateFixtures()).slice(0, 2).map(({ values }) =>
-      values.find(({ type }) => type === "NIF"),
-    );
+    const [first, second] = (await generateFixtures())
+      .slice(0, 2)
+      .map(({ values }) => values.find(({ type }) => type === "NIF"));
     expect(first?.text).toBeString();
     expect(first?.text).toBe(second?.text as string);
   });

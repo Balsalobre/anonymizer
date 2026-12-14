@@ -97,7 +97,8 @@ function render(
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < width; x++) {
         const at = y * stride + x * 4;
-        const grey = 0.114 * pixels[at] + 0.587 * pixels[at + 1] + 0.299 * pixels[at + 2];
+        const [blue = 255, green = 255, red = 255] = pixels.subarray(at, at + 3);
+        const grey = 0.114 * blue + 0.587 * green + 0.299 * red;
         ink[y * width + x] = grey < 128 ? 1 : 0;
       }
     }
@@ -120,7 +121,8 @@ function skew(image: Bilevel, degrees: number): Bilevel {
       const dy = y - height / 2;
       const sx = Math.round(cos * dx + sin * dy + width / 2);
       const sy = Math.round(-sin * dx + cos * dy + height / 2);
-      if (sx >= 0 && sx < width && sy >= 0 && sy < height) ink[y * width + x] = image.ink[sy * width + sx];
+      if (sx >= 0 && sx < width && sy >= 0 && sy < height)
+        ink[y * width + x] = image.ink[sy * width + sx] ?? 0;
     }
   }
   return { width, height, ink };
@@ -150,7 +152,8 @@ function png({ width, height, ink }: Bilevel): Uint8Array {
     const row = y * (rowBytes + 1);
     // Filter 0 (none), then the pixels. Paper is 1, ink is 0.
     for (let x = 0; x < width; x++) {
-      if (!ink[y * width + x]) raw[row + 1 + (x >> 3)] |= 0x80 >> (x & 7);
+      if (!ink[y * width + x])
+        raw[row + 1 + (x >> 3)] = (raw[row + 1 + (x >> 3)] ?? 0) | (0x80 >> (x & 7));
     }
   }
   const header = new Uint8Array(13);
@@ -194,6 +197,6 @@ const CRC_TABLE = Array.from({ length: 256 }, (_, n) => {
 
 function crc32(bytes: Uint8Array): number {
   let c = 0xffffffff;
-  for (const byte of bytes) c = CRC_TABLE[(c ^ byte) & 0xff] ^ (c >>> 8);
+  for (const byte of bytes) c = (CRC_TABLE[(c ^ byte) & 0xff] ?? 0) ^ (c >>> 8);
   return (c ^ 0xffffffff) >>> 0;
 }
