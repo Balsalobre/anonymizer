@@ -9,7 +9,8 @@ import { type DrawnValue, FIXTURES_FOLDER, generateFixtures } from "./fixtures.t
 
 const COMMITTED = join(import.meta.dir, "..", "..", FIXTURES_FOLDER);
 
-const drawn = async () => (await generateFixtures()).flatMap(({ values }) => values);
+const drawn = async () =>
+  (await generateFixtures()).filter(({ scanned }) => !scanned).flatMap(({ values }) => values);
 
 /** What the generator promises about a value, without its separators. */
 const UNASSIGNED: Partial<Record<DrawnValue["type"], RegExp>> = {
@@ -52,7 +53,7 @@ describe("FIX-02 The whole set of types", () => {
   });
 
   test("both documents belong to the same person", async () => {
-    const [first, second] = (await generateFixtures()).map(({ values }) =>
+    const [first, second] = (await generateFixtures()).slice(0, 2).map(({ values }) =>
       values.find(({ type }) => type === "NIF"),
     );
     expect(first?.text).toBeString();
@@ -62,7 +63,7 @@ describe("FIX-02 The whole set of types", () => {
 
 describe("FIX-02 Reading the PDFs", () => {
   test("they have exactly the values the generator says it drew, all validated", async () => {
-    for (const { name, bytes, values } of await generateFixtures()) {
+    for (const { name, bytes, values } of (await generateFixtures()).filter((f) => !f.scanned)) {
       const extraction = await pdfiumExtractor.extract({ name, bytes });
       if (!extraction.ok) throw new Error(`${name}: ${extraction.error}`);
       // Names after a label are found too (DET-56), but the generator does not record them yet (FIX-09).
@@ -73,6 +74,19 @@ describe("FIX-02 Reading the PDFs", () => {
         `${value.page} ${value.type} ${value.text}`;
       expect(found.map(key).sort()).toEqual(values.map(key).sort());
       expect(found.every(({ validated }) => validated)).toBe(true);
+    }
+  });
+});
+
+describe("FIX-10 Scanned copies", () => {
+  test("they are images only, with the values of the document they copy", async () => {
+    const fixtures = await generateFixtures();
+    for (const { name, bytes, values, scanned } of fixtures.filter((f) => f.scanned)) {
+      // Without OCR there is nothing to read: no page has text of its own.
+      expect((await pdfiumExtractor.extract({ name, bytes })).ok).toBe(false);
+      const source = fixtures.find((f) => f.name === name.replace("-scanned", ""));
+      expect(scanned).toBe(true);
+      expect(values).toEqual(source?.values ?? []);
     }
   });
 });

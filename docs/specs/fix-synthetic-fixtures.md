@@ -20,8 +20,8 @@ Have realistic documents to test with, and make it hard for a real one to enter 
 | `payslip.pdf`            | One page: labels to the left of their values, a table of amounts                                     |
 | `tax-return.pdf`         | Two pages, like a Modelo 100: labels above, numbered boxes, one box per character, margin text       |
 | `notice.pdf`             | One page: a letter in running text, with names, addresses and organizations inside sentences         |
-| `payslip-scanned.pdf`    | The payslip as a light scan: an image at 300 dpi, skewed 0.8°, with grain and 0.5 % speckles (`OCR`) |
-| `tax-return-scanned.pdf` | The tax return as a scan: page 1 light, page 2 with 4 % speckles (`OCR`)                             |
+| `payslip-scanned.pdf`    | The payslip as a light scan: a black-and-white image at 300 dpi, skewed 0.8°, with 0.5 % speckles (`OCR`) |
+| `tax-return-scanned.pdf` | The tax return as a scan: page 1 light, page 2 with 4 % speckles (`OCR`)                                    |
 
 - All three belong to the same invented person, so their tokens must match.
 - They imitate the structure of the real forms, not their logos or exact design, and every page
@@ -129,6 +129,15 @@ also fails if git has any file in the first three, or any `*.key`.
   like names but are not any (a month, a town as a place, `Estimada`) are in the document and not in
   the list
 - **Test:** No test yet: the generator does not record names, addresses and organizations yet
+
+### FIX-10 · Scanned copies
+
+- **Given** the generator
+- **When** it writes `payslip-scanned.pdf` and `tax-return-scanned.pdf`
+- **Then** their pages are black-and-white images with no text of their own, drawn from the
+  documents they copy with PDFium directly (not with the code under test), and they record the same
+  values as those documents
+- **Test:** `tools/fixtures/fixtures.test.ts` › "FIX-10"
 
 ### FIX-04 · A file that should not be there
 
