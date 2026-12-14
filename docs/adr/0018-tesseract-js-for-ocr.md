@@ -1,6 +1,6 @@
 # ADR 0018 · tesseract.js for OCR
 
-- **Status:** Accepted (2026-12-14).
+- **Status:** Accepted (2026-12-14), amended the same day after building it (see the end).
 - **Related:** [ADR 0013](0013-pdfium-for-reading-pdfs.md),
   [ADR 0003](0003-deterministic-typed-pipeline.md), [spike 0003](../spikes/0003-ocr-with-tesseract-js.md),
   spec `OCR` (phase 5).
@@ -52,6 +52,30 @@ confidences twice, and reads a page in 0.5 to 1 s with about 170 MB of memory.
   the edges (`9|9/9/9|5)…`), the `@` of an e-mail read as a letter. The `OCR` spec covers them
   before any scanned page reaches an output.
 - ✘ Text turned 90° is not read. Pages with rotated text are reported as incomplete, not silently
-  passed.
+  passed. (Changed by the amendment: spec `OCR` reads each page turned too.)
 - Native Tesseract stays as the alternative if speed becomes a problem; the extractor port does
   not change.
+
+## Amendment (2026-12-14): two engines, and no median filter
+
+Building spec `OCR` on the scanned fixtures changed three things of the decision above.
+
+- **Data `4.0.0` and the legacy engine.** The LSTM engine read the NIF of the tax return, one
+  character per box, as `99 9956827E`: it invents characters when they stand far apart. Raising
+  the threshold of unreadable words would have hidden it, and also a repaired e-mail and amounts
+  that were read right. Tesseract's older legacy engine reads each box as a word and gets it
+  right, so the upright page is read a second time with it, and only the words the LSTM engine
+  doubts are replaced (spec `OCR`, `OCR-11`). The legacy engine is only in the `4.0.0` data
+  (8.4 MB), which is now used for both engines; `4.0.0_best_int` (2.1 MB) has only the LSTM one.
+- **One worker per reading.** The legacy engine learns from what it reads. A worker kept from one
+  page to the next would read a page differently depending on the pages before it, so each
+  reading starts a new worker. With three LSTM readings (upright and turned) and a legacy one, a
+  page takes about 5 s instead of 0.5 to 1 s. Native Tesseract is still the way out if that
+  becomes a problem.
+- **No median filter.** On a black-and-white scan, the 3×3 median filter wore thin strokes down,
+  and a letter of the NIE was read wrong. Specks are removed by size instead: groups of dark pixels
+  smaller than (0.2 mm)², and light holes inside dark strokes.
+
+One risk to watch: under Bun, tesseract.js picks its WebAssembly build with relaxed SIMD, which may
+round differently on other processors. The golden files of the scanned fixtures run in CI; if they
+differ there, the build can be pinned.
