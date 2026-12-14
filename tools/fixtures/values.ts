@@ -54,6 +54,15 @@ export function inventPerson(): Person {
   };
 }
 
+/** Where the invented person lives. Not a value rules recognize, so not in `Person`. */
+export const HOME = "Calle Ficticia 12, 3º B, 28013 Madrid";
+
+/** A second invented person, for documents with two parties: a seller of a flat. */
+export function inventSeller(): Pick<Person, "name" | "nif"> {
+  const nif = `9999${digitsFrom(SEED + 1)(4)}`;
+  return { name: "Ficticio Vendedor Ejemplar", nif: nif + letter(Number(nif)) };
+}
+
 /** Pseudorandom digits (mulberry32): the same seed always gives the same ones. */
 function digitsFrom(seed: number): (count: number) => string {
   let state = seed;

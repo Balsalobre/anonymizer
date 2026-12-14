@@ -1,8 +1,9 @@
 # Synthetic fixtures and the no-real-documents guard
 
 - **Code:** FIX
-- **Status:** proposed (phase 3 changes: free text, names, addresses, organizations)
-- **Last reviewed:** 2026-12-11
+- **Status:** proposed (phase 3 changes: free text, names, addresses, organizations; phase 6
+  changes: one document of each class, FIX-11)
+- **Last reviewed:** 2026-12-15
 
 ## Goal
 
@@ -15,15 +16,19 @@ Have realistic documents to test with, and make it hard for a real one to enter 
 
 `make fixtures` writes these to `test/fixtures/pdf/`, always byte for byte the same:
 
-| File                     | What it is                                                                                                |
-| ------------------------ | --------------------------------------------------------------------------------------------------------- |
-| `payslip.pdf`            | One page: labels to the left of their values, a table of amounts                                          |
-| `tax-return.pdf`         | Two pages, like a Modelo 100: labels above, numbered boxes, one box per character, margin text            |
-| `notice.pdf`             | One page: a letter in running text, with names, addresses and organizations inside sentences              |
-| `payslip-scanned.pdf`    | The payslip as a light scan: a black-and-white image at 300 dpi, skewed 0.8°, with 0.5 % speckles (`OCR`) |
-| `tax-return-scanned.pdf` | The tax return as a scan: page 1 light, page 2 with 4 % speckles (`OCR`)                                  |
+| File                     | What it is                                                                                                  |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `payslip.pdf`            | One page: labels to the left of their values, a table of amounts                                            |
+| `tax-return.pdf`         | Two pages, like a Modelo 100: labels above, numbered boxes, one box per character, margin text              |
+| `notice.pdf`             | One page: a letter in running text, with names, addresses and organizations inside sentences                |
+| `payslip-scanned.pdf`    | The payslip as a light scan: a black-and-white image at 300 dpi, skewed 0.8°, with 0.5 % speckles (`OCR`)   |
+| `tax-return-scanned.pdf` | The tax return as a scan: page 1 light, page 2 with 4 % speckles (`OCR`)                                    |
+| `contract.pdf`           | One page: an employment contract between the employer of the payslip and the person, in clauses (`CLS`)     |
+| `deed.pdf`               | Two pages: a notarial deed of sale of a flat, with the person as buyer and a second invented seller (`CLS`) |
+| `bank-statement.pdf`     | One page: a month of the person's account, with the payslip and a bill among the movements (`CLS`)          |
+| `utility-bill.pdf`       | One page: an electricity bill for the person's home, with its CUPS, period and consumption (`CLS`)          |
 
-- All three belong to the same invented person, so their tokens must match.
+- All of them belong to the same invented person, so their tokens must match.
 - They imitate the structure of the real forms, not their logos or exact design, and every page
   says `DOCUMENTO SINTÉTICO`.
 - The small cases of `EXT` (protected, blank…) are drawn by each test and not committed.
@@ -93,7 +98,7 @@ also fails if git has any file in the first three, or any `*.key`.
 
 - **Given** the generator
 - **When** it runs twice, and against the committed files
-- **Then** all three are identical, byte for byte
+- **Then** all of them are identical, byte for byte
 - **Test:** `tools/fixtures/fixtures.test.ts` › "FIX-01"
 
 ### FIX-02 · The whole set of types
@@ -139,6 +144,17 @@ also fails if git has any file in the first three, or any `*.key`.
   values as those documents
 - **Test:** `tools/fixtures/fixtures.test.ts` › "FIX-10"
 
+### FIX-11 · One document of each class
+
+- **Given** the generator
+- **When** it writes `contract.pdf`, `deed.pdf`, `bank-statement.pdf` and `utility-bill.pdf`
+- **Then** each has the title and the wording its kind of document uses, and none copies a real
+  template, logo or company name; the bank statement also names a payslip and a bill in its
+  movements, and the contract names the payslip, so that one word of another class is seen in them;
+  every value on them is recorded like those of the other documents and is in the ranges above
+  (FIX-02, FIX-03)
+- **Test:** `tools/fixtures/fixtures.test.ts` › "FIX-11"
+
 ### FIX-04 · A file that should not be there
 
 - **Given** a folder with `docs/renta.pdf`, `src/foto.jpg`, `test/x.docx` and `notes.txt` with the
@@ -170,6 +186,7 @@ also fails if git has any file in the first three, or any `*.key`.
 
 ## Out of scope / pending
 
-- Scanned pages with noise (phase 5) and bank statements, with names in transaction descriptions
-  (when phase 6 needs them).
+- Scanned copies of the documents of phase 6: OCR is covered by the payslip and the tax return.
+- Names inside the movements of the bank statement are only a sender's name in a transfer; more
+  varied descriptions wait until phase 7 analyses them.
 - The guard cannot recognize a real document pasted as text.

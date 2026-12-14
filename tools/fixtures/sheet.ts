@@ -14,6 +14,9 @@ export interface DrawnDocument {
   readonly values: readonly DrawnValue[];
 }
 
+/** A value inside a sentence, with the label a reader would put before it. */
+export type InlineValue = Omit<DrawnValue, "page">;
+
 type Position = readonly [x: number, y: number];
 
 const MARK = "DOCUMENTO SINTÉTICO";
@@ -52,6 +55,17 @@ export class Sheet {
   value(type: EntityType, label: string, text: string, position: Position): void {
     this.#note(type, label, text);
     this.text(text, position);
+  }
+
+  /** A line of running text, with values inside the sentence. */
+  line(parts: readonly (string | InlineValue)[], position: Position): void {
+    for (const part of parts) {
+      if (typeof part !== "string") this.#note(part.type, part.label, part.text);
+    }
+    this.text(
+      parts.map((part) => (typeof part === "string" ? part : part.text)).join(""),
+      position,
+    );
   }
 
   /** One box per character, as in forms to fill in by hand. */

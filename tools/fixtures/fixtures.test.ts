@@ -91,6 +91,47 @@ describe("FIX-10 Scanned copies", () => {
   });
 });
 
+/** The wording each document of phase 6 must have, and the words of other classes it names. */
+const WORDING: Record<string, { pages: number; words: readonly string[] }> = {
+  "contract.pdf": {
+    pages: 1,
+    words: ["CONTRATO DE TRABAJO", "REUNIDOS", "CLÁUSULAS", "periodo de prueba", "nómina"],
+  },
+  "deed.pdf": {
+    pages: 2,
+    words: ["ESCRITURA DE COMPRAVENTA", "Ante mí", "Notario", "COMPARECEN", "OTORGAN", "Doy fe"],
+  },
+  "bank-statement.pdf": {
+    pages: 1,
+    words: ["EXTRACTO DE CUENTA", "Saldo anterior", "Saldo final", "Nómina", "Recibo"],
+  },
+  "utility-bill.pdf": {
+    pages: 1,
+    words: ["FACTURA DE ELECTRICIDAD", "CUPS", "Potencia contratada", "kWh", "Total a pagar"],
+  },
+};
+
+describe("FIX-11 One document of each class", () => {
+  test("each has the wording of its class", async () => {
+    const fixtures = await generateFixtures();
+    for (const [name, { pages, words }] of Object.entries(WORDING)) {
+      const fixture = fixtures.find((f) => f.name === name);
+      if (fixture === undefined) throw new Error(`${name} is not generated`);
+      const extraction = await pdfiumExtractor.extract(fixture);
+      if (!extraction.ok) throw new Error(`${name}: ${extraction.error}`);
+      const { document } = extraction.value;
+      expect(document.pages.length).toBe(pages);
+      const text = document.pages.map((page) => page.text).join("\n");
+      for (const word of words) expect(text).toContain(word);
+      // Every company named is invented: no real name, no real template (ADR 0008).
+      for (const [company] of text.matchAll(/[\p{Lu}][\p{L} ]+, S\.[AL]\./gu)) {
+        expect(company).toMatch(/Ficti/);
+      }
+      expect(text).toContain("DOCUMENTO SINTÉTICO");
+    }
+  });
+});
+
 describe("FIX-03 Nobody's values", () => {
   test("every value is in a range that nobody has been given", async () => {
     for (const { type, text } of await drawn()) {
