@@ -24,5 +24,6 @@ File names: `NNNN-short-title.md`.
 | [0015](0015-bounded-contexts.md)                           | Bounded contexts, each with its own layers                       | Accepted; direction superseded by 0017 |
 | [0016](0016-ner-model-and-web-screen.md)                   | A multilingual NER model, and a thin local web screen            | Accepted                               |
 | [0017](0017-independent-contexts-and-one-orchestrator.md)  | Independent contexts, and one orchestrator that knows them all   | Accepted                               |
+| [0018](0018-tesseract-js-for-ocr.md)                       | tesseract.js for OCR                                             | Accepted                               |
 
-Planned (see the [roadmap](../roadmap.md)): OCR engine, analytical store, LLM runtime and model.
+Planned (see the [roadmap](../roadmap.md)): analytical store, LLM runtime and model.

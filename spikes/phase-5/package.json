@@ -1,0 +1,10 @@
+{
+  "name": "anonymizer-spike-phase-5",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@embedpdf/pdfium": "2.15.1",
+    "@tesseract.js-data/spa": "1.0.0",
+    "tesseract.js": "7.0.0"
+  }
+}
