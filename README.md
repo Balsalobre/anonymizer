@@ -9,17 +9,18 @@ Feed it a tax return, a payslip, a bank statement or any other PDF, and it produ
   (`<NIF_7f3a91c2e05d>`, `<PERSON_2c91e0b4a7f3>`),
 - a **JSON report** with the entities found (type, position and token, never the original value),
   with the useful ones already generalized (province instead of postcode, decade of birth instead
-  of date of birth), and
+  of date of birth), and the class of the document (tax return, payslip, contract…), and
 - a **manifest** that says exactly what produced the output.
 
 The same person gets the same token in every document of a dataset, so a tax return and a
 payslip can still be joined, without anyone knowing whose they are.
 
-> **Status:** v0.1.1: NIF, IBAN, phone and other structured data in `.txt`, `.md` and PDF files
-> with a text layer; names and organizations found by a local model; a local web screen.
-> **Addresses are found only after a label** (`Domicilio: …`), and scanned documents and document
-> classes come later; see the
-> [roadmap](docs/roadmap.md) and the [architecture decisions](docs/adr/README.md).
+> **Status:** v0.2.0: NIF, IBAN, phone and other structured data in `.txt`, `.md` and PDF files,
+> scanned ones included (local OCR); names and organizations found by a local model; the class of
+> each document from the phrases it uses; a local web screen. **Addresses are found only after a
+> label** (`Domicilio: …`), and a document whose wording the tool does not know is classed `other`.
+> Analysis and a local LLM come later; see the [roadmap](docs/roadmap.md) and the
+> [architecture decisions](docs/adr/README.md).
 
 ## Try it
 

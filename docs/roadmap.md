@@ -125,7 +125,8 @@ Makefile                   # project commands (dev, test, lint, check, run…)
   to phase 7. [Spike 0004](spikes/0004-zero-shot-classification.md) measured the zero-shot models.
 - Release `v0.2.0` and write-up #2 (reading any document).
 - Specs: `CLS`. **Done:** [ADR 0019](adr/0019-classification-by-fingerprints-until-the-llm.md); the
-  report says the class and the phrases that decided it. The release is pending.
+  report says the class and the phrases that decided it. Released as `v0.2.0`; the write-up is
+  pending.
 
 ### Phase 7 · Analysis of anonymized data
 

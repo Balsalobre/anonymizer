@@ -97,7 +97,7 @@ JSON has sorted keys, two-space indentation and a final line break.
   "ruleSetVersion": 4,
   "schemaVersion": 1,
   "textExtractor": "plain-text",
-  "toolVersion": "0.1.1"
+  "toolVersion": "0.2.0"
 }
 ```
 
