@@ -76,6 +76,7 @@ describe("names after a label", () => {
       invalid("PERSON", "Rico Pedroza."),
     ]);
     expect(scan("Nombre: lucía fernández")).toEqual([invalid("PERSON", "lucía fernández")]);
+    expect(scan("Nombre: Rosario .")).toEqual([invalid("PERSON", "Rosario")]);
   });
 
   test.each(["Nombre del pagador", "Nombre de la vía pública"])(

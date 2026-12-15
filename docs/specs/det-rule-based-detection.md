@@ -474,10 +474,12 @@ All values are synthetic (ADR 0008).
 #### DET-75 · Name and surnames in separate fields
 
 - **Given** the lines `Nombre:  Ignacio.` and `Apellidos: Rico Pedroza.`; the line
-  `Nombre: lucía fernández`; and the headings `Nombre del pagador` and `Nombre de la vía pública`
+  `Nombre: lucía fernández`; the line `Nombre: Rosario .`; and the headings `Nombre del pagador`
+  and `Nombre de la vía pública`
 - **When** they are scanned
 - **Then** there is one `PERSON` with `validated: false` covering `Ignacio.`, one covering
-  `Rico Pedroza.` and one covering `lucía fernández`; the headings give no `PERSON`
+  `Rico Pedroza.`, one covering `lucía fernández` and one covering `Rosario` (a dot after a space
+  at the very end is left out, as in DET-73); the headings give no `PERSON`
 - **Test:** `src/detection/domain/recognizers/labelled-name.test.ts` › "DET-75"
 
 #### DET-76 · The name headings of tax forms

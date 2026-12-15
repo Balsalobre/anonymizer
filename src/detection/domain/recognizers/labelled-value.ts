@@ -12,23 +12,27 @@ import { candidates, NOT_AFTER_WORD, type Recognizer } from "./recognizer.ts";
 
 /** The value ends with its line or its cell: two spaces in a row are a gap between cells. */
 const END_OF_CELL = "[ \\t\\u00A0]*(?:\\r?\\n|$)|[ \\t\\u00A0]{2,}|\\t";
-const END = `(?=${END_OF_CELL})`;
+/** The end of the value, where a dot after a space at the very end is left out (`27 .`, DET-73). */
+const END = `(?=(?:[ \\u00A0]+\\.)?(?:${END_OF_CELL}))`;
 /** Words joined by `join`, from one up to `most`, and then the end of the value. */
 const words = (word: string, most: number, join: string, end: string): RegExp =>
   new RegExp(`${NOT_AFTER_WORD}${word}(?:(?:${join})${word}){0,${most - 1}}${end}`, "gu");
 
-/** A word of letters, which may hold dots, hyphens and apostrophes: `Mª`, `S.L.`, `O'NEILL`. */
+/**
+ * A word of letters, which may hold dots, hyphens and apostrophes: `Mª`, `S.L.`, `O'NEILL`.
+ * A dot after a space at the very end is left out (`Rosario .`, DET-75).
+ */
 const NAME = words("\\p{L}[\\p{L}.'’-]*", 6, ",[ \\u00A0]?|[ \\u00A0]", END);
 /**
  * A word of letters and digits, which may also hold slashes and `#`: `C/`, `3º`, `Izda.`, `#114-33`.
  * Words are joined by a space, a comma with or without spaces (`serna ,43`) or a dash between
- * spaces (`22 - 1ª`), and a dot after a space at the very end (`27 .`) is left out (DET-73).
+ * spaces (`22 - 1ª`).
  */
 const ADDRESS = words(
   "[\\p{L}\\p{N}#][\\p{L}\\p{N}./'’#-]*",
   12,
   "[ \\u00A0]?,[ \\u00A0]?|[ \\u00A0][-–][ \\u00A0]|[ \\u00A0]",
-  `(?=(?:[ \\u00A0]+\\.)?(?:${END_OF_CELL}))`,
+  END,
 );
 
 const PERSON_LABELS = [
