@@ -1,6 +1,8 @@
 # ADR 0006 · Document classification: fingerprints, then zero-shot
 
-- **Status:** Accepted (2026-12-10). Proposed 2026-12-09.
+- **Status:** Accepted (2026-12-10). Proposed 2026-12-09. The zero-shot step is superseded by
+  [ADR 0019](0019-classification-by-fingerprints-until-the-llm.md): fingerprints only in v0.2, and
+  the local LLM of phase 8 for what they leave.
 - **Related:** [ADR 0005](0005-layered-detection.md), spec `CLS` (phase 6).
 
 ## Context

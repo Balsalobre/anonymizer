@@ -42,7 +42,7 @@ src/
     infrastructure/        # cli/ and web/ (inbound: parse, call a use case), fs/ (reads inputs, writes outputs)
     index.ts
   main.ts                  # composition root: the only place that wires infrastructure to ports
-  # later: classification/ (phase 6), analysis/ (phase 7), llm/ (phase 8), each in its own ADR
+  # later: classification/ (phase 6, ADR 0019), analysis/ (phase 7), llm/ (phase 8)
 tools/
   fixtures/                # synthetic document generator (ADR 0008)
   guard/                   # refuses files that could be real documents
@@ -120,7 +120,9 @@ Makefile                   # project commands (dev, test, lint, check, run…)
 
 ### Phase 6 · Document classification → **v0.2**
 
-- Fingerprints first, zero-shot NLI model next (ADR 0006); class-specific field extraction.
+- Fingerprints only (ADR 0019, which supersedes the zero-shot step of ADR 0006): a document they
+  do not decide is `other` until the local LLM of phase 8. Class-specific field extraction moves
+  to phase 7. [Spike 0004](spikes/0004-zero-shot-classification.md) measured the zero-shot models.
 - Release `v0.2.0` and write-up #2 (reading any document).
 - Specs: `CLS`.
 
