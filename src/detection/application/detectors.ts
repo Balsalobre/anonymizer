@@ -1,6 +1,6 @@
 import { detect } from "../domain/detect.ts";
 import type { Entity } from "../domain/entity.ts";
-import { chunkText, decodeEntities, readableCase } from "../domain/ner/ner.ts";
+import { chunkText, decodeEntities, readableCase, screenModelEntities } from "../domain/ner/ner.ts";
 import { normalize } from "../domain/normalize.ts";
 import { resolveOverlaps } from "../domain/overlap.ts";
 import type { PagedText } from "../domain/text.ts";
@@ -15,6 +15,7 @@ export function nerDetector(classifier: TokenClassifier): EntityDetector {
     detect: async (document: PagedText) => {
       const found: Entity[] = [];
       for (const page of document.pages) {
+        const onPage: Entity[] = [];
         for (const chunk of chunkText(page.text)) {
           // The model sees capitals as names; offsets do not move, so the entity keeps the original.
           const readable = readableCase(chunk.text);
@@ -22,7 +23,7 @@ export function nerDetector(classifier: TokenClassifier): EntityDetector {
           for (const entity of decodeEntities(readable, tokens, page.number)) {
             const start = entity.span.start + chunk.offset;
             const end = entity.span.end + chunk.offset;
-            found.push({
+            onPage.push({
               ...entity,
               span: { page: page.number, start, end },
               text: page.text.slice(start, end),
@@ -30,6 +31,7 @@ export function nerDetector(classifier: TokenClassifier): EntityDetector {
             });
           }
         }
+        found.push(...screenModelEntities(page, onPage));
       }
       return found;
     },

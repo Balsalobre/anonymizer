@@ -4,6 +4,7 @@ import { resolveOverlaps } from "./overlap.ts";
 import { birthDate } from "./recognizers/birth-date.ts";
 import { ccc } from "./recognizers/ccc.ts";
 import { cif } from "./recognizers/cif.ts";
+import { contributionAccount } from "./recognizers/contribution-account.ts";
 import { cups } from "./recognizers/cups.ts";
 import { email } from "./recognizers/email.ts";
 import { iban } from "./recognizers/iban.ts";
@@ -26,6 +27,7 @@ const RECOGNIZERS: readonly Recognizer[] = [
   iban,
   ccc,
   naf,
+  contributionAccount,
   cups,
   phone,
   email,
@@ -37,7 +39,7 @@ const RECOGNIZERS: readonly Recognizer[] = [
 ];
 
 /** Goes up whenever a change in the rules can change an output. Recorded in the manifest. */
-export const RULE_SET_VERSION = 4;
+export const RULE_SET_VERSION = 5;
 
 /** Finds the personal data that rules can recognize, sorted and without overlaps. */
 export function detect(document: PagedText): Entity[] {

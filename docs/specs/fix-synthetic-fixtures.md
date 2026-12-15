@@ -168,7 +168,8 @@ also fails if git has any file in the first three, or any `*.key`.
   account; `Población` and the postcode and town joined by a hyphen; `Puesto trabajo` and a job
   title in capitals; `Centro de trabajo`; and the table headings `Aportación del trabajador` and,
   below, `Aportación de la empresa`. Every value on it is recorded and in the ranges above (FIX-02,
-  FIX-03), and the job title and the headings are recorded as words that are none of the types
+  FIX-03); the job title, the category and the headings are listed by the generator as words that
+  look like names and are none, and no rule takes any of them for a name
 - **Test:** `tools/fixtures/fixtures.test.ts` › "FIX-12"
 
 ### FIX-04 · A file that should not be there

@@ -3,7 +3,9 @@ import { labelMatcher } from "./label.ts";
 import { candidates, compact, type Recognizer, wholeValue } from "./recognizer.ts";
 
 const SPLIT = "[ \\u00A0/-]";
-const NAF = wholeValue(`\\d{12}|\\d{2}(${SPLIT})\\d{8}${SPLIT}\\d{2}`);
+// Plain, 2/8/2 (the split is captured: it alone is reason to report) or 2/10, as payroll software
+// prints it, which is a common shape for references too.
+const NAF = wholeValue(`\\d{12}|\\d{2}(${SPLIT})\\d{8}${SPLIT}\\d{2}|\\d{2}${SPLIT}\\d{10}`);
 
 export const NAF_LABELS = [
   "naf",
@@ -11,6 +13,7 @@ export const NAF_LABELS = [
   "numero de afiliacion",
   "nº afiliacion",
   "seguridad social",
+  "seg. social",
   "s.s",
 ];
 

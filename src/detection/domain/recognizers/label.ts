@@ -2,6 +2,10 @@ import type { Context } from "./recognizer.ts";
 
 const WORD = "[\\p{L}\\p{N}]";
 const GAP = "[ \\t\\u00A0:.-]*(?:\\r?\\n[ \\t\\u00A0:.-]*)?";
+/** The start of a line or of a cell: after a line break, a tab or two spaces in a row. */
+const CELL_START = "(?:^|(?<=\\n|\\t|[ \\u00A0]{2}))[ \\t\\u00A0]*";
+/** What comes right before a value that starts its line or cell. */
+const STARTS_CELL = /(?:^|\n|\t|[ \u00A0]{2})[ \t\u00A0]*$/u;
 // Enough for the longest label and a generous gap.
 const LOOK_BACK = 200;
 
@@ -29,7 +33,25 @@ export function labelMatcher(...labels: readonly string[]): LabelMatcher {
  * `Datos del domicilio fiscal de la persona declarante`, where the words after it are no value.
  */
 export function cellLabelMatcher(...labels: readonly string[]): LabelMatcher {
-  return matcher(labels, `(?:^|(?<=\\n|\\t|[ \\u00A0]{2}))[ \\t\\u00A0]*`);
+  return matcher(labels, CELL_START);
+}
+
+/**
+ * Tells whether a piece of text that starts at `start` lies in the value of a field labelled by one
+ * of these labels: the label starts its line or cell, and the value runs on to the end of the line or
+ * to two spaces in a row. In a PDF the label may also be the whole cell above.
+ */
+export function fieldMatcher(...labels: readonly string[]): LabelMatcher {
+  const before = new RegExp(
+    `${CELL_START}(?:${pattern(labels)})(?!${WORD})${GAP}(?:[^\\s]+[ \\u00A0])*$`,
+    "iu",
+  );
+  const isCell = isLabel(...labels);
+  return (text, start, context) => {
+    if (before.test(text.slice(Math.max(0, start - LOOK_BACK), start))) return true;
+    const above = context.labelAbove(start);
+    return above !== undefined && isCell(above);
+  };
 }
 
 export type LabelMatcher = (text: string, start: number, context: Context) => boolean;
@@ -41,7 +63,10 @@ function matcher(labels: readonly string[], lead: string): LabelMatcher {
   const before = new RegExp(`${lead}(?:${alternatives})(?!${WORD})${GAP}$`, "iu");
   const isCell = isLabel(...labels);
   return (text, start, context) => {
-    if (before.test(text.slice(Math.max(0, start - LOOK_BACK), start))) return true;
+    const preceding = text.slice(Math.max(0, start - LOOK_BACK), start);
+    if (before.test(preceding)) return true;
+    // The cell above labels the value of its cell, not a word in the middle of another text.
+    if (!STARTS_CELL.test(preceding)) return false;
     const above = context.labelAbove(start);
     return above !== undefined && isCell(above);
   };

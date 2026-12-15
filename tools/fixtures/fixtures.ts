@@ -2,6 +2,7 @@ import { drawBankStatement } from "./bank-statement.ts";
 import { drawContract } from "./contract.ts";
 import { drawDeed } from "./deed.ts";
 import { drawPayslip } from "./payslip.ts";
+import { drawDensePayslip } from "./payslip-dense.ts";
 import { scanPdf } from "./scan.ts";
 import type { DrawnDocument } from "./sheet.ts";
 import { drawTaxReturn } from "./tax-return.ts";
@@ -47,5 +48,7 @@ export async function generateFixtures(): Promise<Fixture[]> {
     { name: "deed.pdf", scanned: false, ...(await drawDeed(person, inventSeller())) },
     { name: "bank-statement.pdf", scanned: false, ...(await drawBankStatement(person)) },
     { name: "utility-bill.pdf", scanned: false, ...(await drawUtilityBill(person)) },
+    // The payslip as payroll software prints it (spec FIX-12).
+    { name: "payslip-dense.pdf", scanned: false, ...(await drawDensePayslip(person)) },
   ];
 }

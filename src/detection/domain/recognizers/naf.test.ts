@@ -20,4 +20,12 @@ describe("NAF", () => {
   test("DET-32 any other 12-digit number", () => {
     expect(scan("Referencia 281234567841")).toEqual([]);
   });
+
+  test("DET-34 a NAF written as the province and ten digits", () => {
+    expect(scan("28 1234567840")).toEqual([valid("NAF", "28 1234567840")]);
+    expect(scan("Nº afiliación a la Seg. Social\n28 1234567841")).toEqual([
+      invalid("NAF", "28 1234567841"),
+    ]);
+    expect(scan("Referencia 28 1234567841")).toEqual([]);
+  });
 });

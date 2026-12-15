@@ -1,7 +1,8 @@
 import type { EntityType } from "../../../shared/entity-type.ts";
 import { BIRTH_DATE_LABELS } from "./birth-date.ts";
 import { CCC_LABELS } from "./ccc.ts";
-import { cellLabelMatcher, isLabel, type LabelMatcher, labelMatcher } from "./label.ts";
+import { CONTRIBUTION_ACCOUNT_LABELS } from "./contribution-account.ts";
+import { cellLabelMatcher, isLabel } from "./label.ts";
 import { NAF_LABELS } from "./naf.ts";
 import { POSTCODE_LABELS } from "./postcode.ts";
 import { candidates, NOT_AFTER_WORD, type Recognizer } from "./recognizer.ts";
@@ -44,6 +45,10 @@ const ADDRESS_LABELS = [
   "domicilio habitual",
   "direccion",
   "direccion postal",
+  // A town is an address too: payroll software prints it with its postcode (`28013-MADRID`).
+  "poblacion",
+  "localidad",
+  "municipio",
 ];
 
 /**
@@ -59,19 +64,17 @@ const isAnyLabel = isLabel(
   ...BIRTH_DATE_LABELS,
   ...CCC_LABELS,
   ...NAF_LABELS,
+  ...CONTRIBUTION_ACCOUNT_LABELS,
 );
 const TYPE_NAME = /^(?:nif|nie|cif|iban|ccc|naf|nuss|cups)(?![\p{L}\p{N}])/iu;
 const isNotAValue = (value: string) => isAnyLabel(value) || TYPE_NAME.test(value);
 
 const HAS_LETTER = /\p{L}/u;
 
-function labelledValue(
-  type: EntityType,
-  labels: readonly string[],
-  value: RegExp,
-  isLabelledBy: (...labels: readonly string[]) => LabelMatcher = labelMatcher,
-): Recognizer {
-  const isLabelled = isLabelledBy(...labels);
+// `trabajador`, `empresa`, `domicilio` are ordinary words too (`Aportación del trabajador`, `Datos
+// del domicilio fiscal`): a form puts its labels first in their line or cell.
+function labelledValue(type: EntityType, labels: readonly string[], value: RegExp): Recognizer {
+  const isLabelled = cellLabelMatcher(...labels);
   return {
     type,
     find: (text, context) =>
@@ -88,5 +91,4 @@ export const labelledPerson = labelledValue("PERSON", PERSON_LABELS, NAME);
 
 export const labelledOrganization = labelledValue("ORGANIZATION", ORGANIZATION_LABELS, NAME);
 
-// `domicilio` and `dirección` are ordinary words of running text: a form puts them first.
-export const labelledAddress = labelledValue("ADDRESS", ADDRESS_LABELS, ADDRESS, cellLabelMatcher);
+export const labelledAddress = labelledValue("ADDRESS", ADDRESS_LABELS, ADDRESS);

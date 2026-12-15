@@ -21,7 +21,7 @@ export function renderPage(nonce: string): string {
   pre { white-space: pre-wrap; word-break: break-word; border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin: 0; max-height: 70vh; overflow: auto; font: 13px/1.5 ui-monospace, monospace; }
   mark { border-radius: 3px; padding: 0 2px; color: inherit; background: #fc03; outline: 1px solid #fc0a; }
   mark[data-type="PERSON"], mark[data-type="ORGANIZATION"] { background: #39f3; outline-color: #39fa; }
-  mark[data-type="IBAN"], mark[data-type="NAF"], mark[data-type="CUPS"] { background: #f633; outline-color: #f66a; }
+  mark[data-type="IBAN"], mark[data-type="NAF"], mark[data-type="CONTRIBUTION_ACCOUNT"], mark[data-type="CUPS"] { background: #f633; outline-color: #f66a; }
   mark[data-type="EMAIL"], mark[data-type="PHONE"], mark[data-type="POSTCODE"] { background: #2a73; outline-color: #2a7a; }
   mark.unvalidated { outline-style: dashed; }
   #legend, #downloads { margin: 8px 0; display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; }

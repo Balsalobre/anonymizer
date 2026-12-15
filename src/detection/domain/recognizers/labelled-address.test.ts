@@ -57,4 +57,45 @@ describe("addresses after a label", () => {
     ]);
     expect(scan("Domicilio: NIF 12345678Z")).toEqual([valid("NIF", "12345678Z")]);
   });
+
+  test("DET-72 a town after a label", () => {
+    expect(scan("Población   28013-MADRID   Categoría   Técnico")).toEqual([
+      invalid("ADDRESS", "28013-MADRID"),
+    ]);
+    expect(scan("Localidad: Madrid")).toEqual([invalid("ADDRESS", "Madrid")]);
+  });
+
+  test("DET-72 a label above counts only for a value that starts its cell", () => {
+    const text = "Población\nCódigo cuenta cotización   28 123456742";
+    const second = text.indexOf("Código");
+    const value = text.indexOf("28 ");
+    const page = {
+      number: 1,
+      text,
+      cells: [
+        { start: 0, end: 9 },
+        { start: second, end: second + 24, above: "Población" },
+        { start: value, end: text.length },
+      ],
+    };
+    expect(detect({ pages: [page] }).map(({ type, text }) => [type, text])).toEqual([
+      ["CONTRIBUTION_ACCOUNT", "28 123456742"],
+    ]);
+  });
+
+  test("DET-72 in a PDF, the town may be below its label", () => {
+    const text = "Municipio\nMADRID";
+    const value = text.indexOf("MADRID");
+    const page = {
+      number: 1,
+      text,
+      cells: [
+        { start: 0, end: 9 },
+        { start: value, end: text.length, above: "Municipio" },
+      ],
+    };
+    expect(detect({ pages: [page] }).map(({ type, text }) => [type, text])).toEqual([
+      ["ADDRESS", "MADRID"],
+    ]);
+  });
 });

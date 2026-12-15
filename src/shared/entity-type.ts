@@ -9,6 +9,7 @@ export const ENTITY_TYPES = [
   "CIF",
   "IBAN",
   "NAF",
+  "CONTRIBUTION_ACCOUNT",
   "CUPS",
   "PHONE",
   "EMAIL",

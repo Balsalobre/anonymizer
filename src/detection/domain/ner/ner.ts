@@ -1,6 +1,8 @@
 import type { EntityType } from "../../../shared/entity-type.ts";
 import type { Entity } from "../entity.ts";
 import { normalize } from "../normalize.ts";
+import { fieldMatcher } from "../recognizers/label.ts";
+import { labelAbove, type TextPage } from "../text.ts";
 
 /** One piece of text the model labelled, as the model writes the label (`B-PER`, `I-ORG`, `O`). */
 export interface LabeledToken {
@@ -143,4 +145,55 @@ export function chunkText(text: string, maxLength = 1000): { offset: number; tex
     offset = end;
   }
   return chunks;
+}
+
+/** Labels of fields kept for analysis: a model's entity inside one is dropped (spec NER). */
+const KEPT_FIELD_LABELS = [
+  "puesto",
+  "puesto de trabajo",
+  "puesto trabajo",
+  "categoria",
+  "categoria profesional",
+  "grupo profesional",
+  "ocupacion",
+];
+const isInKeptField = fieldMatcher(...KEPT_FIELD_LABELS);
+
+/** A word of letters; a name ends with one that has a capital. */
+const LETTERS = /\p{L}+/gu;
+const CAPITAL = /\p{Lu}/u;
+/** A gap between cells: a piece that spans one is not wholly inside a field. */
+const CELL_GAP = /[ \u00A0]{2,}|\t/;
+
+/**
+ * What a model's entity cannot be (spec NER): it is cut at each line break, and a piece is dropped
+ * if its last word has no capital or if it lies in a kept field, such as a job title.
+ */
+export function screenModelEntities(page: TextPage, entities: readonly Entity[]): Entity[] {
+  const context = { labelAbove: (offset: number) => labelAbove(page, offset) };
+  return entities.flatMap((entity) =>
+    linesOf(entity).filter((piece) => {
+      const lastWord = piece.text.match(LETTERS)?.at(-1);
+      if (lastWord !== undefined && !CAPITAL.test(lastWord)) return false;
+      return CELL_GAP.test(piece.text) || !isInKeptField(page.text, piece.span.start, context);
+    }),
+  );
+}
+
+/** One piece of the entity per line, without spaces at either end. */
+function linesOf(entity: Entity): Entity[] {
+  if (!/[\r\n]/.test(entity.text)) return [entity];
+  const pieces: Entity[] = [];
+  for (const line of entity.text.matchAll(/[^\r\n]+/g)) {
+    const text = line[0].trim();
+    if (text === "") continue;
+    const start = entity.span.start + line.index + line[0].indexOf(text);
+    pieces.push({
+      ...entity,
+      span: { ...entity.span, start, end: start + text.length },
+      text,
+      normalized: normalize({ ...entity, text }),
+    });
+  }
+  return pieces;
 }

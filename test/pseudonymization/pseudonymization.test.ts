@@ -50,6 +50,12 @@ describe("pseudonymization", () => {
     expect(tokensOf([value])).toEqual([token]);
   });
 
+  test("PSE-01 known tokens: a contribution account, which needs its label", () => {
+    expect(tokensOf(["Código cuenta cotización 28 1234567 42"])).toEqual([
+      "<CONTRIBUTION_ACCOUNT_403452391c43>",
+    ]);
+  });
+
   test.each([
     [["12345678Z", "12345678-z", "12.345.678-Z"]],
     [["600000001", "600 000 001", "0034600000001", "+34 600.000.001"]],

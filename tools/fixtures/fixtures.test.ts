@@ -6,6 +6,7 @@ import { pdfiumExtractor } from "../../src/extraction/infrastructure/pdf/pdfium-
 import { ENTITY_TYPES } from "../../src/shared/entity-type.ts";
 import { scan, valid } from "../../test/support/scan.ts";
 import { type DrawnValue, FIXTURES_FOLDER, generateFixtures } from "./fixtures.ts";
+import { DENSE_PAYSLIP_DECOYS } from "./payslip-dense.ts";
 
 const COMMITTED = join(import.meta.dir, "..", "..", FIXTURES_FOLDER);
 
@@ -19,6 +20,7 @@ const UNASSIGNED: Partial<Record<DrawnValue["type"], RegExp>> = {
   CIF: /^B9999\d{4}$/,
   IBAN: /^(ES\d{2})?99999999\d{12}$/,
   NAF: /^99\d{10}$/,
+  CONTRIBUTION_ACCOUNT: /^99\d{9}$/,
   CUPS: /^ES9999\d{12}[A-Z]{2}$/,
   PHONE: /^6000000\d{2}$/,
   EMAIL: /@example\.com$/,
@@ -129,6 +131,30 @@ describe("FIX-11 One document of each class", () => {
       }
       expect(text).toContain("DOCUMENTO SINTÉTICO");
     }
+  });
+});
+
+describe("FIX-12 A payslip as payroll software prints it", () => {
+  test("its rows, its NAF written 2/10 and its headings", async () => {
+    const fixture = (await generateFixtures()).find((f) => f.name === "payslip-dense.pdf");
+    if (fixture === undefined) throw new Error("payslip-dense.pdf is not generated");
+    const extraction = await pdfiumExtractor.extract(fixture);
+    if (!extraction.ok) throw new Error(extraction.error);
+    const { document } = extraction.value;
+    const text = document.pages.map((page) => page.text).join("\n");
+    expect(text).toContain("DOCUMENTO SINTÉTICO");
+    expect(text).toMatch(/Nº afiliación a la Seg\. Social\n *99 \d{10}/);
+    expect(text).toMatch(/Código cuenta cotización +99 \d{9}/);
+    expect(text).toMatch(/Población +28013-MADRID/);
+    for (const decoy of DENSE_PAYSLIP_DECOYS) expect(text).toContain(decoy);
+    // The values are the ones recorded (FIX-02); no rule takes a decoy for a name.
+    const named = detect(document).filter(({ type }) => NAMES.includes(type));
+    for (const { text: value } of named) {
+      for (const decoy of DENSE_PAYSLIP_DECOYS) expect(value).not.toContain(decoy);
+    }
+    expect(fixture.values.map(({ type }) => type).sort()).toEqual(
+      (["CIF", "CONTRIBUTION_ACCOUNT", "NAF", "NIF"] as DrawnValue["type"][]).sort(),
+    );
   });
 });
 

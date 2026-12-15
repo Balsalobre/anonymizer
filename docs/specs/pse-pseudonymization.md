@@ -1,8 +1,8 @@
 # Pseudonymization
 
 - **Code:** PSE
-- **Status:** proposed (v0.2.1: `CONTRIBUTION_ACCOUNT`)
-- **Last reviewed:** 2026-12-10
+- **Status:** done
+- **Last reviewed:** 2026-12-15
 
 ## Goal
 

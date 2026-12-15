@@ -69,4 +69,13 @@ describe("names after a label", () => {
       ["CIF", "B99996316"],
     ]);
   });
+
+  test.each([
+    "Remun. total   3.000,00   Grupo   Importe   Aportación del trabajador\nAportación de la empresa",
+    "Datos de la empresa contratante",
+  ])("DET-59 a label inside a heading: %j", (text) => {
+    expect(scan(text).filter(({ type }) => type === "PERSON" || type === "ORGANIZATION")).toEqual(
+      [],
+    );
+  });
 });

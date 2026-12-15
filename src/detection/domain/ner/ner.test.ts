@@ -1,7 +1,14 @@
 import { describe, expect, test } from "bun:test";
 import type { Entity } from "../entity.ts";
 import { resolveOverlaps } from "../overlap.ts";
-import { chunkText, decodeEntities, type LabeledToken, readableCase, windows } from "./ner.ts";
+import {
+  chunkText,
+  decodeEntities,
+  type LabeledToken,
+  readableCase,
+  screenModelEntities,
+  windows,
+} from "./ner.ts";
 
 const t = (token: string, label: string, score = 0.99): LabeledToken => ({ token, label, score });
 
@@ -93,5 +100,30 @@ describe("NER decoding", () => {
     expect(readableCase("Ana y A. GÓMEZ, NIF 12345678Z")).toBe("Ana y A. Gómez, Nif 12345678Z");
     expect(readableCase("İSTANBUL")).toBe("İstanbul");
     expect(readableCase("CİHAN")).toBe("Cİhan");
+  });
+
+  test("NER-10 a heading is not a name", () => {
+    const phrases = [
+      "Centro de trabajo",
+      "Aportación de la empresa",
+      "Banco de España",
+      "GARCIA PEREZ",
+      "Gestoría Ficticia Asesores, S.L.",
+    ];
+    const text = phrases.join("\n");
+    const entities = phrases.map((phrase): Entity => {
+      const start = text.indexOf(phrase);
+      return {
+        type: "ORGANIZATION",
+        span: { page: 1, start, end: start + phrase.length },
+        text: phrase,
+        normalized: phrase,
+        source: "ner",
+        validated: false,
+      };
+    });
+    expect(screenModelEntities({ number: 1, text }, entities).map((entity) => entity.text)).toEqual(
+      ["Banco de España", "GARCIA PEREZ", "Gestoría Ficticia Asesores, S.L."],
+    );
   });
 });

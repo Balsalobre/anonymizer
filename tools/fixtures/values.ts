@@ -21,6 +21,8 @@ export interface Person {
   readonly ccc: string;
   readonly employer: string;
   readonly employerCif: string;
+  /** The employer's number in the Social Security (código cuenta de cotización). */
+  readonly contributionAccount: string;
 }
 
 /** The invented person both documents belong to. Always the same. */
@@ -51,6 +53,8 @@ export function inventPerson(): Person {
     ccc: `${bank} ${branch} ${control} ${account}`,
     employer: "Empresa Ficticia, S.L.",
     employerCif: `B${cif}${cifDigit(cif)}`,
+    // Drawn last, even after the phone, so every value drawn before stays the same.
+    contributionAccount: contributionAccount(`99${digits(7)}`),
   };
 }
 
@@ -91,6 +95,11 @@ function cccDigit(digits: string): number {
   const sum = [...digits].reduce((total, digit, i) => total + Number(digit) * (2 ** i % 11), 0);
   const result = 11 - (sum % 11);
   return result >= 10 ? 11 - result : result;
+}
+
+/** The control is the province and the number, read as one 9-digit number, mod 97. */
+function contributionAccount(digits: string): string {
+  return `${digits}${pad(Number(BigInt(digits) % 97n), 2)}`;
 }
 
 function cupsLetters(digits: string): string {

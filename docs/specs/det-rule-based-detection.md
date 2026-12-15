@@ -1,8 +1,7 @@
 # Rule-based detection
 
 - **Code:** DET
-- **Status:** proposed (v0.2.1 changes: NAF written 2/10, the employer's contribution account,
-  name labels that start their line or cell, towns after a label; DET-34..36, DET-59, DET-72)
+- **Status:** done
 - **Last reviewed:** 2026-12-15
 
 ## Goal
@@ -75,7 +74,8 @@ Postcodes and dates have no check digit: `28013` may be an amount. They count on
 A label is a whole word, matched ignoring case and accents. Between it and the value
 there can be only spaces, `:`, `.`, `-` and at most one line break.
 
-In a PDF, the label may also be the **whole cell right above** the value (spec `EXT`).
+In a PDF, the label may also be the **whole cell right above** the value (spec `EXT`), if the
+value starts its own cell: a word in the middle of a cell is not below a label.
 
 | Type                   | Labels                                                                                                                                                    |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -437,7 +437,7 @@ All values are synthetic (ADR 0008).
 #### DET-59 · A label inside a heading
 
 - **Given** the row `Remun. total   3.000,00   Grupo   Importe   Aportación del trabajador` followed by
-  the line `Aportación de la empresa`; and `Datos de la empresa   Empresa Ficticia, S.L.`
+  the line `Aportación de la empresa`; and the heading `Datos de la empresa contratante`
 - **When** they are scanned
 - **Then** no `PERSON` or `ORGANIZATION` is found: in neither does the label start its line or its
   cell
@@ -474,7 +474,9 @@ All values are synthetic (ADR 0008).
   cell `MADRID` below the cell `Municipio`
 - **When** they are scanned
 - **Then** there is one `ADDRESS` with `validated: false` covering `28013-MADRID`, with no `POSTCODE`
-  inside it; one covering `Madrid`; and one covering `MADRID`
+  inside it; one covering `Madrid`; and one covering `MADRID`; and the cell
+  `Código cuenta cotización` below the cell `Población` gives no `ADDRESS`: its last word does not
+  start the cell
 - **Test:** `src/detection/domain/recognizers/labelled-address.test.ts` › "DET-72"
 
 ### Overlaps

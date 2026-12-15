@@ -1,7 +1,7 @@
 # Model-based detection
 
 - **Code:** NER
-- **Status:** proposed (v0.2.1 changes: what a model's entity cannot be; NER-09..11)
+- **Status:** done
 - **Last reviewed:** 2026-12-15
 
 ## Goal
