@@ -10,6 +10,7 @@ const NAF = wholeValue(`\\d{12}|\\d{2}(${SPLIT})\\d{8}${SPLIT}\\d{2}|\\d{2}${SPL
 export const NAF_LABELS = [
   "naf",
   "nuss",
+  "nass",
   "numero de afiliacion",
   "nº afiliacion",
   "seguridad social",

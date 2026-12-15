@@ -83,6 +83,28 @@ describe("addresses after a label", () => {
     ]);
   });
 
+  test.each([
+    ["Domicilio: Calle Padre José de Sosa, 22 - 1ª.", "Calle Padre José de Sosa, 22 - 1ª."],
+    ["Domicilio: Calle Teodoro Camino, 27 .", "Calle Teodoro Camino, 27"],
+    ["Domicilio: C/ Victor de la serna ,43. 10 A", "C/ Victor de la serna ,43. 10 A"],
+    ["Domicilio: Plaza Carrera 7 #114-33. Piso 14", "Plaza Carrera 7 #114-33. Piso 14"],
+    ["Domicilio: Calle Mayor, 5 – 2º B", "Calle Mayor, 5 – 2º B"],
+  ])("DET-73 an address with dashes and loose punctuation: %j", (text, value) => {
+    expect(scan(text)).toEqual([invalid("ADDRESS", value)]);
+  });
+
+  test("DET-73 a dash is not a word", () => {
+    expect(scan("Domicilio: - 5").filter(({ type }) => type === "ADDRESS")).toEqual([]);
+  });
+
+  test.each([
+    ["Localidad/ Provincia: Albacete", "Albacete"],
+    ["Población / Provincia: La Palma", "La Palma"],
+    ["MUNICIPIO/PROVINCIA   MADRID", "MADRID"],
+  ])("DET-74 town and province in one field: %j", (text, value) => {
+    expect(scan(text)).toEqual([invalid("ADDRESS", value)]);
+  });
+
   test("DET-72 in a PDF, the town may be below its label", () => {
     const text = "Municipio\nMADRID";
     const value = text.indexOf("MADRID");

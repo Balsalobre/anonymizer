@@ -39,7 +39,7 @@ const RECOGNIZERS: readonly Recognizer[] = [
 ];
 
 /** Goes up whenever a change in the rules can change an output. Recorded in the manifest. */
-export const RULE_SET_VERSION = 5;
+export const RULE_SET_VERSION = 6;
 
 /** Finds the personal data that rules can recognize, sorted and without overlaps. */
 export function detect(document: PagedText): Entity[] {

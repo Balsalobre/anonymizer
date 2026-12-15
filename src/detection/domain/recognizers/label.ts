@@ -18,6 +18,8 @@ const ACCENTED: Readonly<Record<string, string>> = {
   u: "[uúù]\\u0301?",
   ".": "\\.",
   " ": "[ \\t\\u00A0]+",
+  // `Localidad/ Provincia`, `Población / Provincia`.
+  "/": "[ \\t\\u00A0]*/[ \\t\\u00A0]*",
 };
 
 /**

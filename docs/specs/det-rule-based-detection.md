@@ -1,7 +1,7 @@
 # Rule-based detection
 
 - **Code:** DET
-- **Status:** proposed (v0.2.2 changes: addresses with dashes and loose punctuation, labels joined
+- **Status:** done (v0.2.2 changes: addresses with dashes and loose punctuation, labels joined
   to `provincia` by a slash, `Nombre` and `Apellidos` as separate fields, the name headings of tax
   forms, and `NASS`)
 - **Last reviewed:** 2026-12-15

@@ -70,6 +70,52 @@ describe("names after a label", () => {
     ]);
   });
 
+  test("DET-75 name and surnames in separate fields", () => {
+    expect(scan("Nombre:  Ignacio.\nApellidos: Rico Pedroza.")).toEqual([
+      invalid("PERSON", "Ignacio."),
+      invalid("PERSON", "Rico Pedroza."),
+    ]);
+    expect(scan("Nombre: lucía fernández")).toEqual([invalid("PERSON", "lucía fernández")]);
+  });
+
+  test.each(["Nombre del pagador", "Nombre de la vía pública"])(
+    "DET-75 a heading that starts with a label: %j",
+    (text) => {
+      expect(scan(text)).toEqual([]);
+    },
+  );
+
+  test.each([
+    ["Apellidos y nombre, denominación o razón social", "TRANSPORTES QUILES SA"],
+    ["Apellidos y nombre o razón social", "GARCIA PEREZ, ANTONIO"],
+  ])("DET-76 a name below a tax form heading: %j", (heading, value) => {
+    const text = `${heading}\n${value}`;
+    const page = {
+      number: 1,
+      text,
+      cells: [
+        { start: 0, end: heading.length },
+        { start: heading.length + 1, end: text.length, above: heading },
+      ],
+    };
+    expect(detect({ pages: [page] }).map(({ type, text }) => [type, text])).toEqual([
+      ["PERSON", value],
+    ]);
+  });
+
+  test("DET-76 a heading without apellidos announces an organization", () => {
+    expect(scan("Nombre o razón social: FICTICIA ASESORES SL")).toEqual([
+      invalid("ORGANIZATION", "FICTICIA ASESORES SL"),
+    ]);
+  });
+
+  test.each([
+    "NIF   Apellidos y nombre, denominación o razón social",
+    "Apellidos y nombre o razón social",
+  ])("DET-76 a tax form heading alone: %j", (text) => {
+    expect(scan(text)).toEqual([]);
+  });
+
   test.each([
     "Remun. total   3.000,00   Grupo   Importe   Aportación del trabajador\nAportación de la empresa",
     "Datos de la empresa contratante",

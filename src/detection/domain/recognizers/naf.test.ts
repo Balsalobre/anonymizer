@@ -28,4 +28,15 @@ describe("NAF", () => {
     ]);
     expect(scan("Referencia 28 1234567841")).toEqual([]);
   });
+
+  test.each([
+    ["NASS: 281234567841", "281234567841"],
+    ["NASS: 28 1234567841", "28 1234567841"],
+  ])("DET-37 NASS as a label: %s", (text, value) => {
+    expect(scan(text)).toEqual([invalid("NAF", value)]);
+  });
+
+  test("DET-37 without a label, still nothing", () => {
+    expect(scan("Referencia 281234567841")).toEqual([]);
+  });
 });
