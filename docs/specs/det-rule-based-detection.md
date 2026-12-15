@@ -5,7 +5,7 @@
   to `provincia` by a slash, `Nombre` and `Apellidos` as separate fields, the name headings of tax
   forms, `NASS`; then, after measuring 600 synthetic electricity bills: a detected value hidden
   wherever it is written (ADR 0020), supply address labels, a comma at the end of a value, and masked
-  IBANs)
+  IBANs, `Titular del contrato`)
 - **Last reviewed:** 2026-12-15
 
 ## Goal
@@ -83,16 +83,16 @@ there can be only spaces, `:`, `.`, `-` and at most one line break.
 In a PDF, the label may also be the **whole cell right above** the value (spec `EXT`), if the
 value starts its own cell: a word in the middle of a cell is not below a label.
 
-| Type                   | Labels                                                                                                                                                                                                                                                                   |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `POSTCODE`             | `C.P.`, `CP`, `código postal`, `cód. postal`                                                                                                                                                                                                                             |
-| `DATE_OF_BIRTH`        | `fecha de nacimiento`, `fecha nacimiento`, `f. nacimiento`, `f. nac.`, `nacido el`, `nacida el`, `nacido/a el`                                                                                                                                                           |
-| `IBAN` (CCC)           | `CCC`, `código cuenta cliente`, `número de cuenta`, `nº de cuenta`, `cuenta`                                                                                                                                                                                             |
-| `NAF`                  | `NAF`, `NUSS`, `NASS`, `número de afiliación`, `nº afiliación`, `seguridad social`, `seg. social`, `S.S.`                                                                                                                                                                |
-| `CONTRIBUTION_ACCOUNT` | `código cuenta cotización`, `código cuenta de cotización`, `cód. cuenta cotización`, `cuenta de cotización`, `cuenta cotización`                                                                                                                                         |
-| `PERSON`               | `trabajador`, `trabajadora`, `trabajador/a`, `empleado`, `empleada`, `nombre y apellidos`, `apellidos y nombre`, `nombre`, `apellidos`, `apellidos y nombre o razón social`, `apellidos y nombre, denominación o razón social`, `titular`, `contribuyente`, `declarante` |
-| `ORGANIZATION`         | `empresa`, `razón social`, `nombre o razón social`, `denominación o razón social`, `entidad`, `pagador`                                                                                                                                                                  |
-| `ADDRESS`              | `domicilio`, `domicilio fiscal`, `domicilio habitual`, `dirección`, `dirección postal`, `dirección de suministro`, `dirección suministro`, `población`, `localidad`, `municipio`; the last three also joined to `provincia` by a slash                                   |
+| Type                   | Labels                                                                                                                                                                                                                                                                                           |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `POSTCODE`             | `C.P.`, `CP`, `código postal`, `cód. postal`                                                                                                                                                                                                                                                     |
+| `DATE_OF_BIRTH`        | `fecha de nacimiento`, `fecha nacimiento`, `f. nacimiento`, `f. nac.`, `nacido el`, `nacida el`, `nacido/a el`                                                                                                                                                                                   |
+| `IBAN` (CCC)           | `CCC`, `código cuenta cliente`, `número de cuenta`, `nº de cuenta`, `cuenta`                                                                                                                                                                                                                     |
+| `NAF`                  | `NAF`, `NUSS`, `NASS`, `número de afiliación`, `nº afiliación`, `seguridad social`, `seg. social`, `S.S.`                                                                                                                                                                                        |
+| `CONTRIBUTION_ACCOUNT` | `código cuenta cotización`, `código cuenta de cotización`, `cód. cuenta cotización`, `cuenta de cotización`, `cuenta cotización`                                                                                                                                                                 |
+| `PERSON`               | `trabajador`, `trabajadora`, `trabajador/a`, `empleado`, `empleada`, `nombre y apellidos`, `apellidos y nombre`, `nombre`, `apellidos`, `apellidos y nombre o razón social`, `apellidos y nombre, denominación o razón social`, `titular`, `titular del contrato`, `contribuyente`, `declarante` |
+| `ORGANIZATION`         | `empresa`, `razón social`, `nombre o razón social`, `denominación o razón social`, `entidad`, `pagador`                                                                                                                                                                                          |
+| `ADDRESS`              | `domicilio`, `domicilio fiscal`, `domicilio habitual`, `dirección`, `dirección postal`, `dirección de suministro`, `dirección suministro`, `población`, `localidad`, `municipio`; the last three also joined to `provincia` by a slash                                                           |
 
 ### Names after a label
 
@@ -530,6 +530,17 @@ All values are synthetic (ADR 0008).
   covering `GARCIA PEREZ, ANTONIO`, and one `ORGANIZATION` covering `FICTICIA ASESORES SL`; the
   headings on their own give no entities (today the second one gives a `PERSON` `o razón social`)
 - **Test:** `src/detection/domain/recognizers/labelled-name.test.ts` › "DET-76"
+
+#### DET-78 · The holder of a contract
+
+- **Given** the line `Titular del contrato: LUPE FICTICIA EJEMPLO   Número de contador: 123456789`;
+  the line `Titular del contrato: Vera Ejemplo Guillén`; the heading `Titular del contrato` with
+  nothing after it; and the running text `El titular del contrato podrá darse de baja`
+- **When** they are scanned
+- **Then** there is one `PERSON` with `validated: false` covering `LUPE FICTICIA EJEMPLO` and one
+  covering `Vera Ejemplo Guillén`; the heading and the running text give no `PERSON` (today the
+  first two give none either: `del contrato` starts in lower case, so `titular` is read as a heading)
+- **Test:** `src/detection/domain/recognizers/labelled-name.test.ts` › "DET-78"
 
 ### Addresses after a label
 

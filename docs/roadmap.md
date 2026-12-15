@@ -136,7 +136,8 @@ Makefile                   # project commands (dev, test, lint, check, run…)
   `Apellidos` as separate fields, the name headings of tax forms, and `NASS` (`DET-37`, `DET-73`
   to `DET-76`). Then 600 synthetic electricity bills (IDSEM): a detected value hidden wherever it is
   written (ADR 0020, `DET-06`), model entities grown to whole words and legal forms alone dropped
-  (`NER-12`, `NER-13`), supply address labels and a final comma (`DET-77`), masked IBANs (`DET-25`).
+  (`NER-12`, `NER-13`), supply address labels and a final comma (`DET-77`), masked IBANs (`DET-25`), and
+  `Titular del contrato` (`DET-78`).
   `ruleSetVersion` 6.
 
 ### Phase 7 · Analysis of anonymized data
