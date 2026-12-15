@@ -1,7 +1,9 @@
 # Rule-based detection
 
 - **Code:** DET
-- **Status:** done
+- **Status:** proposed (v0.2.2 changes: addresses with dashes and loose punctuation, labels joined
+  to `provincia` by a slash, `Nombre` and `Apellidos` as separate fields, the name headings of tax
+  forms, and `NASS`)
 - **Last reviewed:** 2026-12-15
 
 ## Goal
@@ -77,16 +79,16 @@ there can be only spaces, `:`, `.`, `-` and at most one line break.
 In a PDF, the label may also be the **whole cell right above** the value (spec `EXT`), if the
 value starts its own cell: a word in the middle of a cell is not below a label.
 
-| Type                   | Labels                                                                                                                                                    |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POSTCODE`             | `C.P.`, `CP`, `código postal`, `cód. postal`                                                                                                              |
-| `DATE_OF_BIRTH`        | `fecha de nacimiento`, `fecha nacimiento`, `f. nacimiento`, `f. nac.`, `nacido el`, `nacida el`, `nacido/a el`                                            |
-| `IBAN` (CCC)           | `CCC`, `código cuenta cliente`, `número de cuenta`, `nº de cuenta`, `cuenta`                                                                              |
-| `NAF`                  | `NAF`, `NUSS`, `número de afiliación`, `nº afiliación`, `seguridad social`, `seg. social`, `S.S.`                                                         |
-| `CONTRIBUTION_ACCOUNT` | `código cuenta cotización`, `código cuenta de cotización`, `cód. cuenta cotización`, `cuenta de cotización`, `cuenta cotización`                          |
-| `PERSON`               | `trabajador`, `trabajadora`, `trabajador/a`, `empleado`, `empleada`, `nombre y apellidos`, `apellidos y nombre`, `titular`, `contribuyente`, `declarante` |
-| `ORGANIZATION`         | `empresa`, `razón social`, `entidad`, `pagador`                                                                                                           |
-| `ADDRESS`              | `domicilio`, `domicilio fiscal`, `domicilio habitual`, `dirección`, `dirección postal`, `población`, `localidad`, `municipio`                             |
+| Type                   | Labels                                                                                                                                                                                                                                                                   |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `POSTCODE`             | `C.P.`, `CP`, `código postal`, `cód. postal`                                                                                                                                                                                                                             |
+| `DATE_OF_BIRTH`        | `fecha de nacimiento`, `fecha nacimiento`, `f. nacimiento`, `f. nac.`, `nacido el`, `nacida el`, `nacido/a el`                                                                                                                                                           |
+| `IBAN` (CCC)           | `CCC`, `código cuenta cliente`, `número de cuenta`, `nº de cuenta`, `cuenta`                                                                                                                                                                                             |
+| `NAF`                  | `NAF`, `NUSS`, `NASS`, `número de afiliación`, `nº afiliación`, `seguridad social`, `seg. social`, `S.S.`                                                                                                                                                                |
+| `CONTRIBUTION_ACCOUNT` | `código cuenta cotización`, `código cuenta de cotización`, `cód. cuenta cotización`, `cuenta de cotización`, `cuenta cotización`                                                                                                                                         |
+| `PERSON`               | `trabajador`, `trabajadora`, `trabajador/a`, `empleado`, `empleada`, `nombre y apellidos`, `apellidos y nombre`, `nombre`, `apellidos`, `apellidos y nombre o razón social`, `apellidos y nombre, denominación o razón social`, `titular`, `contribuyente`, `declarante` |
+| `ORGANIZATION`         | `empresa`, `razón social`, `nombre o razón social`, `denominación o razón social`, `entidad`, `pagador`                                                                                                                                                                  |
+| `ADDRESS`              | `domicilio`, `domicilio fiscal`, `domicilio habitual`, `dirección`, `dirección postal`, `población`, `localidad`, `municipio`; the last three also joined to `provincia` by a slash                                                                                      |
 
 ### Names after a label
 
@@ -103,12 +105,28 @@ label of this table, or that starts with the name of a type (`NIF`, `NIE`, `CIF`
 `NAF`, `NUSS`, `CUPS`), is not a name: in a column of labels the cell below `Empresa` is `CIF`,
 and in a row of them the cell after `Pagador` is `NIF del pagador`.
 
+`Nombre` and `Apellidos` are labels on their own, because forms split the name in two fields
+(`Nombre: Ignacio.` and, on the next line, `Apellidos: Rico Pedroza.`). Each field gives its own
+`PERSON`. Tax forms use one heading for a person or a company: a heading that holds `apellidos`
+announces a `PERSON` (`Apellidos y nombre, denominación o razón social`), and one that does not, an
+`ORGANIZATION` (`Nombre o razón social`). The longest label that fits is the one that counts.
+
+`Nombre` is also the first word of headings (`Nombre del pagador`, `Nombre de la vía pública`). So
+when nothing but spaces separates a label from its value (no `:`, no line break, no gap between
+cells), a value whose first word starts in lower case is the rest of a heading, not a name.
+`Nombre: lucía fernández` is still a name.
+
 ### Addresses after a label
 
 Addresses have no check and no fixed shape, but forms say where they are. After an `ADDRESS` label,
 the **value** is taken as for names (the rest of the line or cell, up to two spaces in a row), with
-other words: one to twelve, joined by one space or a comma, each made of letters, digits and
-`º ª / . ' -` (`C/ Mayor, 5, 3º B`, `Avda. de la Constitución 12, Esc. 2, 4º Izda., 28013 Madrid`).
+other words: one to twelve, each made of letters, digits and `º ª / . ' - #`
+(`C/ Mayor, 5, 3º B`, `Avda. de la Constitución 12, Esc. 2, 4º Izda., 28013 Madrid`). Words are
+joined by one space, by a comma with or without a space on either side (`serna ,43`), or by a dash
+between spaces (`22 - 1ª`, `5 – 2º B`), which is not a word. A dot after a space at the very end
+(`Calle Teodoro Camino, 27 .`) ends the value and stays out of it. One stray character used to make
+the whole address fail its shape and stay in sight, so the shape now accepts the punctuation that
+people really write.
 It must hold at least one letter. It is never `validated`. `domicilio` and `dirección` are
 ordinary words of running text, so an address label must also **start its line or its cell** (after
 two spaces in a row, or as the cell above in a PDF), as a name label must: in `Datos del domicilio fiscal de la persona
@@ -118,7 +136,8 @@ its own label, is still a `POSTCODE`. As with names, a value that is itself a la
 that starts with the name of a type, is not an address.
 
 A town is an address too: `población`, `localidad` and `municipio` announce one. Payroll software
-prints it with its postcode (`Población 28013-MADRID`); as inside any address, that postcode is
+prints it with its postcode (`Población 28013-MADRID`), and many forms ask for the town and the
+province in one field (`Localidad/ Provincia: Albacete`, `Población / Provincia`); as inside any address, that postcode is
 tokenized with the rest, not generalized. A town is a weaker clue than a street, but next to a
 province, an employer and a salary it narrows the person down; and generalizing the postcode while
 the town stays in sight would make the generalization pointless.
@@ -127,7 +146,8 @@ the town stays in sight would make the generalization pointless.
 
 Every change in the rules that can change an output raises `ruleSetVersion` (spec `PIP`). The v0.2.1
 changes (2/10 NAF, contribution account, name labels at the start of a line or cell, towns, and the
-checks on model entities of spec `NER`) raise it from 4 to **5**.
+checks on model entities of spec `NER`) raise it from 4 to 5. The v0.2.2 changes (address
+punctuation, `/ provincia`, `Nombre` and `Apellidos`, form headings, `NASS`) raise it to **6**.
 
 ### Overlaps between rules
 
@@ -335,6 +355,14 @@ All values are synthetic (ADR 0008).
 - **Then** there is no `CONTRIBUTION_ACCOUNT`
 - **Test:** `src/detection/domain/recognizers/contribution-account.test.ts` › "DET-36"
 
+#### DET-37 · NASS as a label
+
+- **Given** each of `NASS: 281234567841` and `NASS: 28 1234567841`
+- **When** it is scanned
+- **Then** there is one `NAF` with `validated: false` covering the number; `Referencia 281234567841`
+  still gives no entities
+- **Test:** `src/detection/domain/recognizers/naf.test.ts` › "DET-37"
+
 ### Phone and email
 
 #### DET-40 · Ways of writing a phone number
@@ -443,6 +471,28 @@ All values are synthetic (ADR 0008).
   cell
 - **Test:** `src/detection/domain/recognizers/labelled-name.test.ts` › "DET-59"
 
+#### DET-75 · Name and surnames in separate fields
+
+- **Given** the lines `Nombre:  Ignacio.` and `Apellidos: Rico Pedroza.`; the line
+  `Nombre: lucía fernández`; and the headings `Nombre del pagador` and `Nombre de la vía pública`
+- **When** they are scanned
+- **Then** there is one `PERSON` with `validated: false` covering `Ignacio.`, one covering
+  `Rico Pedroza.` and one covering `lucía fernández`; the headings give no `PERSON`
+- **Test:** `src/detection/domain/recognizers/labelled-name.test.ts` › "DET-75"
+
+#### DET-76 · The name headings of tax forms
+
+- **Given** in a PDF the cell `TRANSPORTES QUILES SA` below the cell
+  `Apellidos y nombre, denominación o razón social`; the cell `GARCIA PEREZ, ANTONIO` below the cell
+  `Apellidos y nombre o razón social`; the line `Nombre o razón social: FICTICIA ASESORES SL`; and
+  the row of labels `NIF   Apellidos y nombre, denominación o razón social` and the heading
+  `Apellidos y nombre o razón social` with nothing below them
+- **When** they are scanned
+- **Then** there is one `PERSON` with `validated: false` covering `TRANSPORTES QUILES SA`, one
+  covering `GARCIA PEREZ, ANTONIO`, and one `ORGANIZATION` covering `FICTICIA ASESORES SL`; the
+  headings on their own give no entities (today the second one gives a `PERSON` `o razón social`)
+- **Test:** `src/detection/domain/recognizers/labelled-name.test.ts` › "DET-76"
+
 ### Addresses after a label
 
 #### DET-70 · An address after a label
@@ -478,6 +528,26 @@ All values are synthetic (ADR 0008).
   `Código cuenta cotización` below the cell `Población` gives no `ADDRESS`: its last word does not
   start the cell
 - **Test:** `src/detection/domain/recognizers/labelled-address.test.ts` › "DET-72"
+
+#### DET-73 · An address written with dashes and loose punctuation
+
+- **Given** each of these lines: `Domicilio: Calle Padre José de Sosa, 22 - 1ª.`,
+  `Domicilio: Calle Teodoro Camino, 27 .`, `Domicilio: C/ Victor de la serna ,43. 10 A`,
+  `Domicilio: Plaza Carrera 7 #114-33. Piso 14` and `Domicilio: Calle Mayor, 5 – 2º B`
+- **When** they are scanned
+- **Then** each gives one `ADDRESS` with `validated: false` covering the whole value after the
+  label, except the last ` .` of `Calle Teodoro Camino, 27 .`; `Domicilio: - 5` gives no `ADDRESS`
+  (a dash is not a word, and `5` has no letter)
+- **Test:** `src/detection/domain/recognizers/labelled-address.test.ts` › "DET-73"
+
+#### DET-74 · Town and province in one field
+
+- **Given** each of `Localidad/ Provincia: Albacete`, `Población / Provincia: La Palma` and
+  `MUNICIPIO/PROVINCIA   MADRID`
+- **When** they are scanned
+- **Then** each gives one `ADDRESS` with `validated: false` covering the town (`Albacete`,
+  `La Palma`, `MADRID`), and no `ADDRESS` starts inside the label
+- **Test:** `src/detection/domain/recognizers/labelled-address.test.ts` › "DET-74"
 
 ### Overlaps
 

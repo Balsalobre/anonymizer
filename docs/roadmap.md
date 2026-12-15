@@ -130,6 +130,11 @@ Makefile                   # project commands (dev, test, lint, check, run…)
 - **v0.2.1** (released): leaks seen on a payslip printed by payroll software. NAF written 2/10, the
   employer's contribution account, towns after a label, name labels inside headings, and model
   entities that are headings or job titles (`DET`, `NER`, `PSE`, `FIX-12`). `ruleSetVersion` 5.
+- **v0.2.2** (proposed): leaks seen when measuring recall on the MEDDOCAN test set (250 synthetic
+  Spanish clinical cases with labelled personal data) and reading the AEAT withholding certificate.
+  Addresses written with dashes and loose punctuation, `Localidad/ Provincia`, `Nombre` and
+  `Apellidos` as separate fields, the name headings of tax forms, and `NASS` (`DET-37`, `DET-73`
+  to `DET-76`). `ruleSetVersion` 6.
 
 ### Phase 7 · Analysis of anonymized data
 
