@@ -118,6 +118,23 @@ describe("names after a label", () => {
   });
 
   test.each([
+    [
+      "Titular del contrato: LUPE FICTICIA EJEMPLO   Número de contador: 123456789",
+      "LUPE FICTICIA EJEMPLO",
+    ],
+    ["Titular del contrato: Vera Ejemplo Guillén", "Vera Ejemplo Guillén"],
+  ])("DET-78 the holder of a contract: %j", (text, name) => {
+    expect(scan(text).filter(({ type }) => type === "PERSON")).toEqual([invalid("PERSON", name)]);
+  });
+
+  test.each(["Titular del contrato", "El titular del contrato podrá darse de baja"])(
+    "DET-78 a contract holder heading alone: %j",
+    (text) => {
+      expect(scan(text)).toEqual([]);
+    },
+  );
+
+  test.each([
     "Remun. total   3.000,00   Grupo   Importe   Aportación del trabajador\nAportación de la empresa",
     "Datos de la empresa contratante",
   ])("DET-59 a label inside a heading: %j", (text) => {

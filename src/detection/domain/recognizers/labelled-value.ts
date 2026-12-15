@@ -52,6 +52,8 @@ const PERSON_LABELS = [
   "apellidos y nombre o razon social",
   "apellidos y nombre, denominacion o razon social",
   "titular",
+  // Bills and contracts name the holder this way (DET-78).
+  "titular del contrato",
   "contribuyente",
   "declarante",
 ];
