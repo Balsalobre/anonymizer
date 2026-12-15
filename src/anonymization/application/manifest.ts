@@ -1,3 +1,4 @@
+import { FINGERPRINTS_VERSION } from "../../classification/index.ts";
 import { RULE_SET_VERSION } from "../../detection/index.ts";
 import { type Hasher, type Key, keyFingerprint } from "../../pseudonymization/index.ts";
 import { toJson } from "./json.ts";
@@ -22,6 +23,7 @@ export function renderManifest(
 ): string {
   return toJson({
     configuration: {},
+    fingerprintsVersion: FINGERPRINTS_VERSION,
     generatedAt: options.generatedAt,
     inputSha256: hasher.sha256(bytes),
     keyFingerprint: keyFingerprint(hasher, options.key),

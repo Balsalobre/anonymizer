@@ -58,6 +58,7 @@ JSON has sorted keys, two-space indentation and a final line break.
 
 ```json
 {
+  "classification": { "class": "other", "method": "none" },
   "entities": [
     {
       "end": 14,
@@ -78,14 +79,17 @@ JSON has sorted keys, two-space indentation and a final line break.
       "validated": true
     }
   ],
+  "pagesReadByOcr": [],
   "pagesWithoutText": [],
-  "schemaVersion": 1
+  "schemaVersion": 1,
+  "unreadableWords": 0
 }
 ```
 
 ```json
 {
   "configuration": {},
+  "fingerprintsVersion": 1,
   "generatedAt": "2026-12-10T09:00:00.000Z",
   "inputSha256": "…64 hex characters…",
   "keyFingerprint": "630dcd2966c4",
@@ -97,8 +101,11 @@ JSON has sorted keys, two-space indentation and a final line break.
 }
 ```
 
-- `pagesWithoutText` in the report lists the pages that came out with no text (`EXT`), or `[]`.
+- `classification` in the report is the class of the document and what decided it (`CLS`).
+- `pagesWithoutText` in the report lists the pages that came out with no text (`EXT`), or `[]`;
+  `pagesReadByOcr` and `unreadableWords` say what OCR read (`OCR`).
 - `inputSha256` is the hash of the file's bytes, before anything is dropped.
+- `fingerprintsVersion` goes up whenever a change in the fingerprints of `CLS` can change a class.
 - `ruleSetVersion` goes up whenever a change in the rules can change an output.
 - `textExtractor` is what read the text: `plain-text`, or `pdfium 2.15.1`. A new version of PDFium can
   change an output.

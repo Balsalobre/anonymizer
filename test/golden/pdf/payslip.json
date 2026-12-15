@@ -1,4 +1,14 @@
 {
+  "classification": {
+    "class": "payslip",
+    "method": "rule",
+    "phrases": [
+      "recibo de salario",
+      "liquido a percibir",
+      "salario base",
+      "contingencias comunes"
+    ]
+  },
   "entities": [
     {
       "end": 103,

@@ -159,6 +159,7 @@ describe("pipeline", () => {
       const { result, files } = await run([input("a.txt", text)]);
       expect(files.get("a.md")).toBe(text);
       expect(json(files, "a.json")).toEqual({
+        classification: { class: "other", method: "none" },
         entities: [],
         pagesReadByOcr: [],
         pagesWithoutText: [],
@@ -377,6 +378,25 @@ describe("pipeline", () => {
     const { files } = await run([input("a.txt", "uno"), input("b.PDF", "dos")]);
     expect(json(files, "a.manifest.json").textExtractor).toBe("plain-text");
     expect(json(files, "b.manifest.json").textExtractor).toBe("fake-pdf 1.0");
+  });
+
+  test("CLS-11 the report says the class of the document and what decided it", async () => {
+    const { file } = await payslip();
+    const { files } = await run([file, input("receta.txt", "Tortilla de patatas")]);
+    expect(json(files, "payslip.json").classification).toEqual({
+      class: "payslip",
+      method: "rule",
+      phrases: ["liquido a percibir", "total devengado"],
+    });
+    expect(json(files, "receta.json").classification).toEqual({ class: "other", method: "none" });
+  });
+
+  test("CLS-12 the manifest says which fingerprints classified it", async () => {
+    const { files } = await run([input("a.txt", "uno")]);
+    expect(json(files, "a.manifest.json")).toMatchObject({
+      fingerprintsVersion: 1,
+      schemaVersion: 1,
+    });
   });
 
   test("PIP-12 a file type nobody reads fails on its own", async () => {

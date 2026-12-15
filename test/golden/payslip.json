@@ -1,4 +1,12 @@
 {
+  "classification": {
+    "class": "payslip",
+    "method": "rule",
+    "phrases": [
+      "liquido a percibir",
+      "total devengado"
+    ]
+  },
   "entities": [
     {
       "end": 94,

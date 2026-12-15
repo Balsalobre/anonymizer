@@ -31,6 +31,7 @@ const PLANTED = [
   "domain-is-pure: src/extraction/domain/bad-imports-infrastructure.ts -> src/extraction/infrastructure/plain-text/reader.ts",
   "domain-is-pure: src/extraction/domain/bad-imports-package.ts -> fs",
   "index-is-domain-and-application-only: src/detection/index.ts -> src/detection/infrastructure/ner/model.ts",
+  "leaf-contexts-are-independent: src/classification/domain/bad-imports-other-leaf.ts -> src/detection/index.ts",
   "leaf-contexts-are-independent: src/detection/domain/bad-imports-other-leaf.test.ts -> src/extraction/index.ts",
   "leaf-contexts-are-independent: src/extraction/domain/bad-imports-downstream.ts -> src/detection/index.ts",
   "leaf-contexts-are-independent: src/pseudonymization/domain/bad-imports-downstream.ts -> src/anonymization/index.ts",

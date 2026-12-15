@@ -1,4 +1,13 @@
 {
+  "classification": {
+    "class": "tax_return",
+    "method": "rule",
+    "phrases": [
+      "declaracion de la renta",
+      "rendimientos del trabajo",
+      "resultado a devolver"
+    ]
+  },
   "entities": [
     {
       "end": 83,

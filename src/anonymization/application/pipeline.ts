@@ -1,3 +1,4 @@
+import { type Classification, classify } from "../../classification/index.ts";
 import { detect, type Entity, type EntityDetector } from "../../detection/index.ts";
 import type { Document, InputFile, TextExtractor } from "../../extraction/index.ts";
 import {
@@ -25,6 +26,8 @@ export interface ScannedDocument {
   readonly pagesWithoutText: readonly number[];
   readonly pagesReadByOcr: readonly number[];
   readonly unreadableWords: number;
+  /** Decided on the original text, before anything is replaced (spec CLS). */
+  readonly classification: Classification;
   readonly entities: readonly Entity[];
 }
 
@@ -59,6 +62,7 @@ export async function scan(
     pagesWithoutText,
     pagesReadByOcr,
     unreadableWords,
+    classification: classify(document),
     entities: await detector.detect(document),
   });
 }
@@ -117,6 +121,7 @@ function buildOutputs(
     pagesWithoutText,
     pagesReadByOcr,
     unreadableWords,
+    classification,
     entities,
   }: ScannedDocument,
   replacements: ReadonlyMap<Entity, Replacement>,
@@ -142,11 +147,12 @@ function buildOutputs(
     { name: names.markdown, content: pages.join("\n\n") },
     {
       name: names.report,
-      content: renderReport(entities, replacementFor, {
-        pagesWithoutText,
-        pagesReadByOcr,
-        unreadableWords,
-      }),
+      content: renderReport(
+        entities,
+        replacementFor,
+        { pagesWithoutText, pagesReadByOcr, unreadableWords },
+        classification,
+      ),
     },
     { name: names.manifest, content: renderManifest(input.bytes, hasher, options, extractor) },
   ];

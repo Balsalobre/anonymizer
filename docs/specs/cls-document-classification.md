@@ -1,7 +1,7 @@
 # Document classification
 
 - **Code:** CLS
-- **Status:** approved
+- **Status:** done
 - **Last reviewed:** 2026-12-15
 
 ## Goal
