@@ -42,6 +42,17 @@ describe("IBAN and CCC", () => {
     expect(scan("Referencia 21000418460200051332")).toEqual([]);
   });
 
+  test.each([
+    ["IBAN: ES88262009615393621*****", "ES88262009615393621*****"],
+    ["ES12 **** **** **** **** 1234", "ES12 **** **** **** **** 1234"],
+  ])("DET-25 masked IBAN: %j", (text, value) => {
+    expect(scan(text)).toEqual([invalid("IBAN", value)]);
+  });
+
+  test.each(["ES12 **** 1234", "****************1234"])("DET-25 not a masked IBAN: %j", (text) => {
+    expect(scan(text).filter(({ type }) => type === "IBAN")).toEqual([]);
+  });
+
   test("DET-23 account number right after another group of digits, with no remnant (DET-63)", () => {
     expect(scan("1234 2100 0418 4502 0005 1332")).toEqual([
       valid("IBAN", "2100 0418 4502 0005 1332"),

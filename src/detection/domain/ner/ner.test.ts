@@ -126,4 +126,25 @@ describe("NER decoding", () => {
       ["Banco de España", "GARCIA PEREZ", "Gestoría Ficticia Asesores, S.L."],
     );
   });
+
+  test("NER-13 a legal form alone is not an organization", () => {
+    const phrases = ["S.L.", "S.A", ".L.", "s.l.u.", "SCOOP", "Ficticia Energía, S.L."];
+    const text = phrases.join("\n");
+    let cursor = 0;
+    const entities = phrases.map((phrase): Entity => {
+      const start = text.indexOf(phrase, cursor);
+      cursor = start + phrase.length;
+      return {
+        type: "ORGANIZATION",
+        span: { page: 1, start, end: cursor },
+        text: phrase,
+        normalized: phrase,
+        source: "ner",
+        validated: false,
+      };
+    });
+    expect(screenModelEntities({ number: 1, text }, entities).map((entity) => entity.text)).toEqual(
+      ["Ficticia Energía, S.L."],
+    );
+  });
 });

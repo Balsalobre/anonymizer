@@ -166,18 +166,48 @@ const CAPITAL = /\p{Lu}/u;
 const CELL_GAP = /[ \u00A0]{2,}|\t/;
 
 /**
- * What a model's entity cannot be (spec NER): it is cut at each line break, and a piece is dropped
- * if its last word has no capital or if it lies in a kept field, such as a job title.
+ * What a model's entity cannot be (spec NER): it grows to whole words, it is cut at each line break,
+ * and a piece is dropped if its last word has no capital, if it is only a legal form, or if it lies
+ * in a kept field, such as a job title.
  */
 export function screenModelEntities(page: TextPage, entities: readonly Entity[]): Entity[] {
   const context = { labelAbove: (offset: number) => labelAbove(page, offset) };
   return entities.flatMap((entity) =>
-    linesOf(entity).filter((piece) => {
+    linesOf(wholeWords(page.text, entity)).filter((piece) => {
       const lastWord = piece.text.match(LETTERS)?.at(-1);
       if (lastWord !== undefined && !CAPITAL.test(lastWord)) return false;
+      if (piece.type === "ORGANIZATION" && isLegalFormAlone(piece.text)) return false;
       return CELL_GAP.test(piece.text) || !isInKeptField(page.text, piece.span.start, context);
     }),
   );
+}
+
+/** Two letters or digits in a row: an edge between them is inside a word. */
+const TWO_WORD_CHARACTERS = /^[\p{L}\p{N}]{2}$/u;
+const inWord = (text: string, at: number) =>
+  at > 0 && TWO_WORD_CHARACTERS.test(text.slice(at - 1, at + 1));
+
+/** The entity grown to the edges of the words it starts or ends in (NER-12): `MINO` → `PALOMINO`. */
+function wholeWords(text: string, entity: Entity): Entity {
+  let { start, end } = entity.span;
+  while (inWord(text, start)) start--;
+  while (inWord(text, end)) end++;
+  if (start === entity.span.start && end === entity.span.end) return entity;
+  const grown = text.slice(start, end);
+  return {
+    ...entity,
+    span: { ...entity.span, start, end },
+    text: grown,
+    normalized: normalize({ ...entity, text: grown }),
+  };
+}
+
+const LEGAL_FORMS = new Set(["sl", "sa", "slu", "sau", "sll", "slne", "sc", "scoop", "cb"]);
+
+/** Only a legal form, or a single letter, with no name before it (NER-13): `S.L.`, `.L.`. */
+function isLegalFormAlone(text: string): boolean {
+  const letters = (text.match(LETTERS) ?? []).join("").toLowerCase();
+  return letters.length <= 1 || LEGAL_FORMS.has(letters);
 }
 
 /** One piece of the entity per line, without spaces at either end. */

@@ -105,6 +105,23 @@ describe("addresses after a label", () => {
     expect(scan(text)).toEqual([invalid("ADDRESS", value)]);
   });
 
+  test.each([
+    ["Dirección de suministro: Calle Ejemplo 5 28013 Madrid", "Calle Ejemplo 5 28013 Madrid"],
+    ["Dirección suministro: Travesía Ficticia", "Travesía Ficticia"],
+    [
+      "Dirección de suministro: Calle Ficticia, Villaejemplo,   Su comercializadora: Ficticia, S.L.",
+      "Calle Ficticia, Villaejemplo",
+    ],
+  ])("DET-77 supply address labels, and a comma at the end: %j", (text, value) => {
+    expect(scan(text)).toEqual([invalid("ADDRESS", value)]);
+  });
+
+  test("DET-77 a comma at the end of a name", () => {
+    expect(scan("Titular: Lupe Ficticia Ejemplo,")).toEqual([
+      invalid("PERSON", "Lupe Ficticia Ejemplo"),
+    ]);
+  });
+
   test("DET-72 in a PDF, the town may be below its label", () => {
     const text = "Municipio\nMADRID";
     const value = text.indexOf("MADRID");

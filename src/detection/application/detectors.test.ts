@@ -69,3 +69,56 @@ test.each([
   expect(found.filter(({ source }) => source === "ner")).toEqual([]);
   if (text.includes("12345678Z")) expect(found.map(({ type }) => type)).toEqual(["NIF"]);
 });
+
+test.each([
+  [
+    "Por potencia   26,36 €   LUPE FICTICIA PALOMINO",
+    [
+      ["Palo", "O"],
+      ["##mino", "B-PER"],
+    ],
+    "PALOMINO",
+  ],
+  [
+    "Lyla Ejemplo Pineda   Contador: 1",
+    [
+      ["Lyla", "B-PER"],
+      ["Ejemplo", "I-PER"],
+      ["Pine", "I-PER"],
+      ["##da", "O"],
+    ],
+    "Lyla Ejemplo Pineda",
+  ],
+] as [string, [string, string][], string][])(
+  "NER-12 an entity inside a word: %j",
+  async (text, words, name) => {
+    const found = await nerDetector(labelling(...words)).detect({ pages: [{ number: 1, text }] });
+    expect(found.map(({ type, text }) => [type, text])).toEqual([["PERSON", name]]);
+  },
+);
+
+test("DET-06 a value found once is hidden everywhere", async () => {
+  const text = [
+    "Titular: Lupe Ficticia Ejemplo",
+    "Lupe Ficticia Ejemplo   Calle Mayor 5",
+    "Lupe Ficticia Ejemplos",
+    "Al",
+  ].join("\n");
+  const detector = layeredDetector(ruleDetector, nerDetector(labelling(["Al", "B-PER"])));
+  const found = await detector.detect({ pages: [{ number: 1, text }] });
+  const second = text.indexOf("Lupe", 10);
+  expect(
+    found.map(({ type, text, span, source, validated }) => [
+      type,
+      text,
+      span.start,
+      source,
+      validated,
+    ]),
+  ).toEqual([
+    ["PERSON", "Lupe Ficticia Ejemplo", 9, "rule", false],
+    ["PERSON", "Lupe Ficticia Ejemplo", second, "rule", false],
+    ["PERSON", "Al", text.lastIndexOf("Al"), "ner", false],
+  ]);
+  expect(found[1]?.normalized).toBe(found[0]?.normalized);
+});

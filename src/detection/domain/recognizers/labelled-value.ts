@@ -12,8 +12,11 @@ import { candidates, NOT_AFTER_WORD, type Recognizer } from "./recognizer.ts";
 
 /** The value ends with its line or its cell: two spaces in a row are a gap between cells. */
 const END_OF_CELL = "[ \\t\\u00A0]*(?:\\r?\\n|$)|[ \\t\\u00A0]{2,}|\\t";
-/** The end of the value, where a dot after a space at the very end is left out (`27 .`, DET-73). */
-const END = `(?=(?:[ \\u00A0]+\\.)?(?:${END_OF_CELL}))`;
+/**
+ * The end of the value. A dot after a space (`27 .`, DET-73) or a comma (`Villaejemplo,`, DET-77) at
+ * the very end is left out.
+ */
+const END = `(?=(?:[ \\u00A0]*,|[ \\u00A0]+\\.)?(?:${END_OF_CELL}))`;
 /** Words joined by `join`, from one up to `most`, and then the end of the value. */
 const words = (word: string, most: number, join: string, end: string): RegExp =>
   new RegExp(`${NOT_AFTER_WORD}${word}(?:(?:${join})${word}){0,${most - 1}}${end}`, "gu");
@@ -68,6 +71,9 @@ const ADDRESS_LABELS = [
   "domicilio habitual",
   "direccion",
   "direccion postal",
+  // Electricity and gas bills (DET-77).
+  "direccion de suministro",
+  "direccion suministro",
   // A town is an address too: payroll software prints it with its postcode (`28013-MADRID`).
   "poblacion",
   "localidad",

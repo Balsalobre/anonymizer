@@ -3,6 +3,7 @@ import type { Entity } from "../domain/entity.ts";
 import { chunkText, decodeEntities, readableCase, screenModelEntities } from "../domain/ner/ner.ts";
 import { normalize } from "../domain/normalize.ts";
 import { resolveOverlaps } from "../domain/overlap.ts";
+import { repeatValues } from "../domain/repeat.ts";
 import type { PagedText } from "../domain/text.ts";
 import type { EntityDetector, TokenClassifier } from "./ports.ts";
 
@@ -38,10 +39,17 @@ export function nerDetector(classifier: TokenClassifier): EntityDetector {
   };
 }
 
-/** Runs every detector and keeps one entity wherever they overlap (ADR 0005). */
+/**
+ * Runs every detector and keeps one entity wherever they overlap (ADR 0005). Then a value found
+ * once is looked for everywhere else, and overlaps are resolved again (ADR 0020).
+ */
 export function layeredDetector(...detectors: readonly EntityDetector[]): EntityDetector {
   return {
-    detect: async (document) =>
-      resolveOverlaps((await Promise.all(detectors.map((d) => d.detect(document)))).flat()),
+    detect: async (document) => {
+      const found = resolveOverlaps(
+        (await Promise.all(detectors.map((d) => d.detect(document)))).flat(),
+      );
+      return resolveOverlaps([...found, ...repeatValues(document, found)]);
+    },
   };
 }

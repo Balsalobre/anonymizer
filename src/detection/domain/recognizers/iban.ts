@@ -10,6 +10,8 @@ import {
 } from "./recognizer.ts";
 
 const SPANISH = wholeValue(`ES(?:${SEPARATOR}?\\d){22}`);
+/** Bills print the account with some digits as `*` (DET-25): nothing can check it. */
+const MASKED = wholeValue(`ES\\d{2}(?:[ \\u00A0]?[\\d*]){20}(?![*])`);
 // Upper case only, so no `i` flag. The end is open: `longestValid` looks for it.
 const FOREIGN = new RegExp(
   `${NOT_AFTER_WORD}(?!ES)[A-Z]{2}\\d{2}(?:[ \\u00A0]?[A-Z0-9]){11,30}`,
@@ -20,7 +22,7 @@ const MIN_LENGTH = 15;
 
 export const iban: Recognizer = {
   type: "IBAN",
-  find: (text) => [...findSpanish(text), ...findForeign(text)],
+  find: (text) => [...findSpanish(text), ...findMasked(text), ...findForeign(text)],
 };
 
 function findSpanish(text: string): Match[] {
@@ -29,6 +31,12 @@ function findSpanish(text: string): Match[] {
     end,
     validated: isValid(compact(value)),
   }));
+}
+
+function findMasked(text: string): Match[] {
+  return candidates(text, MASKED)
+    .filter(({ text: value }) => value.includes("*"))
+    .map(({ start, end }) => ({ start, end, validated: false }));
 }
 
 /** Never reports invalid ones: too many ordinary codes look like a foreign IBAN. */
