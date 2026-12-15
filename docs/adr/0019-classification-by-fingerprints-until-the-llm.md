@@ -46,9 +46,10 @@ we will have anyway.
 
 ## Options
 
-1. **bge-m3, fp32.** The only one that got every class text right. 2.27 GB more in the image, a
-   third of the memory Docker has on this machine next to the NER and the OCR, and up to 9 s per
-   document. It still does not solve `other`.
+1. **bge-m3, fp32.** The only one that got every class text right. 2.27 GB more in the image; the
+   spike, which also ran the OCR, peaked at 2.1 GiB of memory, more than a quarter of what Docker
+   has on this machine, before the NER is loaded. Up to 9 s per document. It still does not solve
+   `other`.
 2. **mDeBERTa, fp32.** 1.1 GB, 12 of 14: it always reads the electricity bill as a contract. It
    does not solve `other` either.
 3. **Fingerprints only in v0.2; the LLM of phase 8 decides what they leave.** No model, no
