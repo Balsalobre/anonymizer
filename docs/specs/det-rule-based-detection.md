@@ -3,7 +3,9 @@
 - **Code:** DET
 - **Status:** done (v0.2.2 changes: addresses with dashes and loose punctuation, labels joined
   to `provincia` by a slash, `Nombre` and `Apellidos` as separate fields, the name headings of tax
-  forms, and `NASS`)
+  forms, `NASS`; then, after measuring 600 synthetic electricity bills: a detected value hidden
+  wherever it is written (ADR 0020), supply address labels, a comma at the end of a value, and masked
+  IBANs)
 - **Last reviewed:** 2026-12-15
 
 ## Goal
@@ -19,7 +21,8 @@ Find structured personal data in a document's text with rules that can be explai
   is validated. The original text stays in memory and never reaches an output (ADR 0010).
 - A span is a page number, starting at 1, plus `start` (inclusive) and `end` (exclusive). Offsets
   count UTF-16 code units, as JavaScript strings do.
-- Every occurrence is reported, even when the same value appears twice.
+- Every occurrence is reported, even when the same value appears twice. A value that one detector
+  found once is also reported wherever else it is written (see "A value found once").
 - Entities are sorted by page, start, end and type. The same text always gives the same list.
 
 ### How a value is matched
@@ -41,6 +44,7 @@ Find structured personal data in a document's text with rules that can be explai
 | `CIF`                  | One of `ABCDEFGHJNPQRSUVW`, 7 digits and a control character (0–9, A–J)                | The control matches, in the form its first letter requires | Yes                                                     |
 | `IBAN`                 | `ES` and 22 digits, with optional separators                                           | mod 97 gives 1                                             | Yes                                                     |
 | `IBAN`                 | Any other country: 15 to 34 characters, with optional spaces                           | mod 97 gives 1                                             | No: too many ordinary codes look like one               |
+| `IBAN`                 | Masked: `ES`, 2 digits and 20 digits or `*`, at least one `*`, with optional spaces    | Never: masked digits cannot be checked                     | Yes                                                     |
 | `IBAN`                 | 20 digits (a Spanish account number, CCC), with optional separators                    | Its two control digits match                               | Only if written 4/4/2/10 or 4/4/4/4/4, or after a label |
 | `NAF`                  | 12 digits, plain or written 2/8/2 or 2/10 with separators or slashes                   | The last two match the rest mod 97                         | Only if written 2/8/2 or after a label                  |
 | `CONTRIBUTION_ACCOUNT` | 11 digits, plain or written 2/7/2 or 2/9 with separators or slashes, **after a label** | The last two match the rest mod 97                         | Yes                                                     |
@@ -88,7 +92,7 @@ value starts its own cell: a word in the middle of a cell is not below a label.
 | `CONTRIBUTION_ACCOUNT` | `código cuenta cotización`, `código cuenta de cotización`, `cód. cuenta cotización`, `cuenta de cotización`, `cuenta cotización`                                                                                                                                         |
 | `PERSON`               | `trabajador`, `trabajadora`, `trabajador/a`, `empleado`, `empleada`, `nombre y apellidos`, `apellidos y nombre`, `nombre`, `apellidos`, `apellidos y nombre o razón social`, `apellidos y nombre, denominación o razón social`, `titular`, `contribuyente`, `declarante` |
 | `ORGANIZATION`         | `empresa`, `razón social`, `nombre o razón social`, `denominación o razón social`, `entidad`, `pagador`                                                                                                                                                                  |
-| `ADDRESS`              | `domicilio`, `domicilio fiscal`, `domicilio habitual`, `dirección`, `dirección postal`, `población`, `localidad`, `municipio`; the last three also joined to `provincia` by a slash                                                                                      |
+| `ADDRESS`              | `domicilio`, `domicilio fiscal`, `domicilio habitual`, `dirección`, `dirección postal`, `dirección de suministro`, `dirección suministro`, `población`, `localidad`, `municipio`; the last three also joined to `provincia` by a slash                                   |
 
 ### Names after a label
 
@@ -124,7 +128,8 @@ other words: one to twelve, each made of letters, digits and `º ª / . ' - #`
 (`C/ Mayor, 5, 3º B`, `Avda. de la Constitución 12, Esc. 2, 4º Izda., 28013 Madrid`). Words are
 joined by one space, by a comma with or without a space on either side (`serna ,43`), or by a dash
 between spaces (`22 - 1ª`, `5 – 2º B`), which is not a word. A dot after a space at the very end
-(`Calle Teodoro Camino, 27 .`) ends the value and stays out of it. One stray character used to make
+(`Calle Teodoro Camino, 27 .`) ends the value and stays out of it, and so does a comma at the very
+end (`Calle Ficticia, Villaejemplo,`); the same holds for names. One stray character used to make
 the whole address fail its shape and stay in sight, so the shape now accepts the punctuation that
 people really write.
 It must hold at least one letter. It is never `validated`. `domicilio` and `dirección` are
@@ -147,7 +152,19 @@ the town stays in sight would make the generalization pointless.
 Every change in the rules that can change an output raises `ruleSetVersion` (spec `PIP`). The v0.2.1
 changes (2/10 NAF, contribution account, name labels at the start of a line or cell, towns, and the
 checks on model entities of spec `NER`) raise it from 4 to 5. The v0.2.2 changes (address
-punctuation, `/ provincia`, `Nombre` and `Apellidos`, form headings, `NASS`) raise it to **6**.
+punctuation, `/ provincia`, `Nombre` and `Apellidos`, form headings, `NASS`, and the changes after
+the electricity bills) raise it to **6**: v0.2.2 is released once, so it is raised once.
+
+### A value found once
+
+A document often writes a value more than once: a bill prints the holder's name after `Titular:`
+and again in the address block, with no label. Each detector finds what it can, and a value found
+in one place could stay in sight in another (ADR 0020). So, after the detectors and the overlap
+resolution, each detected value at least 3 characters long is looked for in every page, written
+exactly the same way (same characters, same case) and as a whole word, as the verification does
+(spec `VER`). Every other occurrence becomes a **repeated entity**: the same type, normalized value,
+source and validation as the entity it repeats, so it gets the same token. Overlaps are then
+resolved again, with the same rules.
 
 ### Overlaps between rules
 
@@ -204,6 +221,17 @@ All values are synthetic (ADR 0008).
 - **When** it is scanned
 - **Then** there is no `NIF`
 - **Test:** `src/detection/domain/detect.test.ts` › "DET-05"
+
+#### DET-06 · A value found once is hidden everywhere
+
+- **Given** the page with the lines `Titular: Lupe Ficticia Ejemplo`,
+  `Lupe Ficticia Ejemplo   Calle Mayor 5`, `Lupe Ficticia Ejemplos` and `Al`, where only the label
+  finds the name, and a model that finds a `PERSON` in `Al`
+- **When** it is scanned by the layered detector
+- **Then** there are two `PERSON` entities covering `Lupe Ficticia Ejemplo`, the second one on line 2
+  with the same normalized value, source `rule` and `validated: false`; `Lupe Ficticia Ejemplos` is
+  not covered (not a whole word), and `Al` is not repeated (shorter than 3 characters)
+- **Test:** `src/detection/application/detectors.test.ts` › "DET-06"
 
 ### NIF, NIE and CIF
 
@@ -297,6 +325,14 @@ All values are synthetic (ADR 0008).
 - **Then** there is one `IBAN` with `validated: false`; with `Referencia 21000418460200051332` there
   are no entities
 - **Test:** `src/detection/domain/recognizers/iban.test.ts` › "DET-24"
+
+#### DET-25 · Masked IBAN
+
+- **Given** each of `IBAN: ES88262009615393621*****` and `ES12 **** **** **** **** 1234`
+- **When** it is scanned
+- **Then** there is one `IBAN` with `validated: false` covering the whole value, asterisks included;
+  `ES12 **** 1234` (too short) and `****************1234` (no `ES`) give no `IBAN`
+- **Test:** `src/detection/domain/recognizers/iban.test.ts` › "DET-25"
 
 ### NAF and CUPS
 
@@ -550,6 +586,18 @@ All values are synthetic (ADR 0008).
 - **Then** each gives one `ADDRESS` with `validated: false` covering the town (`Albacete`,
   `La Palma`, `MADRID`), and no `ADDRESS` starts inside the label
 - **Test:** `src/detection/domain/recognizers/labelled-address.test.ts` › "DET-74"
+
+#### DET-77 · Supply address labels, and a comma at the end
+
+- **Given** each of `Dirección de suministro: Calle Ejemplo 5 28013 Madrid`,
+  `Dirección suministro: Travesía Ficticia`,
+  `Dirección de suministro: Calle Ficticia, Villaejemplo,   Su comercializadora: Ficticia, S.L.` and
+  `Titular: Lupe Ficticia Ejemplo,`
+- **When** it is scanned
+- **Then** there is one `ADDRESS` with `validated: false` covering `Calle Ejemplo 5 28013 Madrid`, one
+  covering `Travesía Ficticia` and one covering `Calle Ficticia, Villaejemplo` (the final comma stays
+  out); the last gives one `PERSON` covering `Lupe Ficticia Ejemplo`
+- **Test:** `src/detection/domain/recognizers/labelled-address.test.ts` › "DET-77"
 
 ### Overlaps
 

@@ -34,21 +34,30 @@ runs on the machine (ADR 0005, ADR 0016).
 
 The model tags too much on forms: a job title in capitals (`FULLSTACK DEVELOPER`, after `Puesto`)
 or a heading (`Centro de trabajo`) becomes an `ORGANIZATION`. Hiding them leaks nothing, but it
-hides data to analyse and fills the report with false entities. Three checks run on each model
-entity, in this order, before overlaps are resolved:
+hides data to analyse and fills the report with false entities. And a value found once is now hidden
+wherever it is written (ADR 0020, spec `DET`), so a false entity costs more. Five checks run on each
+model entity, in this order, before overlaps are resolved:
 
-1. **One line, one entity.** A model entity that crosses a line break is cut at each one, without
+1. **Whole words.** The model reads pieces of words, and sometimes tags only some of them: `MINO`
+   inside `PALOMINO`, `Pine` for `Pineda`. An entity that starts or ends inside a word (a letter or
+   digit on both sides of its edge) grows to the edges of that word, so no piece of a word is left
+   in sight, and the value repeated elsewhere is the whole word.
+2. **One line, one entity.** A model entity that crosses a line break is cut at each one, without
    spaces at either end, and each piece is judged on its own. Form fields do not run on to the next
    line, and judging the whole would let a heading on one line drop a name on the line above.
-2. **A name does not end in lower case.** A piece whose last word has letters and none of them in
+3. **A name does not end in lower case.** A piece whose last word has letters and none of them in
    capitals (`Centro de trabajo`, `Aportación de la empresa`) is dropped. Names and organizations end
    with a capitalized word, or one all in capitals (`Banco de España`, `GARCIA PEREZ`).
-3. **Kept fields.** After the labels `puesto`, `puesto de trabajo`, `puesto trabajo`, `categoría`,
+4. **A legal form alone is not an organization.** An `ORGANIZATION` piece whose letters, without
+   dots, spaces or commas, are only a legal form (`SL`, `SA`, `SLU`, `SAU`, `SLL`, `SLNE`, `SC`,
+   `SCOOP`, `CB`) or a single letter (`.L.`) is dropped. With the name before it, it is kept
+   (`Ficticia Energía, S.L.`).
+5. **Kept fields.** After the labels `puesto`, `puesto de trabajo`, `puesto trabajo`, `categoría`,
    `categoría profesional`, `grupo profesional` and `ocupación`, the value, taken as for names in
    spec `DET` (the rest of the line or cell, the label starting its line or cell), is a **kept
    field**: a model entity inside it is dropped. Rules still apply there, so a NIF in it is hidden.
 
-The pieces of 1 keep the model's type; each gets its own token, as a remnant does.
+The pieces of 2 keep the model's type; each gets its own token, as a remnant does.
 
 ## Scenarios
 
@@ -136,6 +145,23 @@ The pieces of 1 keep the model's type; each gets its own token, as a remnant doe
 - **When** it is scanned
 - **Then** no `ORGANIZATION` is found, and the `NIF` in the third is found as before
 - **Test:** `src/detection/application/detectors.test.ts` › "NER-11"
+
+### NER-12 · An entity inside a word
+
+- **Given** the text `Por potencia   26,36 €   LUPE FICTICIA PALOMINO` and a model that finds a
+  `PERSON` in `MINO`; and the text `Lyla Ejemplo Pineda   Contador: 1` and a model that finds a
+  `PERSON` in `Lyla Ejemplo Pine`
+- **When** it is scanned
+- **Then** the first `PERSON` covers `PALOMINO` and the second covers `Lyla Ejemplo Pineda`
+- **Test:** `src/detection/application/detectors.test.ts` › "NER-12"
+
+### NER-13 · A legal form alone
+
+- **Given** model `ORGANIZATION` entities over `S.L.`, `S.A`, `.L.`, `s.l.u.`, `SCOOP` and
+  `Ficticia Energía, S.L.`
+- **When** they are checked
+- **Then** the first five are dropped and the last one is kept
+- **Test:** `src/detection/domain/ner/ner.test.ts` › "NER-13"
 
 ## Out of scope / pending
 
