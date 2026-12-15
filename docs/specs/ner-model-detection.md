@@ -1,8 +1,8 @@
 # Model-based detection
 
 - **Code:** NER
-- **Status:** done
-- **Last reviewed:** 2026-12-13
+- **Status:** proposed (v0.2.1 changes: what a model's entity cannot be; NER-09..11)
+- **Last reviewed:** 2026-12-15
 
 ## Goal
 
@@ -29,6 +29,26 @@ runs on the machine (ADR 0005, ADR 0016).
 - **A rule beats a model**, even when the model span is longer. Between two model spans, the
   longest wins. What sticks out of the winner is kept as a **remnant** (spec `DET`, DET-63).
 - Model entities are never `validated`.
+
+### What a model's entity cannot be
+
+The model tags too much on forms: a job title in capitals (`FULLSTACK DEVELOPER`, after `Puesto`)
+or a heading (`Centro de trabajo`) becomes an `ORGANIZATION`. Hiding them leaks nothing, but it
+hides data to analyse and fills the report with false entities. Three checks run on each model
+entity, in this order, before overlaps are resolved:
+
+1. **One line, one entity.** A model entity that crosses a line break is cut at each one, without
+   spaces at either end, and each piece is judged on its own. Form fields do not run on to the next
+   line, and judging the whole would let a heading on one line drop a name on the line above.
+2. **A name does not end in lower case.** A piece whose last word has letters and none of them in
+   capitals (`Centro de trabajo`, `Aportación de la empresa`) is dropped. Names and organizations end
+   with a capitalized word, or one all in capitals (`Banco de España`, `GARCIA PEREZ`).
+3. **Kept fields.** After the labels `puesto`, `puesto de trabajo`, `puesto trabajo`, `categoría`,
+   `categoría profesional`, `grupo profesional` and `ocupación`, the value, taken as for names in
+   spec `DET` (the rest of the line or cell, the label starting its line or cell), is a **kept
+   field**: a model entity inside it is dropped. Rules still apply there, so a NIF in it is hidden.
+
+The pieces of 1 keep the model's type; each gets its own token, as a remnant does.
 
 ## Scenarios
 
@@ -92,7 +112,38 @@ runs on the machine (ADR 0005, ADR 0016).
   manifest lists `fake@1` in `models`
 - **Test:** `src/anonymization/application/anonymize-documents.test.ts` › "NER-08"
 
+### NER-09 · An entity across lines
+
+- **Given** the text `Trabajador/a   FICTICIA EJEMPLAR, PERSONA\nCentro de trabajo   1`, and a
+  model that finds one `PERSON` from `FICTICIA` to `trabajo`
+- **When** it is scanned
+- **Then** there is one `PERSON` covering `FICTICIA EJEMPLAR, PERSONA`, and `Centro de trabajo` is in
+  sight
+- **Test:** `src/detection/application/detectors.test.ts` › "NER-09"
+
+### NER-10 · A heading is not a name
+
+- **Given** model entities over `Centro de trabajo`, `Aportación de la empresa`, `Banco de España`,
+  `GARCIA PEREZ` and `Gestoría Ficticia Asesores, S.L.`
+- **When** they are checked
+- **Then** the first two are dropped and the other three are kept
+- **Test:** `src/detection/domain/ner/ner.test.ts` › "NER-10"
+
+### NER-11 · A job title is kept
+
+- **Given** `Puesto trabajo   FULLSTACK DEVELOPER   Cód. trab.   430`, `Categoría: TÉCNICO SUPERIOR` and
+  `Puesto: Analista 12345678Z`, and a model that finds an `ORGANIZATION` in each value
+- **When** it is scanned
+- **Then** no `ORGANIZATION` is found, and the `NIF` in the third is found as before
+- **Test:** `src/detection/application/detectors.test.ts` › "NER-11"
+
 ## Out of scope / pending
+
+- A name written with its last word in lower case (`Ana García de la torre`) is dropped by NER-10.
+  The model misses most of those anyway; a name after a label is still found by the rule (`DET`).
+- A real name written inside a kept field is left in sight, unless a rule finds it.
+- An organization written with a lower-case ending (`Ficticia asesores`, `Empresa Ficticia, s.l.`)
+  is dropped by NER-10 too; after `Empresa`, `Razón social` or `Pagador` the rule still finds it.
 
 - Addresses, places and dates found by the model.
 - Names written all in lower case (`lucia fernandez`): the model misses most of them.

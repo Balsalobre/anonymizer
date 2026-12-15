@@ -2,7 +2,8 @@
 
 - **Code:** FIX
 - **Status:** proposed (phase 3 changes: free text, names, addresses, organizations; phase 6
-  changes: one document of each class, FIX-11)
+  changes: one document of each class, FIX-11; v0.2.1: a payslip as payroll software prints it,
+  FIX-12)
 - **Last reviewed:** 2026-12-15
 
 ## Goal
@@ -16,17 +17,18 @@ Have realistic documents to test with, and make it hard for a real one to enter 
 
 `make fixtures` writes these to `test/fixtures/pdf/`, always byte for byte the same:
 
-| File                     | What it is                                                                                                  |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| `payslip.pdf`            | One page: labels to the left of their values, a table of amounts                                            |
-| `tax-return.pdf`         | Two pages, like a Modelo 100: labels above, numbered boxes, one box per character, margin text              |
-| `notice.pdf`             | One page: a letter in running text, with names, addresses and organizations inside sentences                |
-| `payslip-scanned.pdf`    | The payslip as a light scan: a black-and-white image at 300 dpi, skewed 0.8°, with 0.5 % speckles (`OCR`)   |
-| `tax-return-scanned.pdf` | The tax return as a scan: page 1 light, page 2 with 4 % speckles (`OCR`)                                    |
-| `contract.pdf`           | One page: an employment contract between the employer of the payslip and the person, in clauses (`CLS`)     |
-| `deed.pdf`               | Two pages: a notarial deed of sale of a flat, with the person as buyer and a second invented seller (`CLS`) |
-| `bank-statement.pdf`     | One page: a month of the person's account, with the payslip and a bill among the movements (`CLS`)          |
-| `utility-bill.pdf`       | One page: an electricity bill for the person's home, with its CUPS, period and consumption (`CLS`)          |
+| File                     | What it is                                                                                                             |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| `payslip.pdf`            | One page: labels to the left of their values, a table of amounts                                                       |
+| `tax-return.pdf`         | Two pages, like a Modelo 100: labels above, numbered boxes, one box per character, margin text                         |
+| `notice.pdf`             | One page: a letter in running text, with names, addresses and organizations inside sentences                           |
+| `payslip-scanned.pdf`    | The payslip as a light scan: a black-and-white image at 300 dpi, skewed 0.8°, with 0.5 % speckles (`OCR`)              |
+| `tax-return-scanned.pdf` | The tax return as a scan: page 1 light, page 2 with 4 % speckles (`OCR`)                                               |
+| `contract.pdf`           | One page: an employment contract between the employer of the payslip and the person, in clauses (`CLS`)                |
+| `deed.pdf`               | Two pages: a notarial deed of sale of a flat, with the person as buyer and a second invented seller (`CLS`)            |
+| `bank-statement.pdf`     | One page: a month of the person's account, with the payslip and a bill among the movements (`CLS`)                     |
+| `utility-bill.pdf`       | One page: an electricity bill for the person's home, with its CUPS, period and consumption (`CLS`)                     |
+| `payslip-dense.pdf`      | One page: the same month's payslip as payroll software prints it, several labels and values in each row (`DET`, `NER`) |
 
 - All of them belong to the same invented person, so their tokens must match.
 - They imitate the structure of the real forms, not their logos or exact design, and every page
@@ -38,21 +40,22 @@ Have realistic documents to test with, and make it hard for a real one to enter 
 A made-up NIF with the right letter **may belong to somebody**. Values are valid, so the rules
 accept them, but from ranges that, as far as we know, nobody has been given:
 
-| Type         | Values                                                                           |
-| ------------ | -------------------------------------------------------------------------------- |
-| `NIF`, `NIE` | From `99.990.000` up, and `Z9990000` up                                          |
-| `CIF`        | `B9999xxxx`                                                                      |
-| `IBAN`       | Bank and branch `9999 9999`                                                      |
-| `NAF`        | Province `99`                                                                    |
-| `CUPS`       | Distributor `9999`                                                               |
-| `PHONE`      | `600 000 0xx`                                                                    |
-| `EMAIL`      | `example.com`                                                                    |
-| Name         | With the word `Ficticio` or `Ficticia`                                           |
-| Address      | Street `Calle Ficticia` or `Avenida Ficticia`, postcode `28013` or `28001`       |
-| Organization | With the word `Ficticia` or `Ficticio`, as in `Gestoría Ficticia Asesores, S.L.` |
+| Type                   | Values                                                                           |
+| ---------------------- | -------------------------------------------------------------------------------- |
+| `NIF`, `NIE`           | From `99.990.000` up, and `Z9990000` up                                          |
+| `CIF`                  | `B9999xxxx`                                                                      |
+| `IBAN`                 | Bank and branch `9999 9999`                                                      |
+| `NAF`                  | Province `99`                                                                    |
+| `CONTRIBUTION_ACCOUNT` | Province `99`                                                                    |
+| `CUPS`                 | Distributor `9999`                                                               |
+| `PHONE`                | `600 000 0xx`                                                                    |
+| `EMAIL`                | `example.com`                                                                    |
+| Name                   | With the word `Ficticio` or `Ficticia`                                           |
+| Address                | Street `Calle Ficticia` or `Avenida Ficticia`, postcode `28013` or `28001`       |
+| Organization           | With the word `Ficticia` or `Ficticio`, as in `Gestoría Ficticia Asesores, S.L.` |
 
-Account numbers without IBAN use the same bank and branch. A postcode and a date of birth identify
-nobody on their own, so those are ordinary ones. Mobile numbers have no range reserved for
+Account numbers without IBAN use the same bank and branch. A postcode, a town and a date of birth
+identify nobody on their own, so those are ordinary ones. Mobile numbers have no range reserved for
 fiction: theirs is only very unlikely.
 
 The last digits come from a fixed seed. Check digits are computed by the generator itself, **not
@@ -154,6 +157,19 @@ also fails if git has any file in the first three, or any `*.key`.
   every value on them is recorded like those of the other documents and is in the ranges above
   (FIX-02, FIX-03)
 - **Test:** `tools/fixtures/fixtures.test.ts` › "FIX-11"
+
+### FIX-12 · A payslip as payroll software prints it
+
+- **Given** the generator
+- **When** it writes `payslip-dense.pdf`
+- **Then** its page has, for the same person and employer as `payslip.pdf`: rows with several labels
+  and values (`Empresa … Trabajador/a …`, `NIF/CIF … NIF …`); the NAF written 2/10 on the line
+  below `Nº afiliación a la Seg. Social`; `Código cuenta cotización` and the employer's contribution
+  account; `Población` and the postcode and town joined by a hyphen; `Puesto trabajo` and a job
+  title in capitals; `Centro de trabajo`; and the table headings `Aportación del trabajador` and,
+  below, `Aportación de la empresa`. Every value on it is recorded and in the ranges above (FIX-02,
+  FIX-03), and the job title and the headings are recorded as words that are none of the types
+- **Test:** `tools/fixtures/fixtures.test.ts` › "FIX-12"
 
 ### FIX-04 · A file that should not be there
 

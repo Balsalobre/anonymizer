@@ -127,6 +127,9 @@ Makefile                   # project commands (dev, test, lint, check, run…)
 - Specs: `CLS`. **Done:** [ADR 0019](adr/0019-classification-by-fingerprints-until-the-llm.md); the
   report says the class and the phrases that decided it. Released as `v0.2.0`; the write-up is
   pending.
+- **v0.2.1** (proposed): leaks seen on a payslip printed by payroll software. NAF written 2/10, the
+  employer's contribution account, towns after a label, name labels inside headings, and model
+  entities that are headings or job titles (`DET`, `NER`, `PSE`, `FIX-12`). `ruleSetVersion` 5.
 
 ### Phase 7 · Analysis of anonymized data
 

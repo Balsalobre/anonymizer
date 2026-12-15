@@ -1,7 +1,7 @@
 # Pseudonymization
 
 - **Code:** PSE
-- **Status:** done
+- **Status:** proposed (v0.2.1: `CONTRIBUTION_ACCOUNT`)
 - **Last reviewed:** 2026-12-10
 
 ## Goal
@@ -27,15 +27,16 @@ can be joined without showing the value (ADR 0004).
 Two ways of writing one value must give one token. Spaces, hyphens, dots and slashes are removed
 from every type except email.
 
-| Type                | Then                                                                                       |
-| ------------------- | ------------------------------------------------------------------------------------------ |
-| `NIF`, `NIE`, `CIF` | Upper case                                                                                 |
-| `IBAN`              | Upper case. A validated CCC becomes its full IBAN; an invalid one stays as its 20 digits   |
-| `NAF`               | Nothing more                                                                               |
-| `CUPS`              | Upper case, first 20 characters only: the optional last two do not change the supply point |
-| `PHONE`             | `0034` becomes `+34`; a number without a prefix gets `+34`                                 |
-| `EMAIL`             | Lower case                                                                                 |
-| Invalid ones        | `POSTCODE`: nothing more. `DATE_OF_BIRTH`: lower case                                      |
+| Type                   | Then                                                                                       |
+| ---------------------- | ------------------------------------------------------------------------------------------ |
+| `NIF`, `NIE`, `CIF`    | Upper case                                                                                 |
+| `IBAN`                 | Upper case. A validated CCC becomes its full IBAN; an invalid one stays as its 20 digits   |
+| `NAF`                  | Nothing more                                                                               |
+| `CONTRIBUTION_ACCOUNT` | Nothing more                                                                               |
+| `CUPS`                 | Upper case, first 20 characters only: the optional last two do not change the supply point |
+| `PHONE`                | `0034` becomes `+34`; a number without a prefix gets `+34`                                 |
+| `EMAIL`                | Lower case                                                                                 |
+| Invalid ones           | `POSTCODE`: nothing more. `DATE_OF_BIRTH`: lower case                                      |
 
 ## Scenarios
 
@@ -47,14 +48,15 @@ The test key is the public one: bytes `00`, `01`… `1f` (ADR 0004).
 - **When** these values are pseudonymized
 - **Then** the tokens are:
 
-  | Value                      | Token                  |
-  | -------------------------- | ---------------------- |
-  | `12345678Z`                | `<NIF_6daa784a6ada>`   |
-  | `ES9121000418450200051332` | `<IBAN_3fd012231a0c>`  |
-  | `281234567840`             | `<NAF_ac992c024339>`   |
-  | `ES0021000000000001RK`     | `<CUPS_b2a9c55bd42e>`  |
-  | `+34600000001`             | `<PHONE_4fb5ae0f264b>` |
-  | `persona@example.com`      | `<EMAIL_f9d128b60f0e>` |
+  | Value                      | Token                                 |
+  | -------------------------- | ------------------------------------- |
+  | `12345678Z`                | `<NIF_6daa784a6ada>`                  |
+  | `ES9121000418450200051332` | `<IBAN_3fd012231a0c>`                 |
+  | `281234567840`             | `<NAF_ac992c024339>`                  |
+  | `28123456742`              | `<CONTRIBUTION_ACCOUNT_403452391c43>` |
+  | `ES0021000000000001RK`     | `<CUPS_b2a9c55bd42e>`                 |
+  | `+34600000001`             | `<PHONE_4fb5ae0f264b>`                |
+  | `persona@example.com`      | `<EMAIL_f9d128b60f0e>`                |
 
 - **Test:** `test/pseudonymization/pseudonymization.test.ts` › "PSE-01"
 

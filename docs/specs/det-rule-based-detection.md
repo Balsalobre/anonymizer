@@ -1,8 +1,9 @@
 # Rule-based detection
 
 - **Code:** DET
-- **Status:** done
-- **Last reviewed:** 2026-12-13
+- **Status:** proposed (v0.2.1 changes: NAF written 2/10, the employer's contribution account,
+  name labels that start their line or cell, towns after a label; DET-34..36, DET-59, DET-72)
+- **Last reviewed:** 2026-12-15
 
 ## Goal
 
@@ -32,20 +33,21 @@ Find structured personal data in a document's text with rules that can be explai
 
 ### Recognizers
 
-| Type            | Candidate                                                                    | Validated when                                             | Reported if invalid                                     |
-| --------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------- |
-| `NIF`           | 8 digits (dots allowed for thousands), or K, L or M and 7 digits; a letter   | The letter matches the digits mod 23                       | Yes, unless a space comes before the letter             |
-| `NIE`           | X, Y or Z, 7 digits and a letter                                             | Same, reading X, Y, Z as 0, 1, 2                           | Yes, unless a space comes before the letter             |
-| `CIF`           | One of `ABCDEFGHJNPQRSUVW`, 7 digits and a control character (0–9, A–J)      | The control matches, in the form its first letter requires | Yes                                                     |
-| `IBAN`          | `ES` and 22 digits, with optional separators                                 | mod 97 gives 1                                             | Yes                                                     |
-| `IBAN`          | Any other country: 15 to 34 characters, with optional spaces                 | mod 97 gives 1                                             | No: too many ordinary codes look like one               |
-| `IBAN`          | 20 digits (a Spanish account number, CCC), with optional separators          | Its two control digits match                               | Only if written 4/4/2/10 or 4/4/4/4/4, or after a label |
-| `NAF`           | 12 digits, plain or written 2/8/2 with separators or slashes                 | The last two match the rest mod 97                         | Only if written 2/8/2 or after a label                  |
-| `CUPS`          | `ES`, 16 digits, 2 letters and an optional digit and letter, with separators | The 2 letters match the digits mod 529                     | Yes                                                     |
-| `PHONE`         | 9 digits starting with 6–9, optional `+34` or `0034`; or `+` and 8–15 digits | Always: the format is the check                            | –                                                       |
-| `EMAIL`         | `local@domain.tld`                                                           | Always: the format is the check                            | –                                                       |
-| `POSTCODE`      | 5 digits **after a label**                                                   | The first two are 01–52                                    | Yes                                                     |
-| `DATE_OF_BIRTH` | A date **after a label**                                                     | The date exists and its year has four digits               | Yes                                                     |
+| Type                   | Candidate                                                                              | Validated when                                             | Reported if invalid                                     |
+| ---------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------- |
+| `NIF`                  | 8 digits (dots allowed for thousands), or K, L or M and 7 digits; a letter             | The letter matches the digits mod 23                       | Yes, unless a space comes before the letter             |
+| `NIE`                  | X, Y or Z, 7 digits and a letter                                                       | Same, reading X, Y, Z as 0, 1, 2                           | Yes, unless a space comes before the letter             |
+| `CIF`                  | One of `ABCDEFGHJNPQRSUVW`, 7 digits and a control character (0–9, A–J)                | The control matches, in the form its first letter requires | Yes                                                     |
+| `IBAN`                 | `ES` and 22 digits, with optional separators                                           | mod 97 gives 1                                             | Yes                                                     |
+| `IBAN`                 | Any other country: 15 to 34 characters, with optional spaces                           | mod 97 gives 1                                             | No: too many ordinary codes look like one               |
+| `IBAN`                 | 20 digits (a Spanish account number, CCC), with optional separators                    | Its two control digits match                               | Only if written 4/4/2/10 or 4/4/4/4/4, or after a label |
+| `NAF`                  | 12 digits, plain or written 2/8/2 or 2/10 with separators or slashes                   | The last two match the rest mod 97                         | Only if written 2/8/2 or after a label                  |
+| `CONTRIBUTION_ACCOUNT` | 11 digits, plain or written 2/7/2 or 2/9 with separators or slashes, **after a label** | The last two match the rest mod 97                         | Yes                                                     |
+| `CUPS`                 | `ES`, 16 digits, 2 letters and an optional digit and letter, with separators           | The 2 letters match the digits mod 529                     | Yes                                                     |
+| `PHONE`                | 9 digits starting with 6–9, optional `+34` or `0034`; or `+` and 8–15 digits           | Always: the format is the check                            | –                                                       |
+| `EMAIL`                | `local@domain.tld`                                                                     | Always: the format is the check                            | –                                                       |
+| `POSTCODE`             | 5 digits **after a label**                                                             | The first two are 01–52                                    | Yes                                                     |
+| `DATE_OF_BIRTH`        | A date **after a label**                                                               | The date exists and its year has four digits               | Yes                                                     |
 
 - NIF, NIE and CIF allow one separator after the first letter and before the last character.
 - CIF control: a letter for N, P, Q, R, S and W; a digit for A, B, E and H; either for the rest.
@@ -53,6 +55,14 @@ Find structured personal data in a document's text with rules that can be explai
   the sum of the digits by weights 1, 2, 4, 8, 5, 10, 9, 7, 3, 6 (bank and branch padded to 10
   digits with `00`) mod 11; 10 becomes 1 and 11 becomes 0.
 - NAF: if the 8-digit number is below 10,000,000, its leading zero is dropped before the mod 97.
+  Payroll software often prints it as the province and the other ten digits (`28 1234567840`): a
+  2/10 NAF is reported if it is validated, and if it is invalid only after a label, because two
+  digits and ten more are a common shape for references.
+- Contribution account (código cuenta de cotización): the employer's number in the Social Security,
+  on every payslip. Province (2 digits), number (7) and control (2): the control is the province and
+  the number, read as one 9-digit number, mod 97. It identifies the employer as well as its CIF
+  does. Eleven digits are too common a shape (`34` and a phone number), so it needs a label, like a
+  postcode.
 - Phone digits may be grouped with separators or dots. A number followed by a decimal part or by
   `€` or `EUR` is an amount, not a phone.
 - Dates: `12/03/1980`, `12-03-1980`, `12.03.1980`, `1980-03-12` and `12 de marzo de 1980`. A
@@ -61,21 +71,22 @@ Find structured personal data in a document's text with rules that can be explai
 ### Labels
 
 Postcodes and dates have no check digit: `28013` may be an amount. They count only right after a
-**label**. For a NAF or a CCC, the label only decides whether an invalid one is reported.
+**label**, and so does a contribution account. For a NAF or a CCC, the label only decides whether an invalid one is reported.
 A label is a whole word, matched ignoring case and accents. Between it and the value
 there can be only spaces, `:`, `.`, `-` and at most one line break.
 
 In a PDF, the label may also be the **whole cell right above** the value (spec `EXT`).
 
-| Type            | Labels                                                                                                                                                    |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POSTCODE`      | `C.P.`, `CP`, `código postal`, `cód. postal`                                                                                                              |
-| `DATE_OF_BIRTH` | `fecha de nacimiento`, `fecha nacimiento`, `f. nacimiento`, `f. nac.`, `nacido el`, `nacida el`, `nacido/a el`                                            |
-| `IBAN` (CCC)    | `CCC`, `código cuenta cliente`, `número de cuenta`, `nº de cuenta`, `cuenta`                                                                              |
-| `NAF`           | `NAF`, `NUSS`, `número de afiliación`, `nº afiliación`, `seguridad social`, `S.S.`                                                                        |
-| `PERSON`        | `trabajador`, `trabajadora`, `trabajador/a`, `empleado`, `empleada`, `nombre y apellidos`, `apellidos y nombre`, `titular`, `contribuyente`, `declarante` |
-| `ORGANIZATION`  | `empresa`, `razón social`, `entidad`, `pagador`                                                                                                           |
-| `ADDRESS`       | `domicilio`, `domicilio fiscal`, `domicilio habitual`, `dirección`, `dirección postal`                                                                    |
+| Type                   | Labels                                                                                                                                                    |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POSTCODE`             | `C.P.`, `CP`, `código postal`, `cód. postal`                                                                                                              |
+| `DATE_OF_BIRTH`        | `fecha de nacimiento`, `fecha nacimiento`, `f. nacimiento`, `f. nac.`, `nacido el`, `nacida el`, `nacido/a el`                                            |
+| `IBAN` (CCC)           | `CCC`, `código cuenta cliente`, `número de cuenta`, `nº de cuenta`, `cuenta`                                                                              |
+| `NAF`                  | `NAF`, `NUSS`, `número de afiliación`, `nº afiliación`, `seguridad social`, `seg. social`, `S.S.`                                                         |
+| `CONTRIBUTION_ACCOUNT` | `código cuenta cotización`, `código cuenta de cotización`, `cód. cuenta cotización`, `cuenta de cotización`, `cuenta cotización`                          |
+| `PERSON`               | `trabajador`, `trabajadora`, `trabajador/a`, `empleado`, `empleada`, `nombre y apellidos`, `apellidos y nombre`, `titular`, `contribuyente`, `declarante` |
+| `ORGANIZATION`         | `empresa`, `razón social`, `entidad`, `pagador`                                                                                                           |
+| `ADDRESS`              | `domicilio`, `domicilio fiscal`, `domicilio habitual`, `dirección`, `dirección postal`, `población`, `localidad`, `municipio`                             |
 
 ### Names after a label
 
@@ -83,7 +94,10 @@ A model can miss a name, above all one in capitals; a form says where the name i
 `PERSON` or `ORGANIZATION` label, the **value** is the rest of the line (or of the cell, in a PDF),
 up to the end of the line or to two spaces in a row, with no spaces at either end. It is taken
 only if it has one to six words of letters, joined by spaces, commas, hyphens, apostrophes and
-dots (`GARCIA PEREZ, ANTONIO JOSE`, `José Mª Castañeda`, `TRANSPORTES QUILES SA`). It is never
+dots (`GARCIA PEREZ, ANTONIO JOSE`, `José Mª Castañeda`, `TRANSPORTES QUILES SA`). As for
+addresses (below), the label must **start its line or its cell**: `trabajador` and `empresa` are
+ordinary words too, and in the column headings `Aportación del trabajador` and, on the next line,
+`Aportación de la empresa`, the second heading is no name. It is never
 `validated`, and as a rule's entity it beats any model's entity it overlaps. A value that is itself a
 label of this table, or that starts with the name of a type (`NIF`, `NIE`, `CIF`, `IBAN`, `CCC`,
 `NAF`, `NUSS`, `CUPS`), is not a name: in a column of labels the cell below `Empresa` is `CIF`,
@@ -97,11 +111,23 @@ other words: one to twelve, joined by one space or a comma, each made of letters
 `º ª / . ' -` (`C/ Mayor, 5, 3º B`, `Avda. de la Constitución 12, Esc. 2, 4º Izda., 28013 Madrid`).
 It must hold at least one letter. It is never `validated`. `domicilio` and `dirección` are
 ordinary words of running text, so an address label must also **start its line or its cell** (after
-two spaces in a row, or as the cell above in a PDF): in `Datos del domicilio fiscal de la persona
+two spaces in a row, or as the cell above in a PDF), as a name label must: in `Datos del domicilio fiscal de la persona
 declarante`, the words after it are no address. A postcode inside the value is part of
 the address and is not generalized to its province; a postcode in a cell or line of its own, after
 its own label, is still a `POSTCODE`. As with names, a value that is itself a label of this spec, or
 that starts with the name of a type, is not an address.
+
+A town is an address too: `población`, `localidad` and `municipio` announce one. Payroll software
+prints it with its postcode (`Población 28013-MADRID`); as inside any address, that postcode is
+tokenized with the rest, not generalized. A town is a weaker clue than a street, but next to a
+province, an employer and a salary it narrows the person down; and generalizing the postcode while
+the town stays in sight would make the generalization pointless.
+
+### Rule set version
+
+Every change in the rules that can change an output raises `ruleSetVersion` (spec `PIP`). The v0.2.1
+changes (2/10 NAF, contribution account, name labels at the start of a line or cell, towns, and the
+checks on model entities of spec `NER`) raise it from 4 to **5**.
 
 ### Overlaps between rules
 
@@ -284,6 +310,31 @@ All values are synthetic (ADR 0008).
   `validated: false`
 - **Test:** `src/detection/domain/recognizers/cups.test.ts` › "DET-33"
 
+#### DET-34 · A NAF written as the province and ten digits
+
+- **Given** each of `28 1234567840` and, on the line below `Nº afiliación a la Seg. Social`,
+  `28 1234567841`
+- **When** it is scanned
+- **Then** the first is one validated `NAF` covering the whole value, and the second one `NAF` with
+  `validated: false`; `Referencia 28 1234567841` gives no entities
+- **Test:** `src/detection/domain/recognizers/naf.test.ts` › "DET-34"
+
+#### DET-35 · The employer's contribution account
+
+- **Given** `Código cuenta cotización` followed by each of `28123456742`, `28/1234567/42`,
+  `28 1234567 42` and `28 123456742`, with two spaces or a line break between label and value
+- **When** it is scanned
+- **Then** there is one validated `CONTRIBUTION_ACCOUNT` covering the whole value; with `43` as the
+  control it has `validated: false`
+- **Test:** `src/detection/domain/recognizers/contribution-account.test.ts` › "DET-35"
+
+#### DET-36 · Eleven digits without a label
+
+- **Given** each of `Referencia 28123456742` and `Cuenta: 28 123456742`
+- **When** it is scanned
+- **Then** there is no `CONTRIBUTION_ACCOUNT`
+- **Test:** `src/detection/domain/recognizers/contribution-account.test.ts` › "DET-36"
+
 ### Phone and email
 
 #### DET-40 · Ways of writing a phone number
@@ -383,6 +434,15 @@ All values are synthetic (ADR 0008).
 - **Then** no `PERSON` or `ORGANIZATION` is found, and the NIF is found as before
 - **Test:** `src/detection/domain/recognizers/labelled-name.test.ts` › "DET-58"
 
+#### DET-59 · A label inside a heading
+
+- **Given** the row `Remun. total   3.000,00   Grupo   Importe   Aportación del trabajador` followed by
+  the line `Aportación de la empresa`; and `Datos de la empresa   Empresa Ficticia, S.L.`
+- **When** they are scanned
+- **Then** no `PERSON` or `ORGANIZATION` is found: in neither does the label start its line or its
+  cell
+- **Test:** `src/detection/domain/recognizers/labelled-name.test.ts` › "DET-59"
+
 ### Addresses after a label
 
 #### DET-70 · An address after a label
@@ -407,6 +467,15 @@ All values are synthetic (ADR 0008).
 - **When** they are scanned
 - **Then** no `ADDRESS` is found; the email and the NIF are found as before
 - **Test:** `src/detection/domain/recognizers/labelled-address.test.ts` › "DET-71"
+
+#### DET-72 · A town after a label
+
+- **Given** `Población   28013-MADRID   Categoría   Técnico`; `Localidad: Madrid`; and, in a PDF, the
+  cell `MADRID` below the cell `Municipio`
+- **When** they are scanned
+- **Then** there is one `ADDRESS` with `validated: false` covering `28013-MADRID`, with no `POSTCODE`
+  inside it; one covering `Madrid`; and one covering `MADRID`
+- **Test:** `src/detection/domain/recognizers/labelled-address.test.ts` › "DET-72"
 
 ### Overlaps
 
@@ -450,8 +519,10 @@ All values are synthetic (ADR 0008).
 - Values split across lines, and forms where the label and the value are in different table cells
   (phase 2, `EXT`).
 - Not recognized, so **left in sight**: partly masked IBANs, a DNI without its letter or leading
-  zero, employer Social Security codes, cadastral
-  references, licence plates and passports.
+  zero, a contribution account after the bare abbreviation `C.C.C.` (which also means a bank
+  account), cadastral references, licence plates and passports.
+- Also left in sight on a payslip, on purpose: the employee number (`Cód. trab.`), the seniority
+  date and the job title (spec `NER`, kept fields). Each is weak alone and useful to analyse.
 - A postcode or date of birth without a label is also left in sight.
 - A remnant has its own token, taken from its own text, so it does not join with the whole value
   in another document.
