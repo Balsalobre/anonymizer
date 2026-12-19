@@ -137,7 +137,9 @@ Makefile                   # project commands (dev, test, lint, check, run…)
   to `DET-76`). Then 600 synthetic electricity bills (IDSEM): a detected value hidden wherever it is
   written (ADR 0020, `DET-06`), model entities grown to whole words and legal forms alone dropped
   (`NER-12`, `NER-13`), supply address labels and a final comma (`DET-77`), masked IBANs (`DET-25`), and
-  `Titular del contrato` (`DET-78`).
+  `Titular del contrato` (`DET-78`). Then the official forms filled with invented values: the headings
+  of the SEPE contract models, a date format hint, and `CCC` before a contribution account
+  (`DET-79`, `DET-80`, `DET-38`).
   `ruleSetVersion` 6.
 
 ### Phase 7 · Analysis of anonymized data
