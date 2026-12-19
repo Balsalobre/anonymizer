@@ -1,3 +1,4 @@
+import { NOT_SAID } from "../../../llm/index.ts";
 import { type AnalyzeFolderDependencies, analyzeFolder } from "../../application/analyze-folder.ts";
 import type { DocumentResult } from "../../application/anonymize-documents.ts";
 import {
@@ -5,6 +6,12 @@ import {
   anonymizeFolder,
 } from "../../application/anonymize-folder.ts";
 import { type CreateKeyDependencies, createKey } from "../../application/create-key.ts";
+import {
+  askFolder,
+  classifyFolder,
+  type LlmFolderDependencies,
+  reviewFolder,
+} from "../../application/llm-folder.ts";
 import { type ServeScreenDependencies, serveScreen } from "../../application/serve-screen.ts";
 import { type Command, parseCommand, USAGE } from "./command.ts";
 
@@ -12,6 +19,7 @@ import { type Command, parseCommand, USAGE } from "./command.ts";
 
 export type CliDependencies = AnonymizeFolderDependencies &
   AnalyzeFolderDependencies &
+  LlmFolderDependencies &
   ServeScreenDependencies &
   CreateKeyDependencies & {
     readonly out: (line: string) => void;
@@ -39,6 +47,12 @@ export async function runCli(args: readonly string[], cli: CliDependencies): Pro
         return await serve(command, cli);
       case "analyze":
         return await analysis(command, cli);
+      case "classify":
+        return await classifyCommand(command.input, cli);
+      case "review":
+        return await reviewCommand(command.input, cli);
+      case "ask":
+        return await askCommand(command, cli);
     }
   } catch (error) {
     return fail(cli, describe(error));
@@ -97,6 +111,60 @@ async function analysis(
     ["incomplete", "conflict", "unreadable"].includes(status),
   );
   return problem ? 1 : 0;
+}
+
+/** What the CLI says of the language model's three jobs (spec LLM). */
+async function classifyCommand(input: string, cli: CliDependencies): Promise<ExitCode> {
+  const done = await classifyFolder({ input }, cli);
+  if (!done.ok) return fail(cli, done.error);
+  for (const outcome of done.value) {
+    cli.out(
+      "skipped" in outcome
+        ? `skipped ${outcome.name}: ${outcome.skipped}`
+        : `ok ${outcome.name}: ${outcome.done.class}`,
+    );
+  }
+  return done.value.some((outcome) => "skipped" in outcome) ? 1 : 0;
+}
+
+async function reviewCommand(input: string, cli: CliDependencies): Promise<ExitCode> {
+  const done = await reviewFolder({ input }, cli);
+  if (!done.ok) return fail(cli, done.error);
+  let problem = false;
+  for (const outcome of done.value) {
+    if ("skipped" in outcome) {
+      problem = true;
+      cli.out(`skipped ${outcome.name}: ${outcome.skipped}`);
+    } else if (outcome.done.findings.length === 0) {
+      cli.out(`ok ${outcome.name}: nothing to review`);
+    } else {
+      problem = true;
+      cli.out(`review ${outcome.name}: ${outcome.done.findings.length} findings`);
+      cli.out(`Wrote ${input}/${outcome.name}.review.json`);
+    }
+  }
+  return problem ? 1 : 0;
+}
+
+async function askCommand(
+  command: Extract<Command, { name: "ask" }>,
+  cli: CliDependencies,
+): Promise<ExitCode> {
+  const done = await askFolder(command, cli);
+  if (!done.ok) return fail(cli, done.error);
+  const { answer, skipped } = done.value;
+  for (const { name, reason } of skipped) cli.out(`skipped ${name}: ${reason}`);
+  if (!answer.answerable) {
+    cli.out(NOT_SAID);
+    return skipped.length > 0 ? 1 : 0;
+  }
+  for (const issue of answer.unverified) cli.out(`Not verified: ${issue}`);
+  cli.out(answer.answer);
+  if (answer.sources.length > 0) {
+    cli.out("Sources:");
+    for (const { document, quote } of answer.sources) cli.out(`  ${document}: «${quote}»`);
+  }
+  return answer.unverified.length > 0 || skipped.length > 0 ? 1 : 0;
 }
 
 async function serve(
