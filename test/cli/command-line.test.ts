@@ -346,3 +346,46 @@ describe("PDF", () => {
     expect(await list("out")).toEqual(["b.json", "b.manifest.json", "b.md"]);
   });
 });
+
+describe("ANA-17 the command", () => {
+  const golden = (file: string) =>
+    Bun.file(join(import.meta.dir, "..", "golden", "pdf", file)).text();
+
+  async function writeReports(dir: string, withTaxReturn: boolean): Promise<void> {
+    await mkdir(dir, { recursive: true });
+    await Bun.write(join(dir, "payslip.json"), await golden("payslip.json"));
+    await Bun.write(join(dir, "payslip.md"), await golden("payslip.md"));
+    if (!withTaxReturn) return;
+    await Bun.write(join(dir, "tax-return.json"), await golden("tax-return.json"));
+    await Bun.write(join(dir, "tax-return.md"), await golden("tax-return.md"));
+  }
+
+  test("ANA-17 the command", async () => {
+    await writeReports(join(folder, "in"), true);
+    const run = await anonymizer("analyze", "in", "out");
+    expect(run.code).toBe(0);
+    expect(run.stdout.split("\n")).toEqual([
+      "ok payslip: payslip, used",
+      "ok tax-return: tax_return, used",
+      "analysis: 2 used, 0 not used",
+      "Wrote out/analysis.json and analysis.md",
+      "",
+    ]);
+    expect((await readdir(join(folder, "out"))).sort()).toEqual(["analysis.json", "analysis.md"]);
+  });
+
+  test("ANA-17 an incomplete document makes the code 1", async () => {
+    await writeReports(join(folder, "in"), false);
+    const text = (await golden("payslip.md")).replace(/^Líquido.*$/m, "");
+    await Bun.write(join(folder, "in", "payslip.md"), text);
+    const run = await anonymizer("analyze", "in", "out");
+    expect(run.code).toBe(1);
+    expect(run.stdout).toContain("ok payslip: payslip, incomplete");
+  });
+
+  test("ANA-17 without arguments the usage is printed", async () => {
+    const run = await anonymizer("analyze", "in");
+    expect(run.code).toBe(2);
+    expect(run.stderr).toContain("anonymizer analyze <input> <output>");
+  });
+});

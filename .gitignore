@@ -6,6 +6,7 @@ coverage/
 # Real documents and results never enter git (ADR 0008)
 data/
 out/
+/analysis/
 *.local.*
 
 # Keys and secrets (ADR 0004)
