@@ -69,6 +69,8 @@ For each taxpayer and year:
   difference of zero with twelve months covered means the payslips explain the return.
 - **Income of the year:** the tax return's `gross` if there is one (`source: "tax_return"`),
   else the payslips' (`source: "payslips"`).
+- **A rate needs a gross above zero:** with a `gross` of `0` (or less) the `withholdingRate`, the
+  `effectiveRate` or the `grossChange` that would divide by it is left out, never `0` or an error.
 - **Year over year:** each year after the first of a taxpayer carries `grossChange`, in hundredths
   of a per cent against the previous year with data, only when both have the same `source`.
 
@@ -250,6 +252,15 @@ outside the input folder: <path>`
 - **Then** the taxpayer's table shows `2814804` as `28148.04`, `1500` as `15.00 %` and the
   differences as `0.00`
 - **Test:** `render.test.ts` › "ANA-18 the Markdown"
+
+### ANA-19 · A gross of zero
+
+- **Given** a tax return of one year with `Retribuciones dinerarias   0003   0,00`, and another of
+  the next year with gross 2814804
+- **When** they are analysed
+- **Then** the first year has no `effectiveRate`, the second has no `grossChange` (it would divide
+  by zero), and both are `used`
+- **Test:** `analyze.test.ts` › "ANA-19 a gross of zero"
 
 ## Out of scope / pending
 

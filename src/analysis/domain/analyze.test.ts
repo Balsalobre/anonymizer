@@ -128,6 +128,19 @@ describe("ANA-09 one year against the last", () => {
   });
 });
 
+describe("ANA-19 a gross of zero", () => {
+  test("ANA-19 a gross of zero", () => {
+    const { documents, taxpayers } = analyze([
+      taxReturn("renta-2024", 2024, "0,00"),
+      taxReturn("renta-2025", 2025, "28.148,04"),
+    ]);
+    expect(documents.map(({ status }) => status)).toEqual(["used", "used"]);
+    const [first, second] = taxpayers[0]?.years ?? [];
+    expect(first?.taxReturn?.effectiveRate).toBeUndefined();
+    expect(second?.grossChange).toBeUndefined();
+  });
+});
+
 describe("ANA-10 the same document twice", () => {
   test("ANA-10 the same document twice", () => {
     const { documents, taxpayers } = analyze([payslip("a", 11), payslip("b-scanned", 11)]);
