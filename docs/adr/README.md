@@ -27,5 +27,6 @@ File names: `NNNN-short-title.md`.
 | [0018](0018-tesseract-js-for-ocr.md)                              | tesseract.js for OCR                                             | Accepted                               |
 | [0019](0019-classification-by-fingerprints-until-the-llm.md)      | Classification by fingerprints only, until the local LLM         | Accepted                               |
 | [0020](0020-a-detected-value-is-hidden-wherever-it-is-written.md) | A detected value is hidden wherever it is written                | Accepted                               |
+| [0021](0021-analysis-in-plain-typescript.md)                      | Analysis in plain TypeScript, over the anonymized output         | Accepted                               |
 
-Planned (see the [roadmap](../roadmap.md)): analytical store, LLM runtime and model.
+Planned (see the [roadmap](../roadmap.md)): LLM runtime and model.
