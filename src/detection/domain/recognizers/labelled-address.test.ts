@@ -137,4 +137,33 @@ describe("addresses after a label", () => {
       ["ADDRESS", "MADRID"],
     ]);
   });
+
+  test("DET-79 the headings of the SEPE contract models", () => {
+    const rows: [string, string][] = [
+      ["NOMBRE O RAZÓN SOCIAL DE LA EMPRESA", "TRANSPORTES ALBEDO SL"],
+      ["DOMICILIO SOCIAL", "Calle Alfarería 14"],
+      ["MUNICIPIO DEL DOMICILIO", "ALBACETE"],
+    ];
+    let text = "";
+    const cells: { start: number; end: number; above?: string }[] = [];
+    for (const [heading, value] of rows) {
+      cells.push({ start: text.length, end: text.length + heading.length });
+      text += `${heading}\n`;
+      cells.push({ start: text.length, end: text.length + value.length, above: heading });
+      text += `${value}\n`;
+    }
+    text += "Domicilio social: Calle Alfarería 14";
+    expect(
+      detect({ pages: [{ number: 1, text, cells }] }).map(({ type, text, validated }) => [
+        type,
+        text,
+        validated,
+      ]),
+    ).toEqual([
+      ["ORGANIZATION", "TRANSPORTES ALBEDO SL", false],
+      ["ADDRESS", "Calle Alfarería 14", false],
+      ["ADDRESS", "ALBACETE", false],
+      ["ADDRESS", "Calle Alfarería 14", false],
+    ]);
+  });
 });

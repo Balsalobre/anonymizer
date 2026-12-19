@@ -11,6 +11,8 @@ const CONTRIBUTION_ACCOUNT = wholeValue(
 );
 
 export const CONTRIBUTION_ACCOUNT_LABELS = [
+  // The official payslip model. Eleven digits only: after it, 20 digits are a bank account (DET-38).
+  "ccc",
   "codigo cuenta cotizacion",
   "codigo cuenta de cotizacion",
   "cod. cuenta cotizacion",
