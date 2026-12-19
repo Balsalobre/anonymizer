@@ -28,5 +28,4 @@ File names: `NNNN-short-title.md`.
 | [0019](0019-classification-by-fingerprints-until-the-llm.md)      | Classification by fingerprints only, until the local LLM         | Accepted                               |
 | [0020](0020-a-detected-value-is-hidden-wherever-it-is-written.md) | A detected value is hidden wherever it is written                | Accepted                               |
 | [0021](0021-analysis-in-plain-typescript.md)                      | Analysis in plain TypeScript, over the anonymized output         | Accepted                               |
-
-Planned (see the [roadmap](../roadmap.md)): LLM runtime and model.
+| [0022](0022-local-llm-runtime-and-model.md)                       | A local LLM in its own container, reading only anonymized output | Proposed                               |
