@@ -5,7 +5,8 @@
   to `provincia` by a slash, `Nombre` and `Apellidos` as separate fields, the name headings of tax
   forms, `NASS`; then, after measuring 600 synthetic electricity bills: a detected value hidden
   wherever it is written (ADR 0020), supply address labels, a comma at the end of a value, and masked
-  IBANs, `Titular del contrato`)
+  IBANs, `Titular del contrato`; then, after filling the official forms: the headings of the SEPE
+  contracts, a date format hint, and `CCC` before a contribution account)
 - **Last reviewed:** 2026-12-15
 
 ## Goal
@@ -67,7 +68,9 @@ Find structured personal data in a document's text with rules that can be explai
   on every payslip. Province (2 digits), number (7) and control (2): the control is the province and
   the number, read as one 9-digit number, mod 97. It identifies the employer as well as its CIF
   does. Eleven digits are too common a shape (`34` and a phone number), so it needs a label, like a
-  postcode.
+  postcode. `CCC` means two things: a bank account (código cuenta cliente, 20 digits) and, on the
+  official payslip model, the contribution account (11 digits). After `CCC`, the number of digits
+  decides.
 - Phone digits may be grouped with separators or dots. A number followed by a decimal part or by
   `€` or `EUR` is an amount, not a phone.
 - Dates: `12/03/1980`, `12-03-1980`, `12.03.1980`, `1980-03-12` and `12 de marzo de 1980`. A
@@ -83,16 +86,22 @@ there can be only spaces, `:`, `.`, `-` and at most one line break.
 In a PDF, the label may also be the **whole cell right above** the value (spec `EXT`), if the
 value starts its own cell: a word in the middle of a cell is not below a label.
 
+A format hint in brackets right after a date label is part of the label
+(`Fecha de nacimiento (dd/mm/aaaa)`). Narrow forms print the headings of a row so close together that
+they read as one cell (`FECHA NACIMIENTO (dd/mm/aaaa) Nº SEGURIDAD SOCIAL`): a date below such a cell
+counts when the cell **starts** with a date of birth label. Only dates: a date has a shape of its own,
+and the heading the cell starts with is the one nearest to it.
+
 | Type                   | Labels                                                                                                                                                                                                                                                                                           |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `POSTCODE`             | `C.P.`, `CP`, `código postal`, `cód. postal`                                                                                                                                                                                                                                                     |
 | `DATE_OF_BIRTH`        | `fecha de nacimiento`, `fecha nacimiento`, `f. nacimiento`, `f. nac.`, `nacido el`, `nacida el`, `nacido/a el`                                                                                                                                                                                   |
 | `IBAN` (CCC)           | `CCC`, `código cuenta cliente`, `número de cuenta`, `nº de cuenta`, `cuenta`                                                                                                                                                                                                                     |
 | `NAF`                  | `NAF`, `NUSS`, `NASS`, `número de afiliación`, `nº afiliación`, `seguridad social`, `seg. social`, `S.S.`                                                                                                                                                                                        |
-| `CONTRIBUTION_ACCOUNT` | `código cuenta cotización`, `código cuenta de cotización`, `cód. cuenta cotización`, `cuenta de cotización`, `cuenta cotización`                                                                                                                                                                 |
+| `CONTRIBUTION_ACCOUNT` | `CCC` (11 digits only), `código cuenta cotización`, `código cuenta de cotización`, `cód. cuenta cotización`, `cuenta de cotización`, `cuenta cotización`                                                                                                                                         |
 | `PERSON`               | `trabajador`, `trabajadora`, `trabajador/a`, `empleado`, `empleada`, `nombre y apellidos`, `apellidos y nombre`, `nombre`, `apellidos`, `apellidos y nombre o razón social`, `apellidos y nombre, denominación o razón social`, `titular`, `titular del contrato`, `contribuyente`, `declarante` |
-| `ORGANIZATION`         | `empresa`, `razón social`, `nombre o razón social`, `denominación o razón social`, `entidad`, `pagador`                                                                                                                                                                                          |
-| `ADDRESS`              | `domicilio`, `domicilio fiscal`, `domicilio habitual`, `dirección`, `dirección postal`, `dirección de suministro`, `dirección suministro`, `población`, `localidad`, `municipio`; the last three also joined to `provincia` by a slash                                                           |
+| `ORGANIZATION`         | `empresa`, `razón social`, `nombre o razón social`, `denominación o razón social`, `nombre o razón social de la empresa`, `entidad`, `pagador`                                                                                                                                                   |
+| `ADDRESS`              | `domicilio`, `domicilio fiscal`, `domicilio habitual`, `domicilio social`, `dirección`, `dirección postal`, `dirección de suministro`, `dirección suministro`, `población`, `localidad`, `municipio` (these three also joined to `provincia` by a slash), `municipio del domicilio`              |
 
 ### Names after a label
 
@@ -399,6 +408,16 @@ All values are synthetic (ADR 0008).
   still gives no entities
 - **Test:** `src/detection/domain/recognizers/naf.test.ts` › "DET-37"
 
+#### DET-38 · CCC before a contribution account
+
+- **Given** `CCC: ` followed by each of `28123456742`, `28/1234567/42` and `28 1234567 42`, as the
+  official payslip model prints it; and `CCC: 2812345674`, with ten digits
+- **When** it is scanned
+- **Then** each of the first three is one validated `CONTRIBUTION_ACCOUNT` covering the whole value
+  (with `43` as the control it has `validated: false`); ten digits give no entities; a 20-digit
+  account after `CCC` is still an `IBAN`, as in DET-23 and DET-24
+- **Test:** `src/detection/domain/recognizers/contribution-account.test.ts` › "DET-38"
+
 ### Phone and email
 
 #### DET-40 · Ways of writing a phone number
@@ -468,6 +487,16 @@ All values are synthetic (ADR 0008).
 - **When** it is scanned
 - **Then** there is one `DATE_OF_BIRTH` with `validated: false`
 - **Test:** `src/detection/domain/recognizers/birth-date.test.ts` › "DET-55"
+
+#### DET-80 · A date of birth with a format hint, below a row of headings
+
+- **Given** the line `Fecha de nacimiento (dd/mm/aaaa): 12/03/1980`; and, in a PDF, the cell
+  `12/03/1980` below the cell `FECHA NACIMIENTO (dd/mm/aaaa) Nº SEGURIDAD SOCIAL`, and the same date
+  below the cell `FECHA NACIMIENTO (dd/mm/aaaa)`
+- **When** they are scanned
+- **Then** each gives one validated `DATE_OF_BIRTH` covering `12/03/1980`; the cell `12/03/1980` below
+  the cell `Fecha de la nómina Nº SEGURIDAD SOCIAL` gives no entities, as in DET-54
+- **Test:** `src/detection/domain/recognizers/birth-date.test.ts` › "DET-80"
 
 ### Names after a label
 
@@ -541,6 +570,19 @@ All values are synthetic (ADR 0008).
   covering `Vera Ejemplo Guillén`; the heading and the running text give no `PERSON` (today the
   first two give none either: `del contrato` starts in lower case, so `titular` is read as a heading)
 - **Test:** `src/detection/domain/recognizers/labelled-name.test.ts` › "DET-78"
+
+#### DET-79 · The headings of the SEPE contract models
+
+- **Given** in a PDF the cell `TRANSPORTES ALBEDO SL` below the cell
+  `NOMBRE O RAZÓN SOCIAL DE LA EMPRESA`, the cell `Calle Alfarería 14` below the cell
+  `DOMICILIO SOCIAL`, and the cell `ALBACETE` below the cell `MUNICIPIO DEL DOMICILIO`; and the line
+  `Domicilio social: Calle Alfarería 14`
+- **When** they are scanned
+- **Then** there is one `ORGANIZATION` with `validated: false` covering `TRANSPORTES ALBEDO SL`, one
+  `ADDRESS` covering `Calle Alfarería 14` (in the cell and in the line) and one covering `ALBACETE`;
+  the headings give no entities (today they give the `PERSON` `O RAZÓN SOCIAL DE LA EMPRESA`, and the
+  `ADDRESS` `SOCIAL`, which ADR 0020 then hides everywhere, and `DEL DOMICILIO`)
+- **Test:** `src/detection/domain/recognizers/labelled-address.test.ts` › "DET-79"
 
 ### Addresses after a label
 
@@ -652,8 +694,7 @@ All values are synthetic (ADR 0008).
 - Values split across lines, and forms where the label and the value are in different table cells
   (phase 2, `EXT`).
 - Not recognized, so **left in sight**: partly masked IBANs, a DNI without its letter or leading
-  zero, a contribution account after the bare abbreviation `C.C.C.` (which also means a bank
-  account), cadastral references, licence plates and passports.
+  zero, a contribution account after `C.C.C.` written with dots, cadastral references, licence plates and passports.
 - Also left in sight on a payslip, on purpose: the employee number (`Cód. trab.`), the seniority
   date and the job title (spec `NER`, kept fields). Each is weak alone and useful to analyse.
 - A postcode or date of birth without a label is also left in sight.
