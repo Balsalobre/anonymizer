@@ -44,7 +44,7 @@ src/
   main.ts                  # composition root: the only place that wires infrastructure to ports
   classification/          # phase 6: fingerprints (ADR 0019); leaf context, pure domain
   analysis/                # phase 7: figures from anonymized text (ADR 0021); leaf context, pure domain
-  # later: llm/ (phase 8, ADR 0022)
+  llm/                     # phase 8: prompts, verification of what the model says, Ollama adapter (ADR 0022)
 tools/
   fixtures/                # synthetic document generator (ADR 0008)
   guard/                   # refuses files that could be real documents
@@ -162,10 +162,11 @@ Makefile                   # project commands (dev, test, lint, check, run…)
 - Three jobs, each its own command and each writing files next to the reports, never into them:
   `ask` (questions about anonymized documents, with verified sources), `review` (what detection
   may have left written) and `classify` (the documents ADR 0019 leaves as `other`).
-- Spike 0005 measures the candidate models on this machine (RTX 3060, 12 GB) and names the one the
-  ADR pins by revision and hash.
+- [Spike 0005](spikes/0005-local-llm-candidates.md) measured five candidates on this machine (RTX
+  3060, 12 GB): Qwen3 14B, pinned by revision and hash.
 - Release `v0.3.0` and write-up #3 (using the data).
-- Specs: `LLM`.
+- Specs: `LLM`. **Done:** leaf context `src/llm/`; `ask`, `classify` and `review`; the model runs in
+  the `llm` service with no way out.
 
 ## Out of scope (for now)
 

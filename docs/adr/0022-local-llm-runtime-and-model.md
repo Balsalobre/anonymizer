@@ -1,8 +1,8 @@
 # ADR 0022 · A local LLM in its own container, reading only anonymized output
 
-- **Status:** Proposed (2026-12-19). The runtime and the rules are decided here; the model is
-  named and pinned by an amendment once spike 0005 (still to be written) has
-  measured the candidates (the way ADR 0019 followed spike 0004).
+- **Status:** Accepted (2026-12-19). The runtime and the rules were decided first; the model was
+  named after [spike 0005](../spikes/0005-local-llm-candidates.md) measured the candidates (the
+  way ADR 0019 followed spike 0004).
 - **Related:** [ADR 0002](0002-offline-by-construction.md), [ADR 0003](0003-deterministic-typed-pipeline.md),
   [ADR 0012](0012-stock-proxy-in-front-of-an-isolated-worker.md),
   [ADR 0016](0016-ner-model-and-web-screen.md), [ADR 0017](0017-independent-contexts-and-one-orchestrator.md),
@@ -47,9 +47,11 @@ Ollama is not reachable from the browser or from the LAN. The `proxy` of ADR 001
 ### 2. Models are fetched at build time, never at run time
 
 A model is not downloaded by the container that runs it: that container cannot reach anything.
-A one-off service `llm-fetch` (the only one with network, like `dev`) downloads the model into a
-named volume and **checks it against `models/llm.sha256`**, as ADR 0016 does for the NER model.
-`llm` mounts the volume **read-only**. If the check fails, the volume is not used.
+Two one-off steps. `llm-fetch` (with network, like `dev`) downloads the file at the fixed revision
+into a volume and **checks it against `models/llm.sha256`**, as ADR 0016 does for the NER model;
+the file is deleted if the hash does not match. `llm-create` (no network at all) checks it again
+and imports it with the `Modelfile` of the repository into the store that `llm` mounts
+**read-only**.
 
 ### 3. How the model is pinned: a file at a fixed revision, not a registry tag
 
@@ -97,20 +99,30 @@ here, with its first adapter.
 
 ## The model
 
-Candidates that fit 12 GB of VRAM at 4-bit with room for a useful context, from the Ollama library
-sizes seen in third-party listings (to verify in the spike, not taken as measured):
+**Qwen3 14B, `Q4_K_M`:** the file `Qwen3-14B-Q4_K_M.gguf` of `Qwen/Qwen3-14B-GGUF` at revision
+`530227a7d994db8eca5ab5ced2fb692b614357fd`, 9.0 GB, Apache 2.0, SHA-256
+`500a8806e85ee9c83f3ae08420295592451379b4f8cf2d0f41c15dffeb6b81f0`. The revision and the URL are in
+`models/llm.env`, the hash in `models/llm.sha256`, and the way Ollama serves it (chat template with
+thinking off, sampling) in `models/llm/Modelfile`.
 
-| Candidate            | Size at 4-bit | Notes                                                         |
-| -------------------- | ------------- | ------------------------------------------------------------- |
-| A 14B (Qwen3 14B)    | about 9.3 GB  | Strong at instructions and JSON; little VRAM left for context |
-| A 12B (Gemma family) | about 8 GB    | More room for context; its license is not an OSI one          |
-| Mistral Nemo 12B     | about 7 GB    | Multilingual and Apache 2.0; older                            |
+The rule for the choice was the one that, in spike 0005, gets the most right on the three jobs
+over synthetic and anonymized documents in Spanish, with the structured-output schema, within
+12 GB of VRAM and Docker's 7.7 GB of memory, and with a license we can name. Five candidates were
+measured:
 
-**Rule for the choice:** the one that, in spike 0005, gets the most right on the three jobs over
-synthetic documents and over the anonymized MEDDOCAN and IDSEM outputs, in Spanish, with the
-structured-output schema, within the 12 GB and the 7.7 GB of Docker memory, and with a license we
-can name in the README. The spike measures the file we ship, not a published score (the lesson of
-ADR 0019). **Model:** _to be named here by amendment, with its revision and SHA-256._
+| Candidate        | Size at 4-bit | What the spike found                                                                     |
+| ---------------- | ------------- | ---------------------------------------------------------------------------------------- |
+| **Qwen3 14B**    | 9.3 GB        | Most right overall; the only one that refuses what the documents do not say              |
+| Gemma 4 12B      | 8.0 GB        | The best reviewer, but untidy answers and it answers a related field instead of refusing |
+| Qwen3.5 9B       | 6.6 GB        | Does sums itself; its quotations are not in the documents                                |
+| Gemma 3 12B      | 8.2 GB        | Noisy review (39 wrong findings)                                                         |
+| Mistral Nemo 12B | 7.1 GB        | Finds 4 of 9 leaks, and is the slowest                                                   |
+
+The file that is shipped was measured again, not the one of the library (the lesson of ADR 0019):
+it gets the same answers twice on this machine. With a context of 8192 tokens it takes 10.9 GB of
+VRAM and 2.8 GiB of RAM, so Docker's memory is enough and `.wslconfig` is not touched.
+
+Gemma 4 12B is the one to measure next if the review matters more than the questions.
 
 ## Consequences
 
@@ -118,10 +130,13 @@ ADR 0019). **Model:** _to be named here by amendment, with its revision and SHA-
   spec `NET` covers the new service too.
 - ✔ The model cannot change without the check failing; the prompts and parameters are in git.
 - ✔ `run` is untouched: same bytes, no GPU, no model.
-- ✘ The first `make llm-fetch` downloads several GB, and the image of the model needs about twice
-  its size on disk until the original file is removed.
-- ✘ Docker Desktop's 7.7 GB of memory may be short for loading a 9 GB model; the spike will say if
-  `.wslconfig` has to give WSL2 more.
+- ✘ The first `make llm-fetch` downloads 9 GB, and the store keeps a copy of the file next to the
+  original (18 GB in two volumes) until the original volume is removed.
+- ✘ The Docker VM is shared with whatever else runs in Docker Desktop: the `llm` service loads one
+  model at a time and unloads it after 5 minutes, because two models and a download once took the
+  engine down (spike 0005).
+- ✘ A context of 8192 tokens is what fits next to this model in 12 GB; longer documents are read in
+  windows, and a question over more than fits is refused.
 - ✘ A GPU answer is repeatable, not guaranteed identical.
 - ✘ The model reads only what detection left, so it can find **leaks** (what is still written) but
   not **false positives** whose original text is gone (spec `LLM`, review).
