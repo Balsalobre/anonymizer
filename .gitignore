@@ -18,6 +18,9 @@ keys/
 # Downloaded model weights (fetched by the build, pinned by hash)
 models/*
 !models/ner.sha256
+!models/llm.sha256
+!models/llm.env
+!models/llm/
 
 # Editors and OS
 .vscode/

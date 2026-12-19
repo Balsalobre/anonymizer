@@ -1,0 +1,29 @@
+# How Ollama serves the checked file (ADR 0022). The template and the parameters are here, in the
+# repository, so what runs can be read as a diff: Qwen3's chat format with thinking switched off,
+# and the sampling of spec LLM (every request also sends temperature 0 and a seed).
+FROM /files/Qwen3-14B-Q4_K_M.gguf
+
+TEMPLATE """{{- if .System }}<|im_start|>system
+{{ .System }}<|im_end|>
+{{ end }}
+{{- range $i, $_ := .Messages }}
+{{- $last := eq (len (slice $.Messages $i)) 1 -}}
+{{- if eq .Role "user" }}<|im_start|>user
+{{ .Content }}<|im_end|>
+{{ else if eq .Role "assistant" }}<|im_start|>assistant
+{{ .Content }}{{ if not $last }}<|im_end|>
+{{ end }}
+{{- end }}
+{{- if and (ne .Role "assistant") $last }}<|im_start|>assistant
+<think>
+
+</think>
+
+{{ end }}
+{{- end }}"""
+
+PARAMETER stop <|im_start|>
+PARAMETER stop <|im_end|>
+PARAMETER temperature 0
+PARAMETER top_k 1
+PARAMETER seed 0
