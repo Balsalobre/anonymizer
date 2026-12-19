@@ -20,5 +20,5 @@ test change in the same commit. Template: [_template.md](_template.md).
 | `NET` | [Offline guarantee](net-offline-guarantee.md)                                    | 4     | done        |
 | `OCR` | [Scanned documents](ocr-scanned-documents.md) (OCR of pages without text)        | 5     | done        |
 | `CLS` | [Document classification](cls-document-classification.md) (fingerprints)         | 6     | done        |
-| `ANA` | Analysis of anonymized data                                                      | 7     | not written |
+| `ANA` | [Analysis of anonymized data](ana-analysis.md) (payslips and tax returns)        | 7     | done        |
 | `LLM` | Local LLM over anonymized output                                                 | 8     | not written |
