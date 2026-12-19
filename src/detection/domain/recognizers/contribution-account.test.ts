@@ -25,4 +25,23 @@ describe("contribution account", () => {
       expect(scan(text).filter(({ type }) => type === "CONTRIBUTION_ACCOUNT")).toEqual([]);
     },
   );
+
+  test.each(["28123456742", "28/1234567/42", "28 1234567 42"])(
+    "DET-38 CCC before a contribution account: %s",
+    (value) => {
+      expect(scan(`CCC: ${value}`)).toEqual([valid("CONTRIBUTION_ACCOUNT", value)]);
+    },
+  );
+
+  test("DET-38 a wrong control", () => {
+    expect(scan("CCC: 28123456743")).toEqual([invalid("CONTRIBUTION_ACCOUNT", "28123456743")]);
+  });
+
+  test("DET-38 ten digits give no entities", () => {
+    expect(scan("CCC: 2812345674")).toEqual([]);
+  });
+
+  test("DET-38 a 20-digit account after CCC is still an IBAN", () => {
+    expect(scan("CCC: 2100 0418 45 0200051332").map(({ type }) => type)).toEqual(["IBAN"]);
+  });
 });

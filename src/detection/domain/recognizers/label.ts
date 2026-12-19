@@ -17,6 +17,8 @@ const ACCENTED: Readonly<Record<string, string>> = {
   o: "[oóò]\\u0301?",
   u: "[uúù]\\u0301?",
   ".": "\\.",
+  "(": "\\(",
+  ")": "\\)",
   " ": "[ \\t\\u00A0]+",
   // `Localidad/ Provincia`, `Población / Provincia`.
   "/": "[ \\t\\u00A0]*/[ \\t\\u00A0]*",
@@ -56,14 +58,28 @@ export function fieldMatcher(...labels: readonly string[]): LabelMatcher {
   };
 }
 
+/**
+ * Like `labelMatcher`, but the cell above may hold more than the label, as long as it starts with
+ * one: narrow forms print a row of headings so close together that they read as one cell
+ * (`FECHA NACIMIENTO (dd/mm/aaaa) Nº SEGURIDAD SOCIAL`). Only for values with a shape of their own,
+ * such as dates: the heading the cell starts with is the nearest one.
+ */
+export function rowLabelMatcher(...labels: readonly string[]): LabelMatcher {
+  const starts = new RegExp(`^[ \\t\\u00A0]*(?:${pattern(labels)})(?!${WORD})`, "iu");
+  return matcher(labels, `(?<!${WORD})`, (above) => starts.test(above));
+}
+
 export type LabelMatcher = (text: string, start: number, context: Context) => boolean;
 
-function matcher(labels: readonly string[], lead: string): LabelMatcher {
+function matcher(
+  labels: readonly string[],
+  lead: string,
+  isCell: (above: string) => boolean = isLabel(...labels),
+): LabelMatcher {
   const alternatives = pattern(labels);
   // The text is cut LOOK_BACK characters before the value, far more than a label and its gap, so
   // `^` only matches the true start of the text.
   const before = new RegExp(`${lead}(?:${alternatives})(?!${WORD})${GAP}$`, "iu");
-  const isCell = isLabel(...labels);
   return (text, start, context) => {
     const preceding = text.slice(Math.max(0, start - LOOK_BACK), start);
     if (before.test(preceding)) return true;

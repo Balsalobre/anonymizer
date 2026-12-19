@@ -63,6 +63,8 @@ const ORGANIZATION_LABELS = [
   "razon social",
   "nombre o razon social",
   "denominacion o razon social",
+  // The SEPE contract models (DET-79).
+  "nombre o razon social de la empresa",
   "entidad",
   "pagador",
 ];
@@ -71,6 +73,9 @@ const ADDRESS_LABELS = [
   "domicilio",
   "domicilio fiscal",
   "domicilio habitual",
+  // The SEPE contract models (DET-79).
+  "domicilio social",
+  "municipio del domicilio",
   "direccion",
   "direccion postal",
   // Electricity and gas bills (DET-77).
@@ -107,6 +112,21 @@ const isNotAValue = (value: string) => isAnyLabel(value) || TYPE_NAME.test(value
 const HAS_LETTER = /\p{L}/u;
 
 /**
+ * A longer heading starts with a shorter label: `NOMBRE O RAZÓN SOCIAL DE LA EMPRESA` with `nombre`,
+ * `DOMICILIO SOCIAL` with `domicilio`. If the cell, from its start to the end of the value, is a
+ * label, the value is the rest of that heading (DET-79).
+ */
+const isRestOfLongerLabel = (text: string, start: number, found: string) => {
+  const before = text.slice(0, start);
+  const cellStart = Math.max(
+    before.lastIndexOf("\n"),
+    before.lastIndexOf("\t"),
+    before.lastIndexOf("  "),
+  );
+  return isAnyLabel(text.slice(cellStart + 1, start + found.length));
+};
+
+/**
  * `Nombre del pagador`: a value in lower case, after nothing but one space from a label, is the rest
  * of a heading (DET-75). After `:`, a line break or a gap between cells it is still a name.
  */
@@ -131,6 +151,7 @@ function labelledValue(
             isLabelled(text, start, context) &&
             HAS_LETTER.test(found) &&
             !isNotAValue(found) &&
+            !isRestOfLongerLabel(text, start, found) &&
             !isNoValue(text, start, found),
         )
         .map(({ start, end }) => ({ start, end, validated: false })),

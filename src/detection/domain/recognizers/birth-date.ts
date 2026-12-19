@@ -1,4 +1,4 @@
-import { labelMatcher } from "./label.ts";
+import { rowLabelMatcher } from "./label.ts";
 import { type Candidate, candidates, type Recognizer, wholeValue } from "./recognizer.ts";
 
 const MONTHS = [
@@ -30,7 +30,12 @@ export const BIRTH_DATE_LABELS = [
   "nacido/a el",
 ];
 
-const isLabelled = labelMatcher(...BIRTH_DATE_LABELS);
+/** Forms print the format they ask for right after the label (DET-80). */
+const FORMAT_HINT = " (dd/mm/aaaa)";
+const isLabelled = rowLabelMatcher(
+  ...BIRTH_DATE_LABELS,
+  ...BIRTH_DATE_LABELS.map((label) => `${label}${FORMAT_HINT}`),
+);
 
 export const birthDate: Recognizer = {
   type: "DATE_OF_BIRTH",
