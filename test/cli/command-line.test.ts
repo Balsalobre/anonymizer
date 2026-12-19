@@ -389,3 +389,20 @@ describe("ANA-17 the command", () => {
     expect(run.stderr).toContain("anonymizer analyze <input> <output>");
   });
 });
+
+describe("LLM-40 the commands, in a process of their own", () => {
+  test("LLM-40 without arguments the usage is printed", async () => {
+    const run = await anonymizer("ask");
+    expect(run.code).toBe(2);
+    expect(run.stderr).toContain("anonymizer classify <input>");
+  });
+
+  test("LLM-05 with no model running, the message and the code 2", async () => {
+    await put("out/a.json", '{"classification":{"class":"other"},"entities":[]}');
+    await put("out/a.md", "hola");
+    await put("out/a.manifest.json", "{}");
+    const run = await anonymizer("classify", "out");
+    expect(run.code).toBe(2);
+    expect(run.stderr).toContain("The language model is not running. Start it with: make llm");
+  });
+});

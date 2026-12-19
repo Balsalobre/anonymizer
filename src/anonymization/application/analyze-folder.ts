@@ -7,6 +7,7 @@ import {
 import { err, ok, type Result } from "../../shared/result.ts";
 import { toJson } from "./json.ts";
 import type { AnonymizedDocument, AnonymizedFolder, InputFolder, OutputWriter } from "./ports.ts";
+import { readReport } from "./reports.ts";
 
 export interface AnalyzeFolderRequest {
   /** A folder written by a run. */
@@ -47,37 +48,7 @@ export async function analyzeFolder(
 function toDocument({ name, report, text }: AnonymizedDocument): AnalyzableDocument {
   const unreadable = { name, documentClass: undefined, text: "", entities: [] };
   if (text === undefined) return unreadable;
-  const parsed = parse(report);
+  const parsed = readReport(report);
   if (parsed === undefined) return unreadable;
   return { name, documentClass: parsed.documentClass, text, entities: parsed.entities };
 }
-
-/** What of a report analysis reads; anything else about its shape is checked below. */
-interface ReportShape {
-  readonly classification?: { readonly class?: unknown };
-  readonly entities?: unknown;
-}
-
-function parse(report: string) {
-  let value: unknown;
-  try {
-    value = JSON.parse(report);
-  } catch {
-    return undefined;
-  }
-  if (!isRecord(value)) return undefined;
-  const shape: ReportShape = value;
-  const documentClass = shape.classification?.class;
-  if (typeof documentClass !== "string" || !Array.isArray(shape.entities)) return undefined;
-  const entities = shape.entities
-    .filter(isRecord)
-    .flatMap(({ type, token, start }) =>
-      typeof type === "string" && typeof start === "number"
-        ? [{ type, start, ...(typeof token === "string" ? { token } : {}) }]
-        : [],
-    );
-  return { documentClass, entities };
-}
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);

@@ -6,9 +6,11 @@ import type { AnonymizedDocument, AnonymizedFolder } from "../../application/por
 /** The reports of a run in a folder of the file system, each with its anonymized text. */
 export const fileAnonymizedFolder: AnonymizedFolder = {
   read,
+  hasManifest,
+  readFile: readText,
 };
 
-const NOT_REPORTS = /\.manifest\.json$|^analysis\.json$/;
+const NOT_REPORTS = /\.manifest\.json$|\.llm\.json$|\.review\.json$|^analysis\.json$/;
 
 async function read(folder: string): Promise<Result<readonly AnonymizedDocument[], "missing">> {
   let entries: string[];
@@ -40,4 +42,20 @@ async function read(folder: string): Promise<Result<readonly AnonymizedDocument[
       })),
     ),
   );
+}
+
+async function hasManifest(folder: string): Promise<boolean> {
+  try {
+    return (await readdir(folder)).some((entry) => entry.endsWith(".manifest.json"));
+  } catch {
+    return false;
+  }
+}
+
+async function readText(path: string): Promise<Result<string, "missing">> {
+  try {
+    return ok(await readFile(path, "utf8"));
+  } catch {
+    return err("missing");
+  }
 }

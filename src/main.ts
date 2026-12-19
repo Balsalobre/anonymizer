@@ -11,6 +11,7 @@ import { extractorByExtension } from "./extraction/index.ts";
 import { tesseractRecognizer } from "./extraction/infrastructure/ocr/tesseract-recognizer.ts";
 import { pdfExtractor } from "./extraction/infrastructure/pdf/pdfium-extractor.ts";
 import { plainTextExtractor } from "./extraction/infrastructure/plain-text/plain-text-extractor.ts";
+import { ollamaModel } from "./llm/infrastructure/ollama/ollama-model.ts";
 import { nodeHasher } from "./pseudonymization/infrastructure/crypto/node-hasher.ts";
 import { fileKeyStore } from "./pseudonymization/infrastructure/keystore/file-key-store.ts";
 
@@ -29,6 +30,11 @@ process.exitCode = await runCli(process.argv.slice(2), {
   anonymizedFolder: fileAnonymizedFolder,
   writerFor: folderWriter,
   webServer: bunWebServer,
+  model: ollamaModel({
+    baseUrl: process.env["ANONYMIZER_LLM_URL"] ?? "http://llm:11434",
+    model: "anonymizer-llm",
+  }),
+  gateDetector: ruleDetector,
   settings: {
     toolVersion: packageJson.version,
     now: () => new Date().toISOString(),

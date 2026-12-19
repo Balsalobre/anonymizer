@@ -43,4 +43,8 @@ export interface AnonymizedDocument {
 export interface AnonymizedFolder {
   /** In name order. */
   read(location: string): Promise<Result<readonly AnonymizedDocument[], "missing">>;
+  /** Whether the folder has the manifest of a run: what tells a run's output from any folder. */
+  hasManifest(location: string): Promise<boolean>;
+  /** A file the person named, such as an analysis. */
+  readFile(path: string): Promise<Result<string, "missing">>;
 }
