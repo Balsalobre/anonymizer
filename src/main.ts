@@ -1,6 +1,7 @@
 // Composition root (ADR 0015): the only module that imports infrastructure and wires them to ports.
 import packageJson from "../package.json" with { type: "json" };
 import { runCli } from "./anonymization/infrastructure/cli/cli.ts";
+import { fileAnonymizedFolder } from "./anonymization/infrastructure/fs/anonymized-folder.ts";
 import { folderWriter } from "./anonymization/infrastructure/fs/folder-writer.ts";
 import { fileInputFolder } from "./anonymization/infrastructure/fs/input-folder.ts";
 import { bunWebServer } from "./anonymization/infrastructure/web/bun-web-server.ts";
@@ -25,6 +26,7 @@ process.exitCode = await runCli(process.argv.slice(2), {
   hasher: nodeHasher,
   keyStore: fileKeyStore,
   inputFolder: fileInputFolder,
+  anonymizedFolder: fileAnonymizedFolder,
   writerFor: folderWriter,
   webServer: bunWebServer,
   settings: {

@@ -1,3 +1,4 @@
+import { type AnalyzeFolderDependencies, analyzeFolder } from "../../application/analyze-folder.ts";
 import type { DocumentResult } from "../../application/anonymize-documents.ts";
 import {
   type AnonymizeFolderDependencies,
@@ -10,6 +11,7 @@ import { type Command, parseCommand, USAGE } from "./command.ts";
 // An inbound adapter (ADR 0017): it parses the arguments, calls a use case and prints the answer.
 
 export type CliDependencies = AnonymizeFolderDependencies &
+  AnalyzeFolderDependencies &
   ServeScreenDependencies &
   CreateKeyDependencies & {
     readonly out: (line: string) => void;
@@ -35,6 +37,8 @@ export async function runCli(args: readonly string[], cli: CliDependencies): Pro
         return await run(command, cli);
       case "serve":
         return await serve(command, cli);
+      case "analyze":
+        return await analysis(command, cli);
     }
   } catch (error) {
     return fail(cli, describe(error));
@@ -75,6 +79,24 @@ async function run(
   for (const name of skipped) cli.out(`skipped ${name}: unsupported file type`);
   cli.out(WARNING);
   return results.some(({ status }) => status === "failed") ? 1 : 0;
+}
+
+/** What the CLI says of an analysis (spec ANA). */
+async function analysis(
+  command: Extract<Command, { name: "analyze" }>,
+  cli: CliDependencies,
+): Promise<ExitCode> {
+  const done = await analyzeFolder(command, cli);
+  if (!done.ok) return fail(cli, done.error);
+  const { documents } = done.value;
+  for (const { name, class: kind, status } of documents) cli.out(`ok ${name}: ${kind}, ${status}`);
+  const used = documents.filter(({ status }) => status === "used").length;
+  cli.out(`analysis: ${used} used, ${documents.length - used} not used`);
+  cli.out(`Wrote ${command.output}/analysis.json and analysis.md`);
+  const problem = documents.some(({ status }) =>
+    ["incomplete", "conflict", "unreadable"].includes(status),
+  );
+  return problem ? 1 : 0;
 }
 
 async function serve(

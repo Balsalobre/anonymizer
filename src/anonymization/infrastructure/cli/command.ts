@@ -2,11 +2,13 @@ import { parseArgs } from "node:util";
 
 export const USAGE = `Usage:
   anonymizer run <input> <output> [--key <file>]
+  anonymizer analyze <input> <output>
   anonymizer keygen <file>
   anonymizer serve [--key <file>] [--host <address>] [--port <number>]
   anonymizer --help
 
---key is keys/default.key if not given. serve listens on 127.0.0.1:8080 if not told otherwise.`;
+--key is keys/default.key if not given. serve listens on 127.0.0.1:8080 if not told otherwise.
+analyze reads a folder written by run and writes analysis.json and analysis.md.`;
 
 const DEFAULT_KEY = "keys/default.key";
 const DEFAULT_HOST = "127.0.0.1";
@@ -14,6 +16,7 @@ const DEFAULT_PORT = 8080;
 
 export type Command =
   | { readonly name: "run"; readonly input: string; readonly output: string; readonly key: string }
+  | { readonly name: "analyze"; readonly input: string; readonly output: string }
   | { readonly name: "keygen"; readonly key: string }
   | {
       readonly name: "serve";
@@ -35,6 +38,17 @@ export function parseCommand(args: readonly string[]): Command | undefined {
   if (name === "run" && positionals.length === 3 && first !== undefined && second !== undefined) {
     if (values.host !== undefined || values.port !== undefined) return undefined;
     return { name, input: first, output: second, key: values.key ?? DEFAULT_KEY };
+  }
+  if (
+    name === "analyze" &&
+    positionals.length === 3 &&
+    first !== undefined &&
+    second !== undefined
+  ) {
+    const unwanted = [values.key, values.host, values.port];
+    return unwanted.every((value) => value === undefined)
+      ? { name, input: first, output: second }
+      : undefined;
   }
   if (name === "keygen" && positionals.length === 2 && first !== undefined) {
     return values.key === undefined && values.host === undefined && values.port === undefined

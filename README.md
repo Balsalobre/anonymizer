@@ -20,7 +20,8 @@ payslip can still be joined, without anyone knowing whose they are.
 > local model; the class of each document from the phrases it uses; a local web screen. **Addresses
 > and towns are found only after a label** (`Domicilio: …`, `Población: …`), and a document whose
 > wording the tool does not know is classed `other`.
-> Analysis and a local LLM come later; see the [roadmap](docs/roadmap.md) and the
+> Next on `main`: `make analyze` reads payslips and tax returns from the output (never the originals)
+> and works out withholdings, effective rate and year-over-year change. A local LLM comes later; see the [roadmap](docs/roadmap.md) and the
 > [architecture decisions](docs/adr/README.md).
 
 ## Try it
@@ -35,6 +36,10 @@ make run
 
 The results are in `out/`. Git ignores `data/`, `out/` and `keys/`. Keep the key: without it, new
 outputs cannot be joined with earlier ones.
+
+Then `make analyze` writes `analysis/analysis.json` and `analysis.md`: payslips and tax returns by
+taxpayer and year, whether the payslips explain the return, and how one year compares with the last
+([spec ANA](docs/specs/ana-analysis.md)). It reads only `out/`, never the originals or the key.
 
 Prefer a screen? `make web` and open http://127.0.0.1:8787: drop a document and see the original
 next to the anonymized text. `make web-stop` stops it, and `make smoke` proves the worker has no

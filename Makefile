@@ -5,7 +5,7 @@ DEV = docker compose run --rm dev
 OFFLINE = docker compose run --rm offline
 
 .DEFAULT_GOAL := help
-.PHONY: help image install shell fmt fmt-check lint typecheck deps guard test audit check fixtures keygen run web web-stop smoke
+.PHONY: help image install shell fmt fmt-check lint typecheck deps guard test audit check fixtures keygen run analyze web web-stop smoke
 
 help:
 	@echo Targets:
@@ -23,6 +23,7 @@ help:
 	@echo   fixtures    Write the synthetic documents in test/fixtures/pdf/ (no network)
 	@echo   keygen      Create keys/default.key, if it does not exist (no network)
 	@echo   run         Anonymize data/ into out/ (no network)
+	@echo   analyze     Analyse the payslips and tax returns in out/ into analysis/ (no network)
 	@echo   web         Start the local web screen on http://127.0.0.1:8787
 	@echo   web-stop    Stop the local web screen
 	@echo   smoke       Prove the worker has no way out and the proxy reaches it
@@ -64,6 +65,9 @@ fixtures:
 
 keygen:
 	$(OFFLINE) bun src/main.ts keygen keys/default.key
+
+analyze:
+	$(OFFLINE) bun src/main.ts analyze out analysis
 
 run:
 	$(OFFLINE) bun src/main.ts run data out

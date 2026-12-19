@@ -146,8 +146,11 @@ Makefile                   # project commands (dev, test, lint, check, run…)
 
 - Load JSON reports into a local analytical store and answer questions across documents
   (e.g. tax return vs payslips: withholdings, effective tax rate, year over year).
-- Planned ADR: analytical store (DuckDB vs SQLite vs plain TS).
-- Specs: `ANA`.
+- `anonymizer analyze <input> <output>` reads the output of `run` (never the originals or the key)
+  and writes `analysis.json` and `analysis.md`: payslips and tax returns by taxpayer and year,
+  withholdings, effective rate, tax return against payslips, year over year.
+- [ADR 0021](adr/0021-analysis-in-plain-typescript.md): plain TypeScript, no store. Specs: `ANA`.
+- **Done:** leaf context `src/analysis/`; classes without a reader are `ignored`, not guessed.
 
 ### Phase 8 · Local LLM → **v0.3**
 

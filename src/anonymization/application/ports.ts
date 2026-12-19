@@ -28,3 +28,19 @@ export interface InputFolder {
   /** Whether a location, which may not exist yet, is the folder or anything inside it. */
   isInside(location: string, folder: string): Promise<boolean>;
 }
+
+/** A document of an earlier run: its report and its anonymized text, as the run wrote them. */
+export interface AnonymizedDocument {
+  /** The name without its extension. */
+  readonly name: string;
+  /** The content of `name.json`. */
+  readonly report: string;
+  /** The content of `name.md`, if the run left one. */
+  readonly text: string | undefined;
+}
+
+/** The folder a run wrote: reports with their texts, but not manifests or analyses. */
+export interface AnonymizedFolder {
+  /** In name order. */
+  read(location: string): Promise<Result<readonly AnonymizedDocument[], "missing">>;
+}

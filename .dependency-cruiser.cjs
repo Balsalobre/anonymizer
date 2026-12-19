@@ -3,7 +3,7 @@
 // against the fixture in test/architecture/ that proves each rule fails when it should.
 //
 // src/<context>/{domain,application,infrastructure}/ and src/<context>/index.ts, plus src/shared/.
-// Between contexts: extraction, detection, pseudonymization and classification are leaves that
+// Between contexts: extraction, detection, pseudonymization, classification and analysis are leaves that
 // import only src/shared; anonymization is the one orchestrator that imports their index.ts.
 // Test files (*.test.ts) may import their test runner, fakes and adapters, so most rules skip
 // them; the leaf rule does not: a test that needs two contexts lives in test/.
@@ -66,11 +66,11 @@ module.exports = {
     {
       name: "leaf-contexts-are-independent",
       comment:
-        "extraction, detection, pseudonymization and classification import no other context, not even in their tests: only anonymization puts them together.",
+        "extraction, detection, pseudonymization, classification and analysis import no other context, not even in their tests: only anonymization puts them together.",
       severity: "error",
-      from: { path: "^src/(extraction|detection|pseudonymization|classification)/" },
+      from: { path: "^src/(extraction|detection|pseudonymization|classification|analysis)/" },
       to: {
-        path: "^src/(extraction|detection|pseudonymization|classification|anonymization)/",
+        path: "^src/(extraction|detection|pseudonymization|classification|analysis|anonymization)/",
         pathNot: "^src/$1/",
       },
     },
