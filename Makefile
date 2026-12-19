@@ -5,7 +5,7 @@ DEV = docker compose run --rm dev
 OFFLINE = docker compose run --rm offline
 
 .DEFAULT_GOAL := help
-.PHONY: help image install shell fmt fmt-check lint typecheck deps guard test audit check fixtures keygen run analyze web web-stop smoke
+.PHONY: help image install shell fmt fmt-check lint typecheck deps guard test audit check fixtures keygen run analyze web web-stop smoke smoke-llm llm-fetch llm llm-stop llm-eval ask classify review
 
 help:
 	@echo Targets:
@@ -24,6 +24,13 @@ help:
 	@echo   keygen      Create keys/default.key, if it does not exist (no network)
 	@echo   run         Anonymize data/ into out/ (no network)
 	@echo   analyze     Analyse the payslips and tax returns in out/ into analysis/ (no network)
+	@echo   llm-fetch   Download and check the language model, and import it (network, then none)
+	@echo   llm         Start the language model, with the GPU and no way out
+	@echo   llm-stop    Stop it
+	@echo   llm-eval    Measure the model on the synthetic documents of spike 0005 (needs the GPU)
+	@echo   ask         Ask about the anonymized documents in out/: make ask Q="..." [ARGS="--docs 'payslip-*'"]
+	@echo   classify    Give a class to the documents of out/ that fingerprints left as other
+	@echo   review      Look for personal data left written in the documents of out/
 	@echo   web         Start the local web screen on http://127.0.0.1:8787
 	@echo   web-stop    Stop the local web screen
 	@echo   smoke       Prove the worker has no way out and the proxy reaches it
@@ -72,6 +79,31 @@ analyze:
 run:
 	$(OFFLINE) bun src/main.ts run data out
 
+# The model (ADR 0022): step 1 has network, step 2 has none, and neither sees a document.
+llm-fetch:
+	docker compose run --rm llm-fetch sh tools/llm/fetch.sh
+	docker compose run --rm llm-create
+
+llm:
+	docker compose up -d --wait llm
+
+llm-stop:
+	docker compose stop llm
+
+# Spec LLM-42, by hand: the three jobs against the model, on the synthetic documents of the spike.
+llm-eval:
+	docker compose run --rm -e OLLAMA_URL=http://llm:11434 cli bun spikes/phase-8/eval.ts anonymizer-llm
+
+# These run in the `cli` service: the internal network, so they reach the model and nothing else.
+ask:
+	docker compose run --rm cli bun src/main.ts ask out "$(Q)" $(ARGS)
+
+classify:
+	docker compose run --rm cli bun src/main.ts classify out
+
+review:
+	docker compose run --rm cli bun src/main.ts review out
+
 web:
 	docker compose up -d --build --wait proxy
 	@echo Open http://127.0.0.1:8787 (another port: ANONYMIZER_PORT)
@@ -85,3 +117,9 @@ smoke:
 	docker compose exec -T worker bun tools/smoke/no-egress.ts
 	docker compose exec -T worker bun tools/smoke/via-proxy.ts
 	docker compose down
+
+# Spec LLM-02: the commands that use the model reach it, and nothing outside. Needs the GPU.
+smoke-llm:
+	docker compose run --rm cli bun tools/smoke/no-egress-llm.ts
+	docker compose exec -T llm bash -c "! getent hosts example.com && ! timeout 5 bash -c 'echo > /dev/tcp/1.1.1.1/80'"
+	docker compose stop llm

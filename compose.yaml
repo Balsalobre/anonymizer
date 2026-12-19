@@ -67,6 +67,80 @@ services:
       worker:
         condition: service_healthy
 
+  # The language model (ADR 0022). It reads anonymized text, so it has no way out either: the
+  # internal network, no published port, and the model files mounted read-only. It is the only
+  # service that gets the GPU.
+  llm:
+    image: ollama/ollama:0.40.24@sha256:f9a92abdf334d4b28a0f4549ba42b155382ed8cfb154e9a88411daa61fad8c60
+    networks: [internal]
+    environment:
+      OLLAMA_HOST: 0.0.0.0:11434
+      OLLAMA_MODELS: /models
+      OLLAMA_NO_CLOUD: "1"
+      OLLAMA_NOHISTORY: "1"
+      # It prunes the store at start, and the store is read-only: it must not try.
+      OLLAMA_NOPRUNE: "1"
+      OLLAMA_KEEP_ALIVE: 5m
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      HOME: /tmp
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - llm-models:/models:ro
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+  # The commands that use the model: our code on the same internal network, so it reaches `llm`
+  # and nothing else. It writes next to the reports of a run, so it has the folder read-write.
+  cli:
+    image: anonymizer-dev
+    working_dir: /app
+    networks: [internal]
+    environment:
+      ANONYMIZER_LLM_URL: http://llm:11434
+    volumes:
+      - .:/app
+      - node_modules:/app/node_modules
+    depends_on:
+      llm:
+        condition: service_healthy
+
+  # Step 1 of getting the model, with network: the weights, at a fixed revision, checked against
+  # models/llm.sha256 (tools/llm/fetch.sh). The only step of the model that sees the internet.
+  llm-fetch:
+    image: anonymizer-dev
+    working_dir: /app
+    volumes:
+      - .:/app:ro
+      - llm-files:/files
+
+  # Step 2, with no network: Ollama imports the checked file with the Modelfile of the repository
+  # (tools/llm/create.sh), into the volume that `llm` reads.
+  llm-create:
+    image: ollama/ollama:0.40.24@sha256:f9a92abdf334d4b28a0f4549ba42b155382ed8cfb154e9a88411daa61fad8c60
+    network_mode: none
+    entrypoint: ["sh", "/app/tools/llm/create.sh"]
+    environment:
+      OLLAMA_MODELS: /models
+      OLLAMA_NO_CLOUD: "1"
+      HOME: /tmp
+    volumes:
+      - .:/app:ro
+      - llm-files:/files:ro
+      - llm-models:/models
+
 networks:
   # No route out: a container only here has no DNS and cannot open a connection to the outside.
   internal:
@@ -75,3 +149,5 @@ networks:
 
 volumes:
   node_modules:
+  llm-files:
+  llm-models:

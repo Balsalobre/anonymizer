@@ -41,6 +41,20 @@ Then `make analyze` writes `analysis/analysis.json` and `analysis.md`: payslips 
 taxpayer and year, whether the payslips explain the return, and how one year compares with the last
 ([spec ANA](docs/specs/ana-analysis.md)). It reads only `out/`, never the originals or the key.
 
+Then a local language model can read what `run` wrote (never the originals or the key):
+
+```
+make llm-fetch                       # once: downloads the model, checks its hash, imports it
+make ask Q="¿Cuánto se retuvo en la nómina de noviembre?"   # add ARGS="--docs 'payslip-*'"
+make classify                        # a class for the documents fingerprints left as `other`
+make review                          # personal data that may still be written in the output
+```
+
+It needs an NVIDIA GPU with 12 GB. The model runs in its own container with no way out, a
+document with personal data still written is not sent to it, and every quotation and figure in an
+answer is checked against the documents before it is shown
+([ADR 0022](docs/adr/0022-local-llm-runtime-and-model.md), [spec LLM](docs/specs/llm-local-llm.md)).
+
 Prefer a screen? `make web` and open http://127.0.0.1:8787: drop a document and see the original
 next to the anonymized text. `make web-stop` stops it, and `make smoke` proves the worker has no
 way out to the network.
