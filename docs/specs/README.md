@@ -21,4 +21,4 @@ test change in the same commit. Template: [_template.md](_template.md).
 | `OCR` | [Scanned documents](ocr-scanned-documents.md) (OCR of pages without text)        | 5     | done        |
 | `CLS` | [Document classification](cls-document-classification.md) (fingerprints)         | 6     | done        |
 | `ANA` | [Analysis of anonymized data](ana-analysis.md) (payslips and tax returns)        | 7     | done        |
-| `LLM` | Local LLM over anonymized output                                                 | 8     | not written |
+| `LLM` | [Local LLM over anonymized output](llm-local-llm.md) (ask, review, classify)     | 8     | proposed    |
