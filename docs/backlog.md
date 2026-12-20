@@ -4,31 +4,36 @@ Work not started, ordered by what it would improve. Each item says where the num
 it can be measured again with `make eval` ([spec EVAL](specs/eval-evaluation-corpus.md)) when it is
 done. The roadmap says what was built; this says what is left.
 
-## Baseline (2026-12-20)
+## Baseline and progress (2026-12-20)
 
 `make eval` on the MEDDOCAN test set (250 clinical cases, 2,938 marked pieces; not in the repo,
-see "Corpus" below), with the rules and the model of v0.3.0:
+see "Corpus" below). Both columns are measured with the same scorer (EVAL-05: spaces and
+punctuation between two covers are not a leak), so they compare:
 
-| Type         | Gold | Recall | Hidden | Precision |
-| ------------ | ---- | ------ | ------ | --------- |
-| PHONE        | 33   | 97 %   | 97 %   | 100 %     |
-| EMAIL        | 249  | 99 %   | 99.6 % | 99 %      |
-| PERSON       | 1084 | 92 %   | 92 %   | 90 %      |
-| ADDRESS      | 1369 | 42 %   | 65 %   | 100 %     |
-| ORGANIZATION | 203  | 34 %   | 34.5 % | 36 %      |
-| **Total**    | 2938 | 65.5 % | 76 %   | 88 %      |
+| Type         | Gold | v0.3.0 recall / hidden / precision | `ruleSetVersion` 8 recall / hidden / precision |
+| ------------ | ---- | ---------------------------------- | ---------------------------------------------- |
+| PHONE        | 33   | 97 % / 97 % / 100 %                | 97 % / 97 % / 100 %                            |
+| EMAIL        | 249  | 99.2 % / 99.6 % / 99.2 %           | 99.2 % / 99.6 % / 99.2 %                       |
+| PERSON       | 1084 | 92.5 % / 92.6 % / 90.4 %           | 92.5 % / 92.6 % / 97.9 %                       |
+| ADDRESS      | 1369 | 42.2 % / 64.8 % / 100 %            | 60.9 % / 89.6 % / 99.6 %                       |
+| ORGANIZATION | 203  | 37.4 % / 40.4 % / 36.1 %           | 36.5 % / 40.4 % / 75.9 %                       |
+| **Total**    | 2938 | 65.9 % / 76.7 % / 88.1 %           | 74.5 % / 88.2 % / 97.7 %                       |
 
-After items 3 and 4 (`ruleSetVersion` 7, NER-14 to NER-16): recall and hidden unchanged for every
-type; precision PERSON 90 % → 98 % (114 → 22 false alarms), ORGANIZATION 36 % → 77 % (265 → 45),
-total 88 % → 98 %.
+What moved them: items 3 and 4 (`ruleSetVersion` 7, NER-14 to NER-16) took false alarms from 381
+to 73; item 1 (`ruleSetVersion` 8, DET-81 to DET-84) took missed addresses from 449 to 116. Two
+organizations that end in a street or town are now hidden partly as `ADDRESS`, hence the recall
+of ORGANIZATION.
 
-On the synthetic corpus (`test/corpus/`): every structured type 100 %, PERSON 56 %, ADDRESS 50 %,
-ORGANIZATION 50 %. A phase of work is done when its items move these numbers and `make check`
-stays green.
+On the synthetic corpus (`test/corpus/`): every structured type 100 %; PERSON 56 % recall (67 %
+hidden), ADDRESS 50 % (100 % hidden), ORGANIZATION 50 %. A phase of work is done when its items
+move these numbers and `make check` stays green.
 
 ## Detection
 
-1. **Towns and streets with no label** (`DET`). 449 ADDRESS missed and 34 partial in MEDDOCAN:
+1. ~~**Towns and streets with no label**~~ Done (DET-81 to DET-84; VER-03 so that a postcode
+   generalized to its province is not a survivor). Left: 116 missed, mostly foreign towns and
+   streets with no kind (`Teseo, 5 3-N`, `Varela 1301`), and towns that are not in the list.
+   Was: **Towns and streets with no label** (`DET`). 449 ADDRESS missed and 34 partial in MEDDOCAN:
    `Alicante`, `Villajoyosa`, `La Palma`, `Urbanización Montiboli, 188 A - 6`. Today addresses
    are found only after a label. Candidates: street prefixes (`C/`, `Avda.`, `Urbanización`,
    `Plaza`…) with number and floor; a list of Spanish municipalities and provinces next to a
@@ -53,7 +58,7 @@ stays green.
    bank movement and a letter signature are missed, and the first name of a person goes out as
    ORGANIZATION in a contract. Look for what the model needs (case, context) and for a rule that
    follows a name already found elsewhere in the same run.
-7. **Postcodes with no label** (`DET`). They are found, but typed `POSTCODE`, so strict recall of
+7. **Postcodes with no label** (`DET`). A postcode right before a town is now found (DET-82). They are found, but typed `POSTCODE`, so strict recall of
    ADDRESS drops by 308. Decide whether `POSTCODE` next to a town is part of the ADDRESS.
 8. **Phone and email stragglers** (`DET`). 1 PHONE and 2 EMAIL missed; read them with `--details`.
 9. **File names as people** (`PIP-13`). `payslip-dense.pdf` and `payslip-scanned.pdf` are refused

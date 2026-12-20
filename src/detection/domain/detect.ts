@@ -16,6 +16,7 @@ import {
 import { naf } from "./recognizers/naf.ts";
 import { nie, nif } from "./recognizers/nif.ts";
 import { phone } from "./recognizers/phone.ts";
+import { place } from "./recognizers/place.ts";
 import { postcode } from "./recognizers/postcode.ts";
 import type { Recognizer } from "./recognizers/recognizer.ts";
 import { labelAbove, type PagedText } from "./text.ts";
@@ -36,10 +37,11 @@ const RECOGNIZERS: readonly Recognizer[] = [
   labelledPerson,
   labelledOrganization,
   labelledAddress,
+  place,
 ];
 
 /** Goes up whenever a change in the rules can change an output. Recorded in the manifest. */
-export const RULE_SET_VERSION = 7;
+export const RULE_SET_VERSION = 8;
 
 /** Finds the personal data that rules can recognize, sorted and without overlaps. */
 export function detect(document: PagedText): Entity[] {

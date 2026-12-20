@@ -454,7 +454,7 @@ All values are synthetic (ADR 0008).
 
 #### DET-51 · Five digits without a label
 
-- **Given** each of `Casilla 28013`, `28013 Madrid`, `TCP 28013`
+- **Given** each of `Casilla 28013`, `28013 euros`, `TCP 28013`, and `99013 Villaficticia` (no province)
 - **When** it is scanned
 - **Then** there are no entities
 - **Test:** `src/detection/domain/recognizers/postcode.test.ts` › "DET-51"
@@ -686,11 +686,52 @@ All values are synthetic (ADR 0008).
   `1234 2100 0418 4502 0005`
 - **Test:** `src/detection/domain/overlap.test.ts` › "DET-63"; `iban.test.ts` › "DET-23"
 
+### Addresses with no label
+
+Measured on MEDDOCAN (`make eval`, `docs/backlog.md`): ADDRESS hidden from 65 % to 89 %, with 99 %
+precision. None of these is validated.
+
+#### DET-81 · A street after its kind
+
+- **Given** each of `C/ Ficticia Ejemplo, 28, 5.º E`, `Avda. Pío XII, 36`, `Paseo de la Ficticia, 261`,
+  `Urbanización Montejemplo, 188 A - 6`, `Calle Ejemplar, 4 -2º piso`, `Travesía Ficticia s/n` and
+  `Paseo Ejemplo`, in a sentence
+- **When** it is scanned
+- **Then** there is one `ADDRESS` covering the kind, the name, the number and the floor and door; a
+  kind with no capitalized name after it (`la calle principal`, `vía oral`) gives nothing, and a
+  phone after a street is still a `PHONE`
+- **Test:** `src/detection/domain/recognizers/place.test.ts` › "DET-81"
+
+#### DET-82 · The town after a postcode
+
+- **Given** `28046 Villaejemplo de Arriba E-mail` and `08950, Ficticia`
+- **When** they are scanned
+- **Then** the five digits are a validated `POSTCODE` with no label, and the capitalized words after
+  them, up to a label such as `E-mail` or `Tel`, are an `ADDRESS`
+- **Test:** `src/detection/domain/recognizers/place.test.ts` › "DET-82"
+
+#### DET-83 · A province or large town on its own
+
+- **Given** `Natural de Madrid, reside en Las Palmas de Gran Canaria.` and `Villajoyosa (Alicante)`
+- **When** they are scanned
+- **Then** each town is an `ADDRESS`; the longest name of the list wins
+- **Test:** `src/detection/domain/recognizers/place.test.ts` › "DET-83"
+
+#### DET-84 · A town inside a name
+
+- **Given** `Lucía Toledo Ficticia`, `en el Hospital Universitario de Salamanca`,
+  `de la Comunidad de Madrid` and `Banco de España`
+- **When** they are scanned
+- **Then** there are no entities: a town next to a capitalized word, or after one and `de`, is part
+  of a name, and the model finds it (`NER`). A capitalized word that starts the text, a line or a
+  sentence does not count: `Natural de Madrid` gives `Madrid`
+- **Test:** `src/detection/domain/recognizers/place.test.ts` › "DET-84"
+
 ## Out of scope / pending
 
-- Names and organizations with no label come from the model (`NER`). Addresses with no label
-  (`vivo en la calle Mayor 5`, `28013 Madrid` on its own), and a municipality or province on its
-  own, are not detected.
+- Names and organizations with no label come from the model (`NER`). An address with no label and
+  no kind of street (`vivo en Mayor 5`), and a town that is not in the list of
+  `src/detection/domain/recognizers/place.ts` and has no postcode before it, are not detected.
 - Values split across lines, and forms where the label and the value are in different table cells
   (phase 2, `EXT`).
 - Not recognized, so **left in sight**: partly masked IBANs, a DNI without its letter or leading

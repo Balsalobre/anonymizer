@@ -5,7 +5,7 @@
   "inputSha256": "c92d3cecbed5dc49eb5d8e295bd9a0c83bd3603bcd9713004a7626b04790abff",
   "keyFingerprint": "630dcd2966c4",
   "models": [],
-  "ruleSetVersion": 7,
+  "ruleSetVersion": 8,
   "schemaVersion": 1,
   "textExtractor": "pdfium 2.15.1; tesseract.js 7.0.0, spa 4.0.0, ocr rules 1",
   "toolVersion": "0.0.0"

@@ -6,7 +6,9 @@ import type { CorpusDocument, GoldSpan } from "./corpus.ts";
  * What became of a piece of gold:
  * - `found`: something of its type overlaps it, and together they cover all of it;
  * - `partial`: something overlaps it but part of it stays written (a leak);
- * - `wrong-type`: all of it is covered, by something of another type (hidden, wrongly named);
+ * - `wrong-type`: all of it is covered, by other types or its own and others (hidden, wrongly named);
+ *
+ * Spaces and punctuation between two covers do not count as written.
  * - `missed`: nothing touches it (a leak).
  */
 export type Outcome = "found" | "partial" | "wrong-type" | "missed";
@@ -56,36 +58,37 @@ interface Range {
 
 const overlaps = (a: Range, b: Range): boolean => a.start < b.end && b.start < a.end;
 
-/** True if the union of `covers` leaves no character of `target` out. */
-function covered(target: Range, covers: readonly Range[]): boolean {
+/** A gap of spaces and punctuation only: left written, it says nothing (`Calle X 1, 28013 Y`). */
+const BLANK = /^[^\p{L}\p{N}]*$/u;
+
+/**
+ * True if the union of `covers` leaves no letter or digit of `target` out: what lies between two
+ * covers may stay written if it is only spaces and punctuation.
+ */
+function covered(text: string, target: Range, covers: readonly Range[]): boolean {
   let position = target.start;
   const sorted = covers.filter((c) => overlaps(c, target)).sort((a, b) => a.start - b.start);
+  const blank = (from: number, to: number) => BLANK.test(text.slice(from, to));
   for (const cover of sorted) {
-    if (cover.start > position) return false;
+    if (cover.start > position && !blank(position, cover.start)) return false;
     position = Math.max(position, cover.end);
   }
-  return position >= target.end;
+  return position >= target.end || blank(position, target.end);
 }
 
 const ratio = (part: number, whole: number): number | null => (whole === 0 ? null : part / whole);
 
-function outcomeOf(gold: GoldSpan, predicted: readonly Entity[]): Outcome {
+/**
+ * Found when its own type covers it; hidden with a wrong type when it takes other types too, as a
+ * street with its postcode (`ADDRESS` and `POSTCODE`); partial when letters or digits stay written.
+ */
+function outcomeOf(text: string, gold: GoldSpan, predicted: readonly Entity[]): Outcome {
   const touching = predicted.filter(({ span }) => overlaps(span, gold));
   if (touching.length === 0) return "missed";
+  const spans = (entities: readonly Entity[]) => entities.map(({ span }) => span);
   const sameType = touching.filter(({ type }) => type === gold.type);
-  if (sameType.length > 0)
-    return covered(
-      gold,
-      sameType.map(({ span }) => span),
-    )
-      ? "found"
-      : "partial";
-  return covered(
-    gold,
-    touching.map(({ span }) => span),
-  )
-    ? "wrong-type"
-    : "partial";
+  if (sameType.length > 0 && covered(text, gold, spans(sameType))) return "found";
+  return covered(text, gold, spans(touching)) ? "wrong-type" : "partial";
 }
 
 /** Compares what detection found in each document with its gold. */
@@ -104,7 +107,7 @@ export function score(
         document: document.name,
         gold,
         text: document.text.slice(gold.start, gold.end),
-        outcome: outcomeOf(gold, predicted),
+        outcome: outcomeOf(document.text, gold, predicted),
       });
     }
     for (const entity of predicted) {

@@ -2,7 +2,7 @@
 
 - **Code:** VER
 - **Status:** done
-- **Last reviewed:** 2026-12-12
+- **Last reviewed:** 2026-12-20
 
 ## Goal
 
@@ -33,6 +33,15 @@ outputs and fails the document if anything survived.
 - **Then** the result is an error with the count, and no file is written
 - **Test:** `src/anonymization/application/preview.test.ts` › "VER-02";
   `src/anonymization/application/anonymize-documents.test.ts` › "VER-02"
+
+### VER-03 · What a token says is not a survivor
+
+- **Given** an `ADDRESS` `Madrid` found in the input, and the outputs `C.P. <POSTCODE=Madrid>` and
+  `"generalized": "Madrid"` (JSON)
+- **When** the output is checked
+- **Then** there are no survivors: a token is written by the tool, and a generalization shows the
+  province on purpose (spec GEN); `Madrid` written outside a token is still one
+- **Test:** `src/anonymization/application/verify.test.ts` › "VER-03"
 
 ## Out of scope / pending
 

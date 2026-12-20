@@ -29,7 +29,7 @@ IBAN: ${m("IBAN", p.iban)}
 Número de afiliación: ${m("NAF", p.naf)}
 `,
     "letter-running-text.txt": `DOCUMENTO SINTÉTICO
-Madrid, 3 de noviembre de 2026
+[[SKIP|Madrid]], 3 de noviembre de 2026
 
 Estimada ${person}:
 
@@ -53,7 +53,7 @@ Fecha   Concepto   Importe
 `,
     "employment-contract.txt": `DOCUMENTO SINTÉTICO
 CONTRATO DE TRABAJO
-En Madrid, a 1 de septiembre de 2026.
+En [[SKIP|Madrid]], a 1 de septiembre de 2026.
 REUNIDOS
 De una parte, ${employer}, con CIF ${m("CIF", p.employerCif)}, en adelante la empresa.
 De otra parte, ${person}, con NIF ${m("NIF", p.nif)}, con domicilio en ${home}, en adelante la

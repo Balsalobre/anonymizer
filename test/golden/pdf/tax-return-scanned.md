@@ -4,7 +4,7 @@ DECLARACIÓN DE LA RENTA 2025
 NIF   Apellidos y nombre
 <NIF_e5c79e87c452>   <PERSON_aa56327f4361>
 Fecha de nacimiento   Código postal   Provincia   Teléfono
-<DATE_OF_BIRTH=1980-1989>   <POSTCODE=Madrid>   Madrid   <PHONE_3a2cad063d76>
+<DATE_OF_BIRTH=1980-1989>   <POSTCODE=Madrid>   <ADDRESS_d8a3e6154b20>   <PHONE_3a2cad063d76>
 NIE anterior   CUPS de la vivienda   Correo electrónico
 <NIE_9605a85b6489>   <CUPS_043bf9d6ef25>   <EMAIL_f242e8d5ba74>
 Declarante: <NIF_e5c79e87c452>

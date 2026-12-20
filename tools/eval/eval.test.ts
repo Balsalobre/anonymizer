@@ -61,6 +61,28 @@ describe("EVAL scoring", () => {
     expect(outcomes).toEqual(["partial", "wrong-type", "missed"]);
   });
 
+  test("spaces and punctuation between two covers are not a leak; two types hide it", () => {
+    const text = "[[ADDRESS|Calle Sol 4, 28013 Villa]] y [[PERSON|Ana Ficticia]]";
+    const marked = parseMarked("d", text);
+    const at = (piece: string) => marked.text.indexOf(piece);
+    const split = score(
+      [marked],
+      new Map([
+        [
+          "d",
+          [
+            entity("ADDRESS", at("Calle"), at(",")),
+            entity("POSTCODE", at("28013"), at("28013") + 5),
+            entity("ADDRESS", at("Villa"), at("Villa") + 5),
+            entity("PERSON", at("Ana"), at("Ana") + 3),
+            entity("PERSON", at("Ficticia"), at("Ficticia") + 8),
+          ],
+        ],
+      ]),
+    );
+    expect(split.results.map((r) => r.outcome)).toEqual(["wrong-type", "found"]);
+  });
+
   test("a prediction over nothing marked is unexpected", () => {
     expect(result.unexpected.map((u) => u.type)).toEqual(["EMAIL"]);
     const loose = score(

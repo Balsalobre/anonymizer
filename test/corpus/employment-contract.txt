@@ -1,6 +1,6 @@
 DOCUMENTO SINTÉTICO
 CONTRATO DE TRABAJO
-En Madrid, a 1 de septiembre de 2026.
+En [[SKIP|Madrid]], a 1 de septiembre de 2026.
 REUNIDOS
 De una parte, [[ORGANIZATION|Empresa Ficticia, S.L.]], con CIF [[CIF|B99996316]], en adelante la empresa.
 De otra parte, [[PERSON|Persona Ficticia Ejemplar]], con NIF [[NIF|99995627E]], con domicilio en [[ADDRESS|Calle Ficticia 12, 3º B, 28013 Madrid]], en adelante la

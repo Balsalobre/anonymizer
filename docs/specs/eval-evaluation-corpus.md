@@ -54,6 +54,15 @@ happened to see.
 - **Then** they are `partial`, `wrong-type` and `missed`
 - **Test:** `eval.test.ts` › "partial, wrong type and missed are told apart"
 
+### EVAL-05 · Gaps and mixed types
+
+- **Given** an address covered by `ADDRESS` up to the comma, then `POSTCODE` and `ADDRESS`, and a
+  name covered word by word
+- **When** scored
+- **Then** the address is `wrong-type` (hidden, partly typed otherwise) and the name is `found`:
+  spaces and punctuation left between two covers are not a leak
+- **Test:** `eval.test.ts` › "spaces and punctuation between two covers are not a leak; two types hide it"
+
 ### EVAL-04 · The synthetic corpus does not drift
 
 - **Given** `test/corpus/`
