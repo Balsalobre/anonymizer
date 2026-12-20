@@ -52,7 +52,8 @@ export type LabelMap = Readonly<Record<string, EntityType>>;
 export const MEDDOCAN_LABELS: LabelMap = {
   NOMBRE_SUJETO_ASISTENCIA: "PERSON",
   NOMBRE_PERSONAL_SANITARIO: "PERSON",
-  FAMILIARES_SUJETO_ASISTENCIA: "PERSON",
+  // FAMILIARES_SUJETO_ASISTENCIA (`madre`, `padres`) is left out on purpose: a kinship word alone
+  // identifies nobody, so it is kept with no type, not looked for (EVAL-07).
   CALLE: "ADDRESS",
   TERRITORIO: "ADDRESS",
   NUMERO_TELEFONO: "PHONE",

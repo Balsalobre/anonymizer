@@ -79,14 +79,18 @@ function covered(text: string, target: Range, covers: readonly Range[]): boolean
 const ratio = (part: number, whole: number): number | null => (whole === 0 ? null : part / whole);
 
 /**
- * Found when its own type covers it; hidden with a wrong type when it takes other types too, as a
- * street with its postcode (`ADDRESS` and `POSTCODE`); partial when letters or digits stay written.
+ * Found when its own type covers it (for an address, `POSTCODE` counts as its own); hidden with a
+ * wrong type when it takes other types too; partial when letters or digits stay written.
  */
 function outcomeOf(text: string, gold: GoldSpan, predicted: readonly Entity[]): Outcome {
   const touching = predicted.filter(({ span }) => overlaps(span, gold));
   if (touching.length === 0) return "missed";
   const spans = (entities: readonly Entity[]) => entities.map(({ span }) => span);
-  const sameType = touching.filter(({ type }) => type === gold.type);
+  // A postcode inside an address is part of it: it has its own type so that it can be generalized
+  // to its province, and that is not a miss (EVAL-06).
+  const sameType = touching.filter(
+    ({ type }) => type === gold.type || (gold.type === "ADDRESS" && type === "POSTCODE"),
+  );
   if (sameType.length > 0 && covered(text, gold, spans(sameType))) return "found";
   return covered(text, gold, spans(touching)) ? "wrong-type" : "partial";
 }

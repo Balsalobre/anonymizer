@@ -59,9 +59,25 @@ happened to see.
 - **Given** an address covered by `ADDRESS` up to the comma, then `POSTCODE` and `ADDRESS`, and a
   name covered word by word
 - **When** scored
-- **Then** the address is `wrong-type` (hidden, partly typed otherwise) and the name is `found`:
-  spaces and punctuation left between two covers are not a leak
-- **Test:** `eval.test.ts` › "spaces and punctuation between two covers are not a leak; two types hide it"
+- **Then** both are `found`: spaces and punctuation left between two covers are not a leak, and
+  a postcode is part of the address (EVAL-06)
+- **Test:** `eval.test.ts` › "spaces and punctuation between two covers are not a leak; a postcode is part of an address"
+
+### EVAL-06 · A postcode inside an address
+
+- **Given** an address covered by `ADDRESS` and `POSTCODE`
+- **When** scored
+- **Then** it is `found`, not `wrong-type`: the postcode has its own type so that it can be
+  generalized to its province (VER-03), and it is part of the address for whoever marked it
+- **Test:** same as EVAL-05
+
+### EVAL-07 · Kinship words are not counted
+
+- **Given** a BRAT label `FAMILIARES_SUJETO_ASISTENCIA` (`madre`, `padres`)
+- **When** it is read
+- **Then** it has no type, like an unmapped label: a kinship word alone identifies nobody; what is predicted
+  over it is not a false alarm
+- **Test:** `eval.test.ts` › "EVAL-07"
 
 ### EVAL-04 · The synthetic corpus does not drift
 

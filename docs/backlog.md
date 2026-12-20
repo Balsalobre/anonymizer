@@ -54,7 +54,7 @@ move these numbers and `make check` stays green.
    them and not in the list (`Koch`, `Humphrey`), and acronyms such as `GAFI`, `PIN`. (`NER`). 114 false alarms in PERSON: `Ziehl Neelsen`,
    `Foley`, `Crohn`, `Meckel`, `Fuhrman`, `Lowenstein`. A short list of eponyms and the words
    around them (`sonda de`, `enfermedad de`, `tinción de`).
-5. **Relatives written as words** (`DET`/`NER`). `madre`, `padres`, `abuela materna` are marked
+5. ~~**Relatives written as words**~~ Done (EVAL-07): decided that a kinship word alone is not personal data, so `FAMILIARES_SUJETO_ASISTENCIA` is no longer looked for. Gold PERSON goes 1084 → 1003 and MEDDOCAN recall of PERSON 92.5 → 99.8 % (hidden 99.9 %): a change of measurement, not of detection. Was: **Relatives written as words** (`DET`/`NER`). `madre`, `padres`, `abuela materna` are marked
    as PERSON in MEDDOCAN (`FAMILIARES_SUJETO_ASISTENCIA`). Decide first whether they are
    personal data for this tool: alone they identify nobody. If not, map them to `SKIP` in
    `MEDDOCAN_LABELS` so they stop counting as misses.
@@ -62,7 +62,7 @@ move these numbers and `make check` stays green.
    bank movement and a letter signature are missed, and the first name of a person goes out as
    ORGANIZATION in a contract. Look for what the model needs (case, context) and for a rule that
    follows a name already found elsewhere in the same run.
-7. **Postcodes with no label** (`DET`). A postcode right before a town is now found (DET-82). They are found, but typed `POSTCODE`, so strict recall of
+7. ~~**Postcodes with no label**~~ Done (EVAL-06): decided that `POSTCODE` stays its own type (VER-03 generalizes it to its province) and the scorer counts it as part of an ADDRESS. ADDRESS recall 60.9 → 89.2 %, total 93.3 % recall / 93.7 % hidden / 97.7 % precision on MEDDOCAN (ADDRESS hidden unchanged, 89.7 %). Was: **Postcodes with no label** (`DET`). A postcode right before a town is now found (DET-82). They are found, but typed `POSTCODE`, so strict recall of
    ADDRESS drops by 308. Decide whether `POSTCODE` next to a town is part of the ADDRESS.
 8. **Phone and email stragglers** (`DET`). 1 PHONE and 2 EMAIL missed; read them with `--details`.
 9. **File names as people** (`PIP-13`). `payslip-dense.pdf` and `payslip-scanned.pdf` are refused

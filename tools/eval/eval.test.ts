@@ -39,6 +39,16 @@ describe("EVAL corpus formats", () => {
     expect(doc.gold.map((g) => g.type)).toEqual(["PERSON", null]);
   });
 
+  test("EVAL-07 kinship words are kept but not looked for", () => {
+    const doc = parseBrat(
+      "a",
+      "su madre",
+      "T1\tFAMILIARES_SUJETO_ASISTENCIA 3 8\tmadre\n",
+      MEDDOCAN_LABELS,
+    );
+    expect(doc.gold.map((g) => g.type)).toEqual([null]);
+  });
+
   test("BRAT: offsets that do not match the written text are an error", () => {
     expect(() => parseBrat("a", "hola", "T1\tCALLE 0 2\tadios", MEDDOCAN_LABELS)).toThrow(
       "does not match",
@@ -61,7 +71,7 @@ describe("EVAL scoring", () => {
     expect(outcomes).toEqual(["partial", "wrong-type", "missed"]);
   });
 
-  test("spaces and punctuation between two covers are not a leak; two types hide it", () => {
+  test("spaces and punctuation between two covers are not a leak; a postcode is part of an address", () => {
     const text = "[[ADDRESS|Calle Sol 4, 28013 Villa]] y [[PERSON|Ana Ficticia]]";
     const marked = parseMarked("d", text);
     const at = (piece: string) => marked.text.indexOf(piece);
@@ -80,7 +90,7 @@ describe("EVAL scoring", () => {
         ],
       ]),
     );
-    expect(split.results.map((r) => r.outcome)).toEqual(["wrong-type", "found"]);
+    expect(split.results.map((r) => r.outcome)).toEqual(["found", "found"]);
   });
 
   test("a prediction over nothing marked is unexpected", () => {
