@@ -1,0 +1,147 @@
+import type { Entity } from "../../src/detection/index.ts";
+import { ENTITY_TYPES, type EntityType } from "../../src/shared/entity-type.ts";
+import type { CorpusDocument, GoldSpan } from "./corpus.ts";
+
+/**
+ * What became of a piece of gold:
+ * - `found`: something of its type overlaps it, and together they cover all of it;
+ * - `partial`: something overlaps it but part of it stays written (a leak);
+ * - `wrong-type`: all of it is covered, by something of another type (hidden, wrongly named);
+ * - `missed`: nothing touches it (a leak).
+ */
+export type Outcome = "found" | "partial" | "wrong-type" | "missed";
+
+export interface GoldResult {
+  readonly document: string;
+  readonly gold: GoldSpan;
+  readonly text: string;
+  readonly outcome: Outcome;
+}
+
+export interface Unexpected {
+  readonly document: string;
+  readonly type: EntityType;
+  readonly text: string;
+  readonly source: "rule" | "ner";
+}
+
+export interface TypeScore {
+  readonly type: EntityType;
+  readonly gold: number;
+  readonly found: number;
+  readonly partial: number;
+  readonly wrongType: number;
+  readonly missed: number;
+  readonly predicted: number;
+  readonly unexpected: number;
+  /** Hidden completely, whatever the type it was given: what matters for privacy. */
+  readonly hidden: number;
+  /** `null` when there is no gold or nothing predicted to divide by. */
+  readonly recall: number | null;
+  readonly hiddenRate: number | null;
+  readonly precision: number | null;
+}
+
+export interface Score {
+  readonly byType: readonly TypeScore[];
+  readonly total: Omit<TypeScore, "type">;
+  readonly results: readonly GoldResult[];
+  readonly unexpected: readonly Unexpected[];
+}
+
+interface Range {
+  readonly start: number;
+  readonly end: number;
+}
+
+const overlaps = (a: Range, b: Range): boolean => a.start < b.end && b.start < a.end;
+
+/** True if the union of `covers` leaves no character of `target` out. */
+function covered(target: Range, covers: readonly Range[]): boolean {
+  let position = target.start;
+  const sorted = covers.filter((c) => overlaps(c, target)).sort((a, b) => a.start - b.start);
+  for (const cover of sorted) {
+    if (cover.start > position) return false;
+    position = Math.max(position, cover.end);
+  }
+  return position >= target.end;
+}
+
+const ratio = (part: number, whole: number): number | null => (whole === 0 ? null : part / whole);
+
+function outcomeOf(gold: GoldSpan, predicted: readonly Entity[]): Outcome {
+  const touching = predicted.filter(({ span }) => overlaps(span, gold));
+  if (touching.length === 0) return "missed";
+  const sameType = touching.filter(({ type }) => type === gold.type);
+  if (sameType.length > 0)
+    return covered(
+      gold,
+      sameType.map(({ span }) => span),
+    )
+      ? "found"
+      : "partial";
+  return covered(
+    gold,
+    touching.map(({ span }) => span),
+  )
+    ? "wrong-type"
+    : "partial";
+}
+
+/** Compares what detection found in each document with its gold. */
+export function score(
+  documents: readonly CorpusDocument[],
+  detected: ReadonlyMap<string, readonly Entity[]>,
+): Score {
+  const results: GoldResult[] = [];
+  const unexpected: Unexpected[] = [];
+  const predictedBy = new Map<EntityType, number>();
+  for (const document of documents) {
+    const predicted = detected.get(document.name) ?? [];
+    for (const gold of document.gold) {
+      if (gold.type === null) continue;
+      results.push({
+        document: document.name,
+        gold,
+        text: document.text.slice(gold.start, gold.end),
+        outcome: outcomeOf(gold, predicted),
+      });
+    }
+    for (const entity of predicted) {
+      predictedBy.set(entity.type, (predictedBy.get(entity.type) ?? 0) + 1);
+      // Anything a person marked, even a label this tool does not look for, is not a false alarm.
+      if (document.gold.some((gold) => overlaps(gold, entity.span))) continue;
+      unexpected.push({
+        document: document.name,
+        type: entity.type,
+        text: entity.text,
+        source: entity.source,
+      });
+    }
+  }
+  const make = (types: readonly EntityType[]): Omit<TypeScore, "type"> => {
+    const mine = results.filter(({ gold }) => gold.type !== null && types.includes(gold.type));
+    const count = (outcome: Outcome) => mine.filter((r) => r.outcome === outcome).length;
+    const predicted = types.reduce((sum, type) => sum + (predictedBy.get(type) ?? 0), 0);
+    const loose = unexpected.filter(({ type }) => types.includes(type)).length;
+    const found = count("found");
+    const hidden = found + count("wrong-type");
+    return {
+      gold: mine.length,
+      found,
+      partial: count("partial"),
+      wrongType: count("wrong-type"),
+      missed: count("missed"),
+      predicted,
+      unexpected: loose,
+      hidden,
+      recall: ratio(found, mine.length),
+      hiddenRate: ratio(hidden, mine.length),
+      precision: ratio(predicted - loose, predicted),
+    };
+  };
+  const byType = ENTITY_TYPES.map((type) => ({ type, ...make([type]) })).filter(
+    (row) => row.gold > 0 || row.predicted > 0,
+  );
+  return { byType, total: make(ENTITY_TYPES), results, unexpected };
+}

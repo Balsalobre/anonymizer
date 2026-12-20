@@ -1,0 +1,5 @@
+DOCUMENTO SINTÉTICO
+Certificado de registro
+Nombre: [[PERSON|Persona Ficticia Ejemplar]]
+NIE: [[NIE|Z9996486R]]
+Fecha de nacimiento: [[DATE_OF_BIRTH|12/03/1980]]

@@ -1,0 +1,8 @@
+DOCUMENTO SINTÉTICO
+FACTURA DE ELECTRICIDAD
+Titular   [[PERSON|Persona Ficticia Ejemplar]]
+Dirección de suministro   [[ADDRESS|Calle Ficticia 12, 3º B, 28013 Madrid]]
+CUPS   [[CUPS|ES9999150452635018DX]]
+NIF   [[NIF|99995627E]]
+Se cargará en la cuenta   [[IBAN|ES30 9999 9999 5777 1233 5618]]
+Total a pagar   74,57 €

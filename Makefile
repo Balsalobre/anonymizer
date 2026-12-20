@@ -5,7 +5,7 @@ DEV = docker compose run --rm dev
 OFFLINE = docker compose run --rm offline
 
 .DEFAULT_GOAL := help
-.PHONY: help image install shell fmt fmt-check lint typecheck deps guard test audit check fixtures keygen run analyze web web-stop smoke smoke-llm llm-fetch llm llm-stop llm-eval ask classify review
+.PHONY: corpus eval help image install shell fmt fmt-check lint typecheck deps guard test audit check fixtures keygen run analyze web web-stop smoke smoke-llm llm-fetch llm llm-stop llm-eval ask classify review
 
 help:
 	@echo Targets:
@@ -21,6 +21,8 @@ help:
 	@echo   audit       Look up known vulnerabilities in dependencies (network)
 	@echo   check       All of the above except fmt and shell; must pass before a push
 	@echo   fixtures    Write the synthetic documents in test/fixtures/pdf/ (no network)
+	@echo   corpus      Write the synthetic evaluation corpus in test/corpus/ (no network)
+	@echo   eval        Measure detection against a marked corpus: make eval [CORPUS=dir] [ARGS="--details"]
 	@echo   keygen      Create keys/default.key, if it does not exist (no network)
 	@echo   run         Anonymize data/ into out/ (no network)
 	@echo   analyze     Analyse the payslips and tax returns in out/ into analysis/ (no network)
@@ -123,3 +125,10 @@ smoke-llm:
 	docker compose run --rm cli bun tools/smoke/no-egress-llm.ts
 	docker compose exec -T llm bash -c "! getent hosts example.com && ! timeout 5 bash -c 'echo > /dev/tcp/1.1.1.1/80'"
 	docker compose stop llm
+
+corpus:
+	$(OFFLINE) bun tools/eval/synthetic-main.ts
+
+# make eval [CORPUS=data/meddocan/test] [ARGS="--format brat --labels meddocan --details"]
+eval:
+	$(OFFLINE) bun tools/eval/main.ts $(CORPUS) $(ARGS)

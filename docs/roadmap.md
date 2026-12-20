@@ -169,6 +169,10 @@ Makefile                   # project commands (dev, test, lint, check, run…)
 - Specs: `LLM`. **Done:** leaf context `src/llm/`; `ask`, `classify` and `review`; the model runs in
   the `llm` service with no way out. Released as `v0.3.0`; the write-up is pending.
 
+## Next
+
+What is left, with the numbers that justify it: [backlog](backlog.md).
+
 ## Out of scope (for now)
 
 - Re-identification service or anything that reverses tokens for third parties.
