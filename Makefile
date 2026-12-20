@@ -5,7 +5,7 @@ DEV = docker compose run --rm dev
 OFFLINE = docker compose run --rm offline
 
 .DEFAULT_GOAL := help
-.PHONY: corpus eval help image install shell fmt fmt-check lint typecheck deps guard test audit check fixtures keygen run analyze web web-stop smoke smoke-llm llm-fetch llm llm-stop llm-eval ask classify review
+.PHONY: corpus eval eval-floor help image install shell fmt fmt-check lint typecheck deps guard test audit check fixtures keygen run analyze web web-stop smoke smoke-llm llm-fetch llm llm-stop llm-eval ask classify review
 
 help:
 	@echo Targets:
@@ -67,7 +67,7 @@ test:
 audit:
 	$(DEV) bun audit
 
-check: install lint typecheck deps guard test audit
+check: install lint typecheck deps guard test audit eval-floor
 
 fixtures:
 	$(OFFLINE) bun tools/fixtures/main.ts
@@ -132,3 +132,7 @@ corpus:
 # make eval [CORPUS=data/meddocan/test] [ARGS="--format brat --labels meddocan --details"]
 eval:
 	$(OFFLINE) bun tools/eval/main.ts $(CORPUS) $(ARGS)
+
+# Spec EVAL-08: the synthetic corpus must keep every rate of every type at the floor.
+eval-floor:
+	$(OFFLINE) bun tools/eval/main.ts --floor tools/eval/floor.json

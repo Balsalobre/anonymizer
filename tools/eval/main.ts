@@ -7,7 +7,7 @@ import { layeredDetector, nerDetector, ruleDetector } from "../../src/detection/
 import { onnxClassifier } from "../../src/detection/infrastructure/ner/onnx-classifier.ts";
 import { type Format, LABEL_SETS, loadCorpus } from "./load.ts";
 import { renderReport } from "./report.ts";
-import { score } from "./score.ts";
+import { belowFloor, score } from "./score.ts";
 
 const args = process.argv.slice(2);
 const flag = (name: string): boolean => args.includes(`--${name}`);
@@ -15,7 +15,7 @@ const option = (name: string): string | undefined => {
   const at = args.indexOf(`--${name}`);
   return at === -1 ? undefined : args[at + 1];
 };
-const valueOptions = new Set(["--format", "--labels", "--json"]);
+const valueOptions = new Set(["--format", "--labels", "--json", "--floor"]);
 const folders = args.filter(
   (arg, i) => !arg.startsWith("--") && !valueOptions.has(args[i - 1] ?? ""),
 );
@@ -52,9 +52,34 @@ console.log(renderReport(result, flag("details")));
 
 const json = option("json");
 if (json !== undefined) {
-  // Counts only: no value of any document is written.
+  // Counts only: no value of any document is written (EVAL-10).
+  const documentRows = documents.map(({ name }) => {
+    const mine = result.results.filter(({ document }) => document === name);
+    const count = (outcome: string) => mine.filter((r) => r.outcome === outcome).length;
+    return {
+      document: name,
+      gold: mine.length,
+      found: count("found"),
+      partial: count("partial"),
+      wrongType: count("wrong-type"),
+      missed: count("missed"),
+      unexpected: result.unexpected.filter(({ document }) => document === name).length,
+    };
+  });
   await Bun.write(
     json,
-    `${JSON.stringify({ byType: result.byType, total: result.total }, null, 2)}\n`,
+    `${JSON.stringify({ byType: result.byType, total: result.total, documents: documentRows }, null, 2)}\n`,
   );
+}
+
+// A floor (EVAL-08): a file `{ "recall": 1, "hidden": 1, "precision": 1 }`; a type below any of them
+// fails the run, so `make check` notices a drop. Only types that have gold or predictions count.
+const floor = option("floor");
+if (floor !== undefined) {
+  const minimum = (await Bun.file(floor).json()) as Record<string, number>;
+  const below = belowFloor(result, minimum);
+  if (below.length > 0) {
+    console.error(`Below the floor (${floor}):\n  ${below.join("\n  ")}`);
+    process.exit(1);
+  }
 }

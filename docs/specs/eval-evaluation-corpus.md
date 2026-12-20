@@ -79,6 +79,30 @@ happened to see.
   over it is not a false alarm
 - **Test:** `eval.test.ts` › "EVAL-07"
 
+### EVAL-08 · A floor for the synthetic corpus
+
+- **Given** a score and a floor `{ recall, hidden, precision }`
+- **When** it is checked (`make eval-floor`, part of `make check`)
+- **Then** every type, and the total, under the floor is listed with its rates (never values) and
+  the run fails; at the floor it passes
+- **Test:** `eval.test.ts` › "EVAL-08"
+
+### EVAL-09 · Overlapping BRAT spans are one
+
+- **Given** two BRAT spans of the same type, one inside or across the other
+- **When** the corpus is read
+- **Then** they are one piece of gold covering both; spans of other types stay apart
+- **Test:** `eval.test.ts` › "EVAL-09"
+
+### EVAL-10 · One row per document
+
+- **Given** `--json <file>`
+- **When** the eval ends
+- **Then** the file holds the counts per type, the total and one row per document (name, gold,
+  found, partial, wrong-type, missed, unexpected); no value of any document, so a dated file per
+  release can be kept to see the trend
+- **Test:** none: `tools/eval/main.ts` is a script; `make eval ARGS="--json out.json"` shows it
+
 ### EVAL-04 · The synthetic corpus does not drift
 
 - **Given** `test/corpus/`
@@ -90,4 +114,4 @@ happened to see.
 ## Out of scope / pending
 
 - Other BRAT label sets, and dates other than birth dates (not looked for).
-- A minimum score that fails a build: first the numbers have to be read and trusted.
+- A floor for MEDDOCAN: it is not in the repository, so only the synthetic corpus has one.

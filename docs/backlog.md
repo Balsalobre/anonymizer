@@ -64,14 +64,14 @@ move these numbers and `make check` stays green.
    follows a name already found elsewhere in the same run.
 7. ~~**Postcodes with no label**~~ Done (EVAL-06): decided that `POSTCODE` stays its own type (VER-03 generalizes it to its province) and the scorer counts it as part of an ADDRESS. ADDRESS recall 60.9 → 89.2 %, total 93.3 % recall / 93.7 % hidden / 97.7 % precision on MEDDOCAN (ADDRESS hidden unchanged, 89.7 %). Was: **Postcodes with no label** (`DET`). A postcode right before a town is now found (DET-82). They are found, but typed `POSTCODE`, so strict recall of
    ADDRESS drops by 308. Decide whether `POSTCODE` next to a town is part of the ADDRESS.
-8. **Phone and email stragglers** (`DET`). 1 PHONE and 2 EMAIL missed; read them with `--details`.
-9. **File names as people** (`PIP-13`). `payslip-dense.pdf` and `payslip-scanned.pdf` are refused
+8. ~~**Phone and email stragglers**~~ Closed with no rule (2026-12-20): the 3 are not worth one. One email is written without its dot (`…@gmailcom`), one gold EMAIL is a street the annotators typed wrongly, and the phone is a lab figure. Was: **Phone and email stragglers** (`DET`). 1 PHONE and 2 EMAIL missed; read them with `--details`.
+9. ~~**File names as people**~~ Done (PIP-14): a name found in a file name that is made only of document words (`payslip`, `dense`, `scanned`, `nomina`…) is not a person; `Lucia Fernandez` still is. Left: file names in the corpus. Was: **File names as people** (`PIP-13`). `payslip-dense.pdf` and `payslip-scanned.pdf` are refused
    because the model reads `Dense` and `Scanned` as a person. Also a measurement: add file names
    to the corpus.
 
 ## Verification
 
-10. **Whole run blocked by one leak** (`VER`). A value found in one document and written in another
+10. ~~**Whole run blocked by one leak**~~ Done (VER-04): a run already goes on with the other documents; the message now says how many survivors were found only in other documents. Left: a report of the documents that did not leave. Was: **Whole run blocked by one leak** (`VER`). A value found in one document and written in another
     stops the second one, which is right, but the message only counts. Say which document, and
     offer a report of the documents that did not leave, so a folder is not an all-or-nothing run.
 11. **A document that is not blocked but is leaking.** `bank-statement.pdf` and `contract.pdf`
@@ -88,11 +88,11 @@ move these numbers and `make check` stays green.
     bills, already used for `v0.2.2`) and add its label map to `LABEL_SETS`.
 14. **Dates and other labels.** MEDDOCAN marks `FECHAS`, ages, professions and IDs; the tool looks
     for none of them. Decide which count and add them to the label map.
-15. **A floor in CI.** Once the numbers are trusted, fail `make check` if the synthetic corpus
+15. ~~**A floor in CI**~~ Done (EVAL-08: `make eval-floor`, part of `make check`, floor in `tools/eval/floor.json`). Was: **A floor in CI.** Once the numbers are trusted, fail `make check` if the synthetic corpus
     falls below the baseline of each type. Today it only reports.
-16. **Per-document output and trend.** `--json` writes counts per type; write also a per-document
+16. ~~**Per-document output and trend**~~ Done (EVAL-10): `--json` writes one row per document. Left: keeping a dated file per release. Was: **Per-document output and trend.** `--json` writes counts per type; write also a per-document
     row (no values) and keep a dated file per release to see the trend.
-17. **Overlapping gold and `SKIP` in BRAT.** BRAT spans that overlap each other count twice. Merge
+17. ~~**Overlapping gold in BRAT**~~ Done (EVAL-09): spans of one type that overlap are merged. Was: **Overlapping gold and `SKIP` in BRAT.** BRAT spans that overlap each other count twice. Merge
     them before scoring, and check how many there are in MEDDOCAN.
 
 ## Corpus: where MEDDOCAN is

@@ -152,3 +152,25 @@ export function score(
   );
   return { byType, total: make(ENTITY_TYPES), results, unexpected };
 }
+
+/** The types whose rates are under a floor, as lines to read (counts and rates, never values). */
+export function belowFloor(result: Score, minimum: Readonly<Record<string, number>>): string[] {
+  const rates = [
+    ["recall", "recall"],
+    ["hidden", "hiddenRate"],
+    ["precision", "precision"],
+  ] as const;
+  const lines: string[] = [];
+  for (const row of [...result.byType, { type: "TOTAL", ...result.total }]) {
+    for (const [name, key] of rates) {
+      const floor = minimum[name];
+      const rate = row[key];
+      if (floor !== undefined && rate !== null && rate < floor) {
+        lines.push(
+          `${row.type} ${name} ${(rate * 100).toFixed(1)} % < ${(floor * 100).toFixed(1)} %`,
+        );
+      }
+    }
+  }
+  return lines;
+}

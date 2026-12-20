@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { detect, type Entity } from "../../src/detection/index.ts";
 import { MEDDOCAN_LABELS, parseBrat, parseMarked } from "./corpus.ts";
 import { renderReport } from "./report.ts";
-import { score } from "./score.ts";
+import { belowFloor, score } from "./score.ts";
 import { CORPUS_FOLDER, syntheticCorpus } from "./synthetic.ts";
 
 const entity = (type: Entity["type"], start: number, end: number, text = ""): Entity => ({
@@ -47,6 +47,36 @@ describe("EVAL corpus formats", () => {
       MEDDOCAN_LABELS,
     );
     expect(doc.gold.map((g) => g.type)).toEqual([null]);
+  });
+
+  test("EVAL-09 BRAT spans of one type that overlap are one piece of gold", () => {
+    const doc = parseBrat(
+      "a",
+      "Ficticio Ejemplar",
+      "T1\tNOMBRE_SUJETO_ASISTENCIA 0 8\tFicticio\nT2\tNOMBRE_SUJETO_ASISTENCIA 0 17\tFicticio Ejemplar\n",
+      MEDDOCAN_LABELS,
+    );
+    expect(doc.gold.map(({ start, end }) => [start, end])).toEqual([[0, 17]]);
+  });
+
+  test("EVAL-08 a rate under the floor is listed, one at the floor is not", () => {
+    const doc = {
+      name: "a",
+      text: "Ficticio Ejemplar",
+      gold: [{ start: 0, end: 8, type: "PERSON" as const, label: "NOMBRE" }],
+    };
+    const hit = {
+      type: "PERSON" as const,
+      span: { page: 1, start: 0, end: 8 },
+      text: "Ficticio",
+      normalized: "FICTICIO",
+      source: "ner" as const,
+      validated: false,
+    };
+    const floor = { recall: 1, hidden: 1, precision: 1 };
+    expect(belowFloor(score([doc], new Map([["a", [hit]]])), floor)).toEqual([]);
+    const lines = belowFloor(score([doc], new Map([["a", []]])), floor);
+    expect(lines).toContain("PERSON recall 0.0 % < 100.0 %");
   });
 
   test("BRAT: offsets that do not match the written text are an error", () => {

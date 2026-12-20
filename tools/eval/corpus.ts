@@ -45,6 +45,23 @@ export function parseMarked(name: string, marked: string): CorpusDocument {
   return { name, text, gold };
 }
 
+/**
+ * BRAT spans of the same type that overlap are one piece of data counted twice (EVAL-09): they are
+ * merged. Spans of other types, or with no type, are kept as they are.
+ */
+function mergeOverlapping(gold: readonly GoldSpan[]): GoldSpan[] {
+  const merged: GoldSpan[] = [];
+  for (const span of [...gold].sort((a, b) => a.start - b.start || a.end - b.end)) {
+    const at = merged.findLastIndex(
+      (kept) => kept.type !== null && kept.type === span.type && span.start < kept.end,
+    );
+    const kept = merged[at];
+    if (kept === undefined) merged.push(span);
+    else merged[at] = { ...kept, end: Math.max(kept.end, span.end) };
+  }
+  return merged;
+}
+
 /** How the labels of a BRAT corpus map to ours. A label that is not here is not looked for. */
 export type LabelMap = Readonly<Record<string, EntityType>>;
 
@@ -97,5 +114,5 @@ export function parseBrat(
       }
     }
   }
-  return { name, text, gold };
+  return { name, text, gold: mergeOverlapping(gold) };
 }
