@@ -68,7 +68,7 @@ describe("FIX-02 Reading the PDFs", () => {
     for (const { name, bytes, values } of (await generateFixtures()).filter((f) => !f.scanned)) {
       const extraction = await pdfiumExtractor.extract({ name, bytes });
       if (!extraction.ok) throw new Error(`${name}: ${extraction.error}`);
-      // Names after a label are found too (DET-56), but the generator does not record them yet (FIX-09).
+      // Names after a label are found too (DET-56), but the generator does not record them yet.
       const found = detect(extraction.value.document)
         .filter(({ type }) => !NAMES.includes(type))
         .map(({ span, type, text, validated }) => ({ page: span.page, type, text, validated }));
