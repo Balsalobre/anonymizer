@@ -212,6 +212,16 @@ JSON has sorted keys, two-space indentation and a final line break.
 - **Test:** `src/anonymization/application/anonymize-documents.test.ts` › "PIP-13"; with the real
   model, `test/cli/command-line.test.ts` › "PIP-13"
 
+### PIP-14 · Document words in the file name are not a person
+
+- **Given** a detector that finds a `PERSON` in `Payslip Dense` and in `Nomina Lucia Fernandez`,
+  and the files `payslip-dense.pdf` and `nomina_lucia_fernandez.pdf`
+- **When** they are processed
+- **Then** the first is anonymized as usual, because every word of the name is a word that
+  describes a document (`payslip`, `dense`, `scanned`, `nomina`…); the second still fails, because
+  `Lucia Fernandez` is not
+- **Test:** `src/anonymization/application/anonymize-documents.test.ts` › "PIP-14"; with the real model, the names `payslip-dense` and `payslip-scanned` in `test/cli/command-line.test.ts` › "PIP-13"
+
 ## Out of scope / pending
 
 - Document class and its fields in the report (phase 6), and page marks in the Markdown (phase 2).

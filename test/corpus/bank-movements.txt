@@ -1,0 +1,10 @@
+DOCUMENTO SINTÉTICO
+EXTRACTO DE CUENTA
+Titular   [[PERSON|Persona Ficticia Ejemplar]]
+NIF   [[NIF|99995627E]]
+IBAN   [[IBAN|ES30 9999 9999 5777 1233 5618]]
+Fecha   Concepto   Importe
+03/11/2026   Recibo Comercializadora Ficticia de Energía, S.A.   -74,57
+12/11/2026   Transferencia de [[PERSON|Ficticio Vendedor Ejemplar]]   150,00
+28/11/2026   Nómina [[ORGANIZATION|Empresa Ficticia, S.L.]]   1.883,57
+30/11/2026   Comisión de mantenimiento   -3,00

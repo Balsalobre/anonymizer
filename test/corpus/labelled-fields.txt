@@ -1,0 +1,9 @@
+DOCUMENTO SINTÉTICO
+Nombre: [[PERSON|Persona Ficticia Ejemplar]]
+NIF: [[NIF|99995627E]]
+Fecha de nacimiento: [[DATE_OF_BIRTH|12/03/1980]]
+Domicilio: [[ADDRESS|Calle Ficticia 12, 3º B, 28013 Madrid]]
+Teléfono: [[PHONE|600 000 095]]
+Correo electrónico: [[EMAIL|persona.ficticia@example.com]]
+IBAN: [[IBAN|ES30 9999 9999 5777 1233 5618]]
+Número de afiliación: [[NAF|99/98715673/02]]

@@ -3,6 +3,7 @@ import type { Entity } from "../entity.ts";
 import { normalize } from "../normalize.ts";
 import { fieldMatcher } from "../recognizers/label.ts";
 import { labelAbove, type TextPage } from "../text.ts";
+import { institutionStart, isClinicalTerm } from "./clinical.ts";
 
 /** One piece of text the model labelled, as the model writes the label (`B-PER`, `I-ORG`, `O`). */
 export interface LabeledToken {
@@ -167,19 +168,41 @@ const CELL_GAP = /[ \u00A0]{2,}|\t/;
 
 /**
  * What a model's entity cannot be (spec NER): it grows to whole words, it is cut at each line break,
- * and a piece is dropped if its last word has no capital, if it is only a legal form, or if it lies
- * in a kept field, such as a job title.
+ * an organization that starts with a hospital unit is cut to the institution after it, and a piece
+ * is dropped if its last word has no capital, if it is only a legal form, a title or a label, if it
+ * is a word of medicine, or if it lies in a kept field, such as a job title.
  */
 export function screenModelEntities(page: TextPage, entities: readonly Entity[]): Entity[] {
   const context = { labelAbove: (offset: number) => labelAbove(page, offset) };
-  return entities.flatMap((entity) =>
-    linesOf(wholeWords(page.text, entity)).filter((piece) => {
+  return entities
+    .flatMap((entity) => linesOf(wholeWords(page.text, entity)))
+    .flatMap((line) => {
+      const piece = line.type === "ORGANIZATION" ? withoutUnit(line) : line;
+      return piece === undefined ? [] : [piece];
+    })
+    .filter((piece) => {
       const lastWord = piece.text.match(LETTERS)?.at(-1);
       if (lastWord !== undefined && !CAPITAL.test(lastWord)) return false;
       if (piece.type === "ORGANIZATION" && isLegalFormAlone(piece.text)) return false;
+      if (isLabelOrTitleAlone(piece.text)) return false;
+      const before = page.text.slice(Math.max(0, piece.span.start - 40), piece.span.start);
+      if (isClinicalTerm(piece.type, piece.text, before)) return false;
       return CELL_GAP.test(piece.text) || !isInKeptField(page.text, piece.span.start, context);
-    }),
-  );
+    });
+}
+
+/** An organization that starts with a hospital unit, cut to the institution after it (NER-14). */
+function withoutUnit(entity: Entity): Entity | undefined {
+  const at = institutionStart(entity.text);
+  if (at === undefined) return undefined;
+  if (at === 0) return entity;
+  const text = entity.text.slice(at);
+  return {
+    ...entity,
+    span: { ...entity.span, start: entity.span.start + at },
+    text,
+    normalized: normalize({ ...entity, text }),
+  };
 }
 
 /** Two letters or digits in a row: an edge between them is inside a word. */
@@ -187,11 +210,32 @@ const TWO_WORD_CHARACTERS = /^[\p{L}\p{N}]{2}$/u;
 const inWord = (text: string, at: number) =>
   at > 0 && TWO_WORD_CHARACTERS.test(text.slice(at - 1, at + 1));
 
-/** The entity grown to the edges of the words it starts or ends in (NER-12): `MINO` → `PALOMINO`. */
+const LETTER = /^\p{L}$/u;
+/** A hyphen between two letters joins one word: `Becton-Dickinson`, `Xeral-Cíes` (NER-17). */
+const hyphenAt = (text: string, at: number) =>
+  text[at] === "-" && LETTER.test(text[at - 1] ?? "") && LETTER.test(text[at + 1] ?? "");
+/** The legal form right after an organization's name: `Thea S.A.`, `AlconCusí, S.A.` (NER-17). */
+const LEGAL_FORM_AFTER = /^,?[ \u00A0](?:S\.?[AL]\.?U?\.?|S\.L\.N\.E\.|SLNE)(?![\p{L}\p{N}])/u;
+
+/**
+ * The entity grown to the edges of the words it starts or ends in (NER-12): `MINO` → `PALOMINO`;
+ * and an organization over a hyphen inside a word and over its legal form (NER-17).
+ */
 function wholeWords(text: string, entity: Entity): Entity {
+  // A person's hyphen is left alone: `Ziehl-Neelsen` would join an eponym to a name.
+  const hyphens = entity.type === "ORGANIZATION";
   let { start, end } = entity.span;
-  while (inWord(text, start)) start--;
-  while (inWord(text, end)) end++;
+  for (;;) {
+    if (inWord(text, start)) start--;
+    else if (hyphens && hyphenAt(text, start - 1)) start -= 2;
+    else break;
+  }
+  for (;;) {
+    if (inWord(text, end)) end++;
+    else if (hyphens && hyphenAt(text, end)) end += 2;
+    else break;
+  }
+  if (hyphens) end += LEGAL_FORM_AFTER.exec(text.slice(end))?.[0].length ?? 0;
   if (start === entity.span.start && end === entity.span.end) return entity;
   const grown = text.slice(start, end);
   return {
@@ -208,6 +252,19 @@ const LEGAL_FORMS = new Set(["sl", "sa", "slu", "sau", "sll", "slne", "sc", "sco
 function isLegalFormAlone(text: string): boolean {
   const letters = (text.match(LETTERS) ?? []).join("").toLowerCase();
   return letters.length <= 1 || LEGAL_FORMS.has(letters);
+}
+
+/** Words that label a value or title a person, never a name on their own (NER-16). */
+const LABEL_OR_TITLE = new Set(["dr", "dra", "sr", "sra", "don", "dona", "email", "correo"]);
+
+/** A single letter, a title (`Dra.`) or a label (`Correo electrónico`) with nothing else. */
+function isLabelOrTitleAlone(text: string): boolean {
+  const words = (text.match(LETTERS) ?? []).map((word) =>
+    word.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase(),
+  );
+  if (words.join("").length <= 1) return true;
+  const [first = "", ...rest] = words;
+  return LABEL_OR_TITLE.has(first) && rest.every((word) => word === "electronico");
 }
 
 /** One piece of the entity per line, without spaces at either end. */

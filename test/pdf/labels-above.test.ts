@@ -31,7 +31,11 @@ describe("labels above their values", () => {
           ["Madrid", 200],
         ]),
       ),
-    ).toEqual([["POSTCODE", "28013"]]);
+      // The town is an address on its own (DET-83), with or without its label.
+    ).toEqual([
+      ["POSTCODE", "28013"],
+      ["ADDRESS", "Madrid"],
+    ]);
   });
 
   test("EXT-05 the label is above, however far up", () => {
@@ -77,7 +81,7 @@ describe("labels above their values", () => {
           ["28013", 200],
         ]),
       ),
-    ).toEqual([]);
+    ).toEqual([["ADDRESS", "Madrid"]]);
   });
 
   test("EXT-06 a line of other text is between the label and the value", () => {

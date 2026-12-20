@@ -454,7 +454,7 @@ All values are synthetic (ADR 0008).
 
 #### DET-51 · Five digits without a label
 
-- **Given** each of `Casilla 28013`, `28013 Madrid`, `TCP 28013`
+- **Given** each of `Casilla 28013`, `28013 euros`, `TCP 28013`, and `99013 Villaficticia` (no province)
 - **When** it is scanned
 - **Then** there are no entities
 - **Test:** `src/detection/domain/recognizers/postcode.test.ts` › "DET-51"
@@ -686,11 +686,113 @@ All values are synthetic (ADR 0008).
   `1234 2100 0418 4502 0005`
 - **Test:** `src/detection/domain/overlap.test.ts` › "DET-63"; `iban.test.ts` › "DET-23"
 
+### Addresses with no label
+
+Measured on MEDDOCAN (`make eval`, `docs/backlog.md`): ADDRESS hidden from 65 % to 89 %, with 99 %
+precision. None of these is validated.
+
+#### DET-81 · A street after its kind
+
+- **Given** each of `C/ Ficticia Ejemplo, 28, 5.º E`, `Avda. Pío XII, 36`, `Paseo de la Ficticia, 261`,
+  `Urbanización Montejemplo, 188 A - 6`, `Calle Ejemplar, 4 -2º piso`, `Travesía Ficticia s/n` and
+  `Paseo Ejemplo`, in a sentence
+- **When** it is scanned
+- **Then** there is one `ADDRESS` covering the kind, the name, the number and the floor and door; a
+  kind with no capitalized name after it (`la calle principal`, `vía oral`) gives nothing, and a
+  phone after a street is still a `PHONE`
+- **Test:** `src/detection/domain/recognizers/place.test.ts` › "DET-81"
+
+#### DET-82 · The town after a postcode
+
+- **Given** `28046 Villaejemplo de Arriba E-mail` and `08950, Ficticia`
+- **When** they are scanned
+- **Then** the five digits are a validated `POSTCODE` with no label, and the capitalized words after
+  them, up to a label such as `E-mail` or `Tel`, are an `ADDRESS`
+- **Test:** `src/detection/domain/recognizers/place.test.ts` › "DET-82"
+
+#### DET-83 · A province or large town on its own
+
+- **Given** `Natural de Madrid, reside en Las Palmas de Gran Canaria.` and `Villajoyosa (Alicante)`
+- **When** they are scanned
+- **Then** each town is an `ADDRESS`; the longest name of the list wins
+- **Test:** `src/detection/domain/recognizers/place.test.ts` › "DET-83"
+
+#### DET-84 · A town inside a name
+
+- **Given** `Lucía Toledo Ficticia`, `la Escuela Ficticia de Salamanca`,
+  `de la Comunidad de Madrid` and `Banco de España`
+- **When** they are scanned
+- **Then** there are no entities: a town next to a capitalized word, or after one and `de`, is part
+  of a name, and the model finds it (`NER`). A capitalized word that starts the text, a line or a
+  sentence does not count: `Natural de Madrid` gives `Madrid`
+- **Test:** `src/detection/domain/recognizers/place.test.ts` › "DET-84"
+
+### Names of institutions with no label
+
+The model often stops halfway through the name of a hospital (`Hospital Universitario` of
+`Hospital Universitario La Paz`) or finds only its last word (`Peset` of `Hospital Dr. Peset`).
+Measured on MEDDOCAN: ORGANIZATION hidden from 40 % to 82 %. A rule beats the model and the longest
+match wins, so the whole name replaces the model's piece. Never validated.
+
+#### DET-85 · The whole name of a hospital or a centre
+
+- **Given** each of `Hospital Dr. Ficticio`, `Hospital Universitario La Ficticia`,
+  `Hospital Pediátrico Dr. Ana B. Ejemplo`, `Centro de Salud Ficticia II`,
+  `Hospital Universitario Vall d´Ejemplo`, `Hospital Militar "Dr. Ficticio Ejemplo"`,
+  `Hospital Central de la Ficticia «Ejemplo Ulla»`, `Complejo Hospitalario de Ejemplo` and
+  `Hospital Virgen del Camino`, followed by a street, a unit, a comma or a full stop
+- **When** it is scanned
+- **Then** there is one `ORGANIZATION` from the first word (`Hospital`, `Clínica`, `Complejo`,
+  `Centro`, `Universidad`, `Instituto`, `Fundación`…) over the capitalized words, the small words
+  between them, titles, initials and a name in quotes; it ends before a kind of street (`Avda.`,
+  `C/`), a label (`E-mail`, `Tel`) or a unit (`Servicio`, `Unidad`)
+- **Test:** `src/detection/domain/recognizers/institution.test.ts` › "DET-85"
+
+#### DET-86 · A kind of place with no name of its own
+
+- **Given** `acude a su Centro de Salud`, `Hospital General Universitario.`, `Centro de Salud Mental`,
+  `en el Hospital de Día` and `el hospital ficticio`
+- **When** they are scanned
+- **Then** there are no entities: every word after the first says what kind of place it is
+  (`General`, `Universitario`, `Salud`, `Día`), not which one, or nothing after it is capitalized
+- **Test:** `src/detection/domain/recognizers/institution.test.ts` › "DET-86"
+
+### Names given away by their context
+
+The model reads the names it has seen. An uncommon one, in a letter, a signature or a bank movement,
+goes unread (`Ficticio Vendedor Ejemplar` has no `B-PER` in any context; `María García López` has in
+all of them). The words around it say what it is. A rule beats the model, so it also stops the model
+typing the name as an organization. Never validated.
+
+#### DET-87 · A name after a greeting, a closing, a movement or before its ID
+
+- **Given** `Estimada Persona Ficticia Ejemplar:`, `Estimado Sr. Ficticio Ejemplar,`, a name alone in
+  the line after `Un saludo,` or `Atentamente,`, `Transferencia de Ficticio Vendedor Ejemplar`,
+  `Bizum a Ficticia Ejemplar` and `Persona Ficticia Ejemplar, con NIF …`
+- **When** they are scanned
+- **Then** there is one `PERSON` over the capitalized words (small words such as `de`, `la`, `y`
+  between them), without the title; a name after a greeting may be one word, the others have two to
+  five
+- **Test:** `src/detection/domain/recognizers/context-name.test.ts` › "DET-87"
+
+#### DET-88 · What is not a name, and the payer of a payroll
+
+- **Given** `Estimados Señores:`, `Estimado cliente,`, `Un saludo,` with `El equipo de atención` or a
+  single word below, `Transferencia de fondos`, `Transferencia de Ficticia Energía, S.A.` and
+  `Pago a plazos`
+- **When** they are scanned
+- **Then** there are no entities
+- **Given** `Nómina Empresa Ficticia, S.L.` and `Nómina de Ejemplo Ficticio SA`
+- **Then** there is one `ORGANIZATION` after `Nómina`, with its legal form; `Nómina del mes` and
+  `Nómina Lucía Ficticia` give none: with no legal form it may be a person's payslip (PIP-11)
+- **Test:** `src/detection/domain/recognizers/context-name.test.ts` › "DET-88"
+
 ## Out of scope / pending
 
-- Names and organizations with no label come from the model (`NER`). Addresses with no label
-  (`vivo en la calle Mayor 5`, `28013 Madrid` on its own), and a municipality or province on its
-  own, are not detected.
+- Names of people and of companies with no label come from the model (`NER`), and so does the
+  name of an institution that does not start with one of the words of DET-85. An address with no label and
+  no kind of street (`vivo en Mayor 5`), and a town that is not in the list of
+  `src/detection/domain/recognizers/place.ts` and has no postcode before it, are not detected.
 - Values split across lines, and forms where the label and the value are in different table cells
   (phase 2, `EXT`).
 - Not recognized, so **left in sight**: partly masked IBANs, a DNI without its letter or leading

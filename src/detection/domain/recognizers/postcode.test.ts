@@ -18,7 +18,7 @@ describe("postcode", () => {
     expect(scan("Código postal 28013".normalize("NFD"))).toEqual([valid("POSTCODE", "28013")]);
   });
 
-  test.each(["Casilla 28013", "28013 Madrid", "TCP 28013"])(
+  test.each(["Casilla 28013", "28013 euros", "TCP 28013", "99013 Villaficticia"])(
     "DET-51 five digits without a label: %s",
     (text) => {
       expect(scan(text)).toEqual([]);

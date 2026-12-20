@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import type { EntityType } from "../../../shared/entity-type.ts";
 import type { Entity } from "../entity.ts";
 import { resolveOverlaps } from "../overlap.ts";
 import {
@@ -146,5 +147,89 @@ describe("NER decoding", () => {
     expect(screenModelEntities({ number: 1, text }, entities).map((entity) => entity.text)).toEqual(
       ["Ficticia Energía, S.L."],
     );
+  });
+
+  const screen = (text: string, found: readonly [EntityType, string][]) => {
+    let cursor = 0;
+    const entities = found.map(([type, phrase]): Entity => {
+      const start = text.indexOf(phrase, cursor);
+      cursor = start + phrase.length;
+      return {
+        type,
+        span: { page: 1, start, end: cursor },
+        text: phrase,
+        normalized: phrase,
+        source: "ner",
+        validated: false,
+      };
+    });
+    return screenModelEntities({ number: 1, text }, entities).map((e) => `${e.type} ${e.text}`);
+  };
+
+  test("NER-14 a hospital unit is not an organization, the hospital after it is", () => {
+    const text =
+      "Acudió al Servicio de Urgencias del Hospital Ficticio Ejemplo. Ingresa en UCI.\n" +
+      "Medicina Interna\nUnidad de Nefrología\nClínica Ficticia de Ejemplo\nBanco Ficticio, S.A.";
+    expect(
+      screen(text, [
+        ["ORGANIZATION", "Servicio de Urgencias del Hospital Ficticio Ejemplo"],
+        ["ORGANIZATION", "UCI"],
+        ["ORGANIZATION", "Medicina Interna"],
+        ["ORGANIZATION", "Unidad de Nefrología"],
+        ["ORGANIZATION", "Clínica Ficticia de Ejemplo"],
+        ["ORGANIZATION", "Banco Ficticio, S.A."],
+      ]),
+    ).toEqual([
+      "ORGANIZATION Hospital Ficticio Ejemplo",
+      "ORGANIZATION Clínica Ficticia de Ejemplo",
+      "ORGANIZATION Banco Ficticio, S.A.",
+    ]);
+  });
+
+  test("NER-15 an eponym or a test acronym is not a person", () => {
+    const text =
+      "Tinción de Ziehl Neelsen negativa, sonda de Foley y TAC. Grado IV de Ficticio. " +
+      "Enfermedad de Crohn. La paciente Lucía Ficticia Ejemplo, hija de Ramos.";
+    expect(
+      screen(text, [
+        ["PERSON", "Ziehl Neelsen"],
+        ["PERSON", "Foley"],
+        ["PERSON", "TAC"],
+        ["PERSON", "Ficticio"],
+        ["PERSON", "Crohn"],
+        ["PERSON", "Lucía Ficticia Ejemplo"],
+        ["PERSON", "Ramos"],
+      ]),
+    ).toEqual(["PERSON Lucía Ficticia Ejemplo", "PERSON Ramos"]);
+  });
+
+  test("NER-16 a title, a label or a letter alone is not a name", () => {
+    const text = "Dra. H Correo Electrónico Email Dra. Ana Ficticia";
+    expect(
+      screen(text, [
+        ["PERSON", "Dra."],
+        ["PERSON", "H"],
+        ["ORGANIZATION", "Correo Electrónico"],
+        ["ORGANIZATION", "Email"],
+        ["PERSON", "Dra. Ana Ficticia"],
+      ]),
+    ).toEqual(["PERSON Dra. Ana Ficticia"]);
+  });
+
+  test("NER-17 an organization grows over a hyphen and its legal form, a person not", () => {
+    const text = "(Ficti-Ejemplar 7660), Ejemplo S.A., Ficticia, SA. Tinción de Ziehl-Ejemplo.";
+    expect(
+      screen(text, [
+        ["ORGANIZATION", "Ficti"],
+        ["ORGANIZATION", "Ejemplo"],
+        ["ORGANIZATION", "Ficticia"],
+        ["PERSON", "Ejemplo"],
+      ]),
+    ).toEqual([
+      "ORGANIZATION Ficti-Ejemplar",
+      "ORGANIZATION Ejemplo S.A.",
+      "ORGANIZATION Ficticia, SA.",
+      "PERSON Ejemplo",
+    ]);
   });
 });

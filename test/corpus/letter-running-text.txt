@@ -1,0 +1,11 @@
+DOCUMENTO SINTÉTICO
+[[SKIP|Madrid]], 3 de noviembre de 2026
+
+Estimada [[PERSON|Persona Ficticia Ejemplar]]:
+
+Le escribimos desde [[ORGANIZATION|Empresa Ficticia, S.L.]] para confirmarle que su solicitud ha sido recibida. Si tiene
+cualquier duda, puede llamar al [[PHONE|600 000 095]] o escribir a [[EMAIL|persona.ficticia@example.com]].
+Hemos tomado nota de su domicilio, [[ADDRESS|Calle Ficticia 12, 3º B, 28013 Madrid]], y de su NIF [[NIF|99995627E]].
+
+Un saludo,
+[[PERSON|Ficticio Vendedor Ejemplar]]

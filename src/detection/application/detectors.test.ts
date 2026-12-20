@@ -118,6 +118,7 @@ test("DET-06 a value found once is hidden everywhere", async () => {
   ).toEqual([
     ["PERSON", "Lupe Ficticia Ejemplo", 9, "rule", false],
     ["PERSON", "Lupe Ficticia Ejemplo", second, "rule", false],
+    ["ADDRESS", "Calle Mayor 5", text.indexOf("Calle"), "rule", false],
     ["PERSON", "Al", text.lastIndexOf("Al"), "ner", false],
   ]);
   expect(found[1]?.normalized).toBe(found[0]?.normalized);

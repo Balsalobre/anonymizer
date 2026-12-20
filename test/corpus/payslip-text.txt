@@ -1,0 +1,9 @@
+DOCUMENTO SINTÉTICO
+RECIBO DE SALARIOS
+Empresa   [[ORGANIZATION|Empresa Ficticia, S.L.]]
+CIF   [[CIF|B99996316]]
+Código cuenta de cotización   [[CONTRIBUTION_ACCOUNT|99890759240]]
+Trabajador   [[PERSON|Persona Ficticia Ejemplar]]
+NIF   [[NIF|99995627E]]
+Nº afiliación   [[NAF|99/98715673/02]]
+Salario base   1.883,57

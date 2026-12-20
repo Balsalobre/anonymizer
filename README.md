@@ -56,6 +56,12 @@ document with personal data still written is not sent to it, and every quotation
 answer is checked against the documents before it is shown
 ([ADR 0022](docs/adr/0022-local-llm-runtime-and-model.md), [spec LLM](docs/specs/llm-local-llm.md)).
 
+To measure detection, `make corpus` writes marked synthetic documents to `test/corpus/` and
+`make eval` scores them (recall and precision per type, `ARGS="--details"` lists each miss). An
+outside corpus works too, for example MEDDOCAN in BRAT format under `data/`:
+`make eval CORPUS=data/meddocan/test ARGS="--format brat --labels meddocan"`
+([spec EVAL](docs/specs/eval-evaluation-corpus.md)).
+
 Prefer a screen? `make web` and open http://127.0.0.1:8787: drop a document and see the original
 next to the anonymized text. `make web-stop` stops it, and `make smoke` proves the worker has no
 way out to the network.

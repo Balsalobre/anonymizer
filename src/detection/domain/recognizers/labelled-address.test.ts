@@ -42,7 +42,7 @@ describe("addresses after a label", () => {
   test.each([
     "Domicilio: 5",
     "Domicilio:",
-    "Domicilio: calle de la Ermita de San Antonio de la Florida esquina con la ronda de Segovia número 12",
+    "Domicilio: calle de la Ermita de San Antonio de la Florida esquina con la ronda de Ejemplo número 12",
     "Dirección de correo electrónico: ana@example.com",
     "Domicilio   Código postal",
     "Domicilio: NIF 12345678Z",
