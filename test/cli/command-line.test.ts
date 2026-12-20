@@ -66,7 +66,13 @@ describe("run", () => {
 
   test("PIP-13 ordinary words in the file name, with the real model", async () => {
     await putKey();
-    const names = ["extracto_banco", "contrato_alquiler_2024", "carta"];
+    const names = [
+      "extracto_banco",
+      "contrato_alquiler_2024",
+      "carta",
+      "payslip-dense",
+      "payslip-scanned",
+    ];
     for (const name of names) await put(`in/${name}.txt`);
     const { code, stdout, stderr } = await anonymizer("run", "in", "out");
     expect({ code, stderr }).toEqual({ code: 0, stderr: "" });

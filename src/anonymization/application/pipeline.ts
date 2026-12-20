@@ -43,7 +43,8 @@ export async function scan(
   // reads ordinary words (`Extracto Banco`) as organizations (spec PIP-13).
   const asItIs = detect({ pages: [{ number: 1, text: input.name }] });
   const words = await detector.detect({ pages: [{ number: 1, text: asWords(input.name) }] });
-  if (asItIs.length > 0 || words.some(({ type }) => type === "PERSON")) {
+  const person = words.some(({ type, text }) => type === "PERSON" && !isOnlyFileWords(text));
+  if (asItIs.length > 0 || person) {
     return err("the file name contains personal data; rename the file");
   }
   const extraction = await extractor.extract(input);
@@ -65,6 +66,49 @@ export async function scan(
     classification: classify(document),
     entities: await detector.detect(document),
   });
+}
+
+/** Words that describe a document or a copy of it, never a person (spec PIP-14). */
+const FILE_WORDS = new Set([
+  "payslip",
+  "dense",
+  "scanned",
+  "scan",
+  "bank",
+  "statement",
+  "tax",
+  "return",
+  "utility",
+  "bill",
+  "contract",
+  "deed",
+  "invoice",
+  "copy",
+  "final",
+  "draft",
+  "ocr",
+  "nomina",
+  "extracto",
+  "contrato",
+  "factura",
+  "escritura",
+  "carta",
+  "copia",
+  "borrador",
+  "escaneado",
+  "declaracion",
+  "renta",
+]);
+
+/** True when every word of a name found in a file name is one of {@link FILE_WORDS}. */
+function isOnlyFileWords(text: string): boolean {
+  const found =
+    text
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/\p{M}/gu, "")
+      .match(/\p{L}+/gu) ?? [];
+  return found.length > 0 && found.every((word) => FILE_WORDS.has(word));
 }
 
 /**
@@ -105,11 +149,17 @@ export function verifiedOutputs(
     outputs.map(({ content }) => content),
     known,
   );
-  return survivors === 0
-    ? ok(outputs)
-    : err(
-        `verification failed: ${survivors} original value(s) survived in the output; nothing was written`,
-      );
+  if (survivors === 0) return ok(outputs);
+  // Says how many of them this document never held, only another one of the run (spec VER-04).
+  const own = countSurvivors(
+    outputs.map(({ content }) => content),
+    document.entities,
+  );
+  const elsewhere = survivors - own;
+  const where = elsewhere > 0 ? ` (${elsewhere} found only in other documents of the run)` : "";
+  return err(
+    `verification failed: ${survivors} original value(s) survived in the output${where}; nothing was written`,
+  );
 }
 
 /** Builds the three outputs of a document. */

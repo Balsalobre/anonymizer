@@ -43,6 +43,15 @@ outputs and fails the document if anything survived.
   province on purpose (spec GEN); `Madrid` written outside a token is still one
 - **Test:** `src/anonymization/application/verify.test.ts` › "VER-03"
 
+### VER-04 · The message says where the value was found
+
+- **Given** a value found in one document of a run and written, with no mark, in another
+- **When** the second is checked
+- **Then** it fails alone (the rest of the run goes on, as VER-02 says) and its message adds
+  `(N found only in other documents of the run)`; when every survivor was found in the document
+  itself the message is the one of VER-02
+- **Test:** `src/anonymization/application/anonymize-documents.test.ts` › "VER-04"
+
 ## Out of scope / pending
 
 - Values that were changed by generalization (a date turned into a year) are not searched.

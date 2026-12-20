@@ -310,6 +310,41 @@ describe("pipeline", () => {
     ]);
   });
 
+  test("PIP-14 document words in the file name are not a person", async () => {
+    const detector: EntityDetector = {
+      detect: async (document) => {
+        const found = await ruleDetector.detect(document);
+        for (const { number, text } of document.pages) {
+          for (const value of ["Payslip Dense", "Lucia Fernandez"]) {
+            const start = text.indexOf(value);
+            if (start < 0) continue;
+            found.push({
+              type: "PERSON",
+              span: { page: number, start, end: start + value.length },
+              text: value,
+              normalized: value.toUpperCase(),
+              source: "ner",
+              validated: false,
+            });
+          }
+        }
+        return found;
+      },
+    };
+    const names = ["payslip-dense.txt", "nomina_lucia_fernandez.txt"];
+    const { result } = await run(
+      names.map((name) => input(name, "a")),
+      { detector },
+    );
+    expect(result).toMatchObject({
+      ok: true,
+      value: [
+        { status: "done", name: names[0] },
+        { status: "failed", name: names[1] },
+      ],
+    });
+  });
+
   test("PIP-10 the manifest identifies the input", async () => {
     const { files } = await run([input("a.txt", "uno"), input("b.txt", "dos")]);
     const [a, b] = [json(files, "a.manifest.json"), json(files, "b.manifest.json")];
@@ -461,6 +496,42 @@ describe("verification and model detection", () => {
       reason: expect.stringContaining("verification failed"),
     });
     expect(files.size).toBe(0);
+  });
+
+  test("VER-04 the message says a value was found only in another document", async () => {
+    const files = new Map<string, string>();
+    const detector: EntityDetector = {
+      detect: async (document) => {
+        const text = document.pages[0]?.text ?? "";
+        return text.startsWith("Alta")
+          ? [
+              {
+                type: "PERSON" as const,
+                span: { page: 1, start: 5, end: 13 },
+                text: "Ficticio",
+                normalized: "FICTICIO",
+                source: "ner" as const,
+                validated: false,
+              },
+            ]
+          : [];
+      },
+    };
+    const result = await anonymizeDocuments(
+      [input("a.txt", "Alta Ficticio"), input("b.txt", "Baja Ficticio")],
+      {
+        extractor: extractorByExtension({ ".txt": plainTextExtractor }),
+        detector,
+        hasher: nodeHasher,
+        writer: { write: async ({ name, content }) => void files.set(name, content) },
+      },
+      { key: TEST_KEY, toolVersion: "0.0.0", generatedAt: MORNING },
+    );
+    expect(result.ok && result.value.map(({ status }) => status)).toEqual(["done", "failed"]);
+    expect(result.ok && result.value[1]).toMatchObject({
+      reason: expect.stringContaining("(1 found only in other documents of the run)"),
+    });
+    expect([...files.keys()].some((name) => name.startsWith("b."))).toBe(false);
   });
 
   test("NER-08 an entity from a model is replaced like any other", async () => {
