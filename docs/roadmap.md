@@ -153,6 +153,7 @@ Makefile                   # project commands (dev, test, lint, check, run…)
   withholdings, effective rate, tax return against payslips, year over year.
 - [ADR 0021](adr/0021-analysis-in-plain-typescript.md): plain TypeScript, no store. Specs: `ANA`.
 - **Done:** leaf context `src/analysis/`; classes without a reader are `ignored`, not guessed.
+  Released as `v0.3.0`.
 
 ### Phase 8 · Local LLM → **v0.3**
 
@@ -166,7 +167,7 @@ Makefile                   # project commands (dev, test, lint, check, run…)
   3060, 12 GB): Qwen3 14B, pinned by revision and hash.
 - Release `v0.3.0` and write-up #3 (using the data).
 - Specs: `LLM`. **Done:** leaf context `src/llm/`; `ask`, `classify` and `review`; the model runs in
-  the `llm` service with no way out.
+  the `llm` service with no way out. Released as `v0.3.0`; the write-up is pending.
 
 ## Out of scope (for now)
 

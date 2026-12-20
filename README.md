@@ -15,14 +15,15 @@ Feed it a tax return, a payslip, a bank statement or any other PDF, and it produ
 The same person gets the same token in every document of a dataset, so a tax return and a
 payslip can still be joined, without anyone knowing whose they are.
 
-> **Status:** v0.2.2: NIF, IBAN, Social Security numbers, phone and other structured data in
+> **Status:** v0.3.0: NIF, IBAN, Social Security numbers, phone and other structured data in
 > `.txt`, `.md` and PDF files, scanned ones included (local OCR); names and organizations found by a
 > local model; the class of each document from the phrases it uses; a local web screen. **Addresses
 > and towns are found only after a label** (`Domicilio: …`, `Población: …`), and a document whose
 > wording the tool does not know is classed `other`.
-> Next on `main`: `make analyze` reads payslips and tax returns from the output (never the originals)
-> and works out withholdings, effective rate and year-over-year change. A local LLM comes later; see the [roadmap](docs/roadmap.md) and the
-> [architecture decisions](docs/adr/README.md).
+> `make analyze` reads payslips and tax returns from the output (never the originals) and works out
+> withholdings, effective rate and year-over-year change. A local LLM answers questions about the
+> anonymized output, classifies `other` and reviews what detection may have left written; see the
+> [roadmap](docs/roadmap.md) and the [architecture decisions](docs/adr/README.md).
 
 ## Try it
 
