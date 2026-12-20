@@ -210,11 +210,32 @@ const TWO_WORD_CHARACTERS = /^[\p{L}\p{N}]{2}$/u;
 const inWord = (text: string, at: number) =>
   at > 0 && TWO_WORD_CHARACTERS.test(text.slice(at - 1, at + 1));
 
-/** The entity grown to the edges of the words it starts or ends in (NER-12): `MINO` → `PALOMINO`. */
+const LETTER = /^\p{L}$/u;
+/** A hyphen between two letters joins one word: `Becton-Dickinson`, `Xeral-Cíes` (NER-17). */
+const hyphenAt = (text: string, at: number) =>
+  text[at] === "-" && LETTER.test(text[at - 1] ?? "") && LETTER.test(text[at + 1] ?? "");
+/** The legal form right after an organization's name: `Thea S.A.`, `AlconCusí, S.A.` (NER-17). */
+const LEGAL_FORM_AFTER = /^,?[ \u00A0](?:S\.?[AL]\.?U?\.?|S\.L\.N\.E\.|SLNE)(?![\p{L}\p{N}])/u;
+
+/**
+ * The entity grown to the edges of the words it starts or ends in (NER-12): `MINO` → `PALOMINO`;
+ * and an organization over a hyphen inside a word and over its legal form (NER-17).
+ */
 function wholeWords(text: string, entity: Entity): Entity {
+  // A person's hyphen is left alone: `Ziehl-Neelsen` would join an eponym to a name.
+  const hyphens = entity.type === "ORGANIZATION";
   let { start, end } = entity.span;
-  while (inWord(text, start)) start--;
-  while (inWord(text, end)) end++;
+  for (;;) {
+    if (inWord(text, start)) start--;
+    else if (hyphens && hyphenAt(text, start - 1)) start -= 2;
+    else break;
+  }
+  for (;;) {
+    if (inWord(text, end)) end++;
+    else if (hyphens && hyphenAt(text, end)) end += 2;
+    else break;
+  }
+  if (hyphens) end += LEGAL_FORM_AFTER.exec(text.slice(end))?.[0].length ?? 0;
   if (start === entity.span.start && end === entity.span.end) return entity;
   const grown = text.slice(start, end);
   return {

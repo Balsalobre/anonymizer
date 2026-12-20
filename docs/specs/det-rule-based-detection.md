@@ -719,7 +719,7 @@ precision. None of these is validated.
 
 #### DET-84 · A town inside a name
 
-- **Given** `Lucía Toledo Ficticia`, `en el Hospital Universitario de Salamanca`,
+- **Given** `Lucía Toledo Ficticia`, `la Escuela Ficticia de Salamanca`,
   `de la Comunidad de Madrid` and `Banco de España`
 - **When** they are scanned
 - **Then** there are no entities: a town next to a capitalized word, or after one and `de`, is part
@@ -727,9 +727,40 @@ precision. None of these is validated.
   sentence does not count: `Natural de Madrid` gives `Madrid`
 - **Test:** `src/detection/domain/recognizers/place.test.ts` › "DET-84"
 
+### Names of institutions with no label
+
+The model often stops halfway through the name of a hospital (`Hospital Universitario` of
+`Hospital Universitario La Paz`) or finds only its last word (`Peset` of `Hospital Dr. Peset`).
+Measured on MEDDOCAN: ORGANIZATION hidden from 40 % to 82 %. A rule beats the model and the longest
+match wins, so the whole name replaces the model's piece. Never validated.
+
+#### DET-85 · The whole name of a hospital or a centre
+
+- **Given** each of `Hospital Dr. Ficticio`, `Hospital Universitario La Ficticia`,
+  `Hospital Pediátrico Dr. Ana B. Ejemplo`, `Centro de Salud Ficticia II`,
+  `Hospital Universitario Vall d´Ejemplo`, `Hospital Militar "Dr. Ficticio Ejemplo"`,
+  `Hospital Central de la Ficticia «Ejemplo Ulla»`, `Complejo Hospitalario de Ejemplo` and
+  `Hospital Virgen del Camino`, followed by a street, a unit, a comma or a full stop
+- **When** it is scanned
+- **Then** there is one `ORGANIZATION` from the first word (`Hospital`, `Clínica`, `Complejo`,
+  `Centro`, `Universidad`, `Instituto`, `Fundación`…) over the capitalized words, the small words
+  between them, titles, initials and a name in quotes; it ends before a kind of street (`Avda.`,
+  `C/`), a label (`E-mail`, `Tel`) or a unit (`Servicio`, `Unidad`)
+- **Test:** `src/detection/domain/recognizers/institution.test.ts` › "DET-85"
+
+#### DET-86 · A kind of place with no name of its own
+
+- **Given** `acude a su Centro de Salud`, `Hospital General Universitario.`, `Centro de Salud Mental`,
+  `en el Hospital de Día` and `el hospital ficticio`
+- **When** they are scanned
+- **Then** there are no entities: every word after the first says what kind of place it is
+  (`General`, `Universitario`, `Salud`, `Día`), not which one, or nothing after it is capitalized
+- **Test:** `src/detection/domain/recognizers/institution.test.ts` › "DET-86"
+
 ## Out of scope / pending
 
-- Names and organizations with no label come from the model (`NER`). An address with no label and
+- Names of people and of companies with no label come from the model (`NER`), and so does the
+  name of an institution that does not start with one of the words of DET-85. An address with no label and
   no kind of street (`vivo en Mayor 5`), and a town that is not in the list of
   `src/detection/domain/recognizers/place.ts` and has no postcode before it, are not detected.
 - Values split across lines, and forms where the label and the value are in different table cells

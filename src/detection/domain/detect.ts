@@ -8,6 +8,7 @@ import { contributionAccount } from "./recognizers/contribution-account.ts";
 import { cups } from "./recognizers/cups.ts";
 import { email } from "./recognizers/email.ts";
 import { iban } from "./recognizers/iban.ts";
+import { institution } from "./recognizers/institution.ts";
 import {
   labelledAddress,
   labelledOrganization,
@@ -38,10 +39,11 @@ const RECOGNIZERS: readonly Recognizer[] = [
   labelledOrganization,
   labelledAddress,
   place,
+  institution,
 ];
 
 /** Goes up whenever a change in the rules can change an output. Recorded in the manifest. */
-export const RULE_SET_VERSION = 8;
+export const RULE_SET_VERSION = 9;
 
 /** Finds the personal data that rules can recognize, sorted and without overlaps. */
 export function detect(document: PagedText): Entity[] {

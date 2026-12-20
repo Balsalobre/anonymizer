@@ -189,6 +189,16 @@ The pieces of 2 keep the model's type; each gets its own token, as a remnant doe
 - **Then** only `Dra. Ana Ficticia` is kept
 - **Test:** `src/detection/domain/ner/ner.test.ts` › "NER-16"
 
+### NER-17 · An organization grows over a hyphen and its legal form
+
+- **Given** model `ORGANIZATION` entities over `Ficti` in `Ficti-Ejemplar`, `Ejemplo` in
+  `Ejemplo S.A.` and `Ficticia` in `Ficticia, SA.`, and a model `PERSON` over `Ejemplo` in
+  `Tinción de Ziehl-Ejemplo`
+- **When** they are checked
+- **Then** the organizations grow to `Ficti-Ejemplar`, `Ejemplo S.A.` and `Ficticia, SA.`; the
+  person does not grow over the hyphen, which would join an eponym to a name and keep it
+- **Test:** `src/detection/domain/ner/ner.test.ts` › "NER-17"
+
 The words of medicine are lists in `src/detection/domain/ner/clinical.ts`. An eponym there is
 never a Spanish surname; a surname that is also an eponym (`Paget`, `Murphy`) is dropped only after
 a noun of medicine and `de` (`enfermedad de Paget`). Measured on MEDDOCAN (`make eval`, see

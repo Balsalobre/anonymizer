@@ -215,4 +215,21 @@ describe("NER decoding", () => {
       ]),
     ).toEqual(["PERSON Dra. Ana Ficticia"]);
   });
+
+  test("NER-17 an organization grows over a hyphen and its legal form, a person not", () => {
+    const text = "(Ficti-Ejemplar 7660), Ejemplo S.A., Ficticia, SA. Tinción de Ziehl-Ejemplo.";
+    expect(
+      screen(text, [
+        ["ORGANIZATION", "Ficti"],
+        ["ORGANIZATION", "Ejemplo"],
+        ["ORGANIZATION", "Ficticia"],
+        ["PERSON", "Ejemplo"],
+      ]),
+    ).toEqual([
+      "ORGANIZATION Ficti-Ejemplar",
+      "ORGANIZATION Ejemplo S.A.",
+      "ORGANIZATION Ficticia, SA.",
+      "PERSON Ejemplo",
+    ]);
+  });
 });

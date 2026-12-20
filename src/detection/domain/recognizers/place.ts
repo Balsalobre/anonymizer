@@ -12,7 +12,7 @@ const JOINER = "(?:de|del|la|las|los|el|d['’]|l['’]|dels|i|y)";
 const PLACE_NAME = `${CAPITALIZED}(?:[ \\u00A0](?:${JOINER}[ \\u00A0])*${CAPITALIZED}){0,5}`;
 
 /** The kinds of street, as written before the name. */
-const STREET_KINDS = [
+export const STREET_KINDS = [
   "C/\\.?",
   "C\\./",
   "Calle",

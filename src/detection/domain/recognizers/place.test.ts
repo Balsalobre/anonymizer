@@ -44,7 +44,7 @@ describe("addresses with no label", () => {
 
   test.each([
     "Lucía Toledo Ficticia",
-    "en el Hospital Universitario de Salamanca",
+    "la Escuela Ficticia de Salamanca",
     "de la Comunidad de Madrid",
     "Banco de España",
   ])("DET-84 a town inside a name is left to the model: %j", (text) => {

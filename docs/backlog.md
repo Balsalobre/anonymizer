@@ -10,22 +10,22 @@ done. The roadmap says what was built; this says what is left.
 see "Corpus" below). Both columns are measured with the same scorer (EVAL-05: spaces and
 punctuation between two covers are not a leak), so they compare:
 
-| Type         | Gold | v0.3.0 recall / hidden / precision | `ruleSetVersion` 8 recall / hidden / precision |
+| Type         | Gold | v0.3.0 recall / hidden / precision | `ruleSetVersion` 9 recall / hidden / precision |
 | ------------ | ---- | ---------------------------------- | ---------------------------------------------- |
 | PHONE        | 33   | 97 % / 97 % / 100 %                | 97 % / 97 % / 100 %                            |
 | EMAIL        | 249  | 99.2 % / 99.6 % / 99.2 %           | 99.2 % / 99.6 % / 99.2 %                       |
 | PERSON       | 1084 | 92.5 % / 92.6 % / 90.4 %           | 92.5 % / 92.6 % / 97.9 %                       |
-| ADDRESS      | 1369 | 42.2 % / 64.8 % / 100 %            | 60.9 % / 89.6 % / 99.6 %                       |
-| ORGANIZATION | 203  | 37.4 % / 40.4 % / 36.1 %           | 36.5 % / 40.4 % / 75.9 %                       |
-| **Total**    | 2938 | 65.9 % / 76.7 % / 88.1 %           | 74.5 % / 88.2 % / 97.7 %                       |
+| ADDRESS      | 1369 | 42.2 % / 64.8 % / 100 %            | 60.9 % / 89.7 % / 99.6 %                       |
+| ORGANIZATION | 203  | 37.4 % / 40.4 % / 36.1 %           | 81.3 % / 82.3 % / 78.9 %                       |
+| **Total**    | 2938 | 65.9 % / 76.7 % / 88.1 %           | 77.6 % / 91.2 % / 97.7 %                       |
 
 What moved them: items 3 and 4 (`ruleSetVersion` 7, NER-14 to NER-16) took false alarms from 381
-to 73; item 1 (`ruleSetVersion` 8, DET-81 to DET-84) took missed addresses from 449 to 116. Two
-organizations that end in a street or town are now hidden partly as `ADDRESS`, hence the recall
-of ORGANIZATION.
+to 73; item 1 (`ruleSetVersion` 8, DET-81 to DET-84) took missed addresses from 449 to 116; item 2
+(`ruleSetVersion` 9, DET-85, DET-86, NER-17) took organizations cut short from 64 to 7 and missed
+ones from 57 to 29.
 
 On the synthetic corpus (`test/corpus/`): every structured type 100 %; PERSON 56 % recall (67 %
-hidden), ADDRESS 50 % (100 % hidden), ORGANIZATION 50 %. A phase of work is done when its items
+hidden), ADDRESS 50 % (100 % hidden), ORGANIZATION 75 %. A phase of work is done when its items
 move these numbers and `make check` stays green.
 
 ## Detection
@@ -38,7 +38,11 @@ move these numbers and `make check` stays green.
    are found only after a label. Candidates: street prefixes (`C/`, `Avda.`, `Urbanización`,
    `Plaza`…) with number and floor; a list of Spanish municipalities and provinces next to a
    postcode or after `en`/`de`; decide with the numbers which is worth its false alarms.
-2. **Organizations cut short** (`NER`). 71 partial: `Hospital Dr. Peset` found without its tail.
+2. ~~**Organizations cut short**~~ Done (DET-85, DET-86: the whole name of a hospital or centre
+   by rule; NER-17: an organization grows over a hyphen and its legal form). Left: 7 partial
+   (`Merck Sharp & Dohme`, a unit written as the institution, `H.` for `Hospital`), and a street
+   with no kind written right after a hospital's name is now partly inside the organization.
+   Was: **Organizations cut short** (`NER`). 71 partial: `Hospital Dr. Peset` found without its tail.
    Extend a model entity over the words that are part of a name (`Dr.`, `Universitario`, `de la`…),
    next to what `NER-12` does for whole words.
 3. ~~**Clinical words read as organizations**~~ Done (NER-14). Left: drug and brand names
