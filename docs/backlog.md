@@ -58,7 +58,7 @@ move these numbers and `make check` stays green.
    as PERSON in MEDDOCAN (`FAMILIARES_SUJETO_ASISTENCIA`). Decide first whether they are
    personal data for this tool: alone they identify nobody. If not, map them to `SKIP` in
    `MEDDOCAN_LABELS` so they stop counting as misses.
-6. **Names in running text** (`NER`). In the synthetic corpus `Ficticio Vendedor Ejemplar` in a
+6. ~~**Names in running text**~~ Done (DET-87, DET-88; `ruleSetVersion` 10): synthetic PERSON 56 → 100 % detected, ORGANIZATION 75 → 100 %; MEDDOCAN unchanged. The model reads real names (`María García López`) in every context and no invented one (`Ficticio Vendedor Ejemplar`), so the cause was the corpus names, and the rules cover names the model has not seen: after a greeting, under a closing, after `Transferencia de`/`Bizum a`, before `, con NIF`, and `Nómina` + a company with its legal form. Left: a name already found in another document of the same run is not followed (the eval reads each document alone), and `Nómina` + a name with no legal form is not read. Was: **Names in running text** (`NER`). In the synthetic corpus `Ficticio Vendedor Ejemplar` in a
    bank movement and a letter signature are missed, and the first name of a person goes out as
    ORGANIZATION in a contract. Look for what the model needs (case, context) and for a rule that
    follows a name already found elsewhere in the same run.

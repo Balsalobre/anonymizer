@@ -757,6 +757,36 @@ match wins, so the whole name replaces the model's piece. Never validated.
   (`General`, `Universitario`, `Salud`, `Día`), not which one, or nothing after it is capitalized
 - **Test:** `src/detection/domain/recognizers/institution.test.ts` › "DET-86"
 
+### Names given away by their context
+
+The model reads the names it has seen. An uncommon one, in a letter, a signature or a bank movement,
+goes unread (`Ficticio Vendedor Ejemplar` has no `B-PER` in any context; `María García López` has in
+all of them). The words around it say what it is. A rule beats the model, so it also stops the model
+typing the name as an organization. Never validated.
+
+#### DET-87 · A name after a greeting, a closing, a movement or before its ID
+
+- **Given** `Estimada Persona Ficticia Ejemplar:`, `Estimado Sr. Ficticio Ejemplar,`, a name alone in
+  the line after `Un saludo,` or `Atentamente,`, `Transferencia de Ficticio Vendedor Ejemplar`,
+  `Bizum a Ficticia Ejemplar` and `Persona Ficticia Ejemplar, con NIF …`
+- **When** they are scanned
+- **Then** there is one `PERSON` over the capitalized words (small words such as `de`, `la`, `y`
+  between them), without the title; a name after a greeting may be one word, the others have two to
+  five
+- **Test:** `src/detection/domain/recognizers/context-name.test.ts` › "DET-87"
+
+#### DET-88 · What is not a name, and the payer of a payroll
+
+- **Given** `Estimados Señores:`, `Estimado cliente,`, `Un saludo,` with `El equipo de atención` or a
+  single word below, `Transferencia de fondos`, `Transferencia de Ficticia Energía, S.A.` and
+  `Pago a plazos`
+- **When** they are scanned
+- **Then** there are no entities
+- **Given** `Nómina Empresa Ficticia, S.L.` and `Nómina de Ejemplo Ficticio SA`
+- **Then** there is one `ORGANIZATION` after `Nómina`, with its legal form; `Nómina del mes` and
+  `Nómina Lucía Ficticia` give none: with no legal form it may be a person's payslip (PIP-11)
+- **Test:** `src/detection/domain/recognizers/context-name.test.ts` › "DET-88"
+
 ## Out of scope / pending
 
 - Names of people and of companies with no label come from the model (`NER`), and so does the
