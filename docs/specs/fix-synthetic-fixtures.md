@@ -1,10 +1,8 @@
 # Synthetic fixtures and the no-real-documents guard
 
 - **Code:** FIX
-- **Status:** proposed (phase 3 changes: free text, names, addresses, organizations; phase 6
-  changes: one document of each class, FIX-11; v0.2.1: a payslip as payroll software prints it,
-  FIX-12)
-- **Last reviewed:** 2026-12-15
+- **Status:** done
+- **Last reviewed:** 2026-12-20
 
 ## Goal
 
@@ -121,23 +119,6 @@ also fails if git has any file in the first three, or any `*.key`.
   addresses and organizations
 - **Test:** `tools/fixtures/fixtures.test.ts` › "FIX-03"
 
-### FIX-08 · Names in running text
-
-- **Given** `notice.pdf`
-- **When** it is read
-- **Then** every person, address and organization the generator says it drew is in the text, written
-  exactly like that, inside a sentence, and the postcode of the address is also found by the rules
-- **Test:** No test yet: `notice.pdf` is not generated yet
-
-### FIX-09 · Everything drawn is recorded
-
-- **Given** the three PDFs
-- **When** the generator says what it drew
-- **Then** it lists the persons, addresses and organizations with their page, and the words that look
-  like names but are not any (a month, a town as a place, `Estimada`) are in the document and not in
-  the list
-- **Test:** No test yet: the generator does not record names, addresses and organizations yet
-
 ### FIX-10 · Scanned copies
 
 - **Given** the generator
@@ -202,6 +183,8 @@ also fails if git has any file in the first three, or any `*.key`.
 - **Test:** `tools/guard/guard.test.ts` › "FIX-07"
 
 ## Out of scope / pending
+
+- **Not built (was FIX-08 and FIX-09):** a `notice.pdf` with names in running text, and a generator that records every person, address and organization it drew. Detection of those is measured on public documents instead (MEDDOCAN, IDSEM).
 
 - Scanned copies of the documents of phase 6: OCR is covered by the payslip and the tax return.
 - Names inside the movements of the bank statement are only a sender's name in a transfer; more
