@@ -18,6 +18,10 @@ see "Corpus" below), with the rules and the model of v0.3.0:
 | ORGANIZATION | 203  | 34 %   | 34.5 % | 36 %      |
 | **Total**    | 2938 | 65.5 % | 76 %   | 88 %      |
 
+After items 3 and 4 (`ruleSetVersion` 7, NER-14 to NER-16): recall and hidden unchanged for every
+type; precision PERSON 90 % → 98 % (114 → 22 false alarms), ORGANIZATION 36 % → 77 % (265 → 45),
+total 88 % → 98 %.
+
 On the synthetic corpus (`test/corpus/`): every structured type 100 %, PERSON 56 %, ADDRESS 50 %,
 ORGANIZATION 50 %. A phase of work is done when its items move these numbers and `make check`
 stays green.
@@ -32,11 +36,13 @@ stays green.
 2. **Organizations cut short** (`NER`). 71 partial: `Hospital Dr. Peset` found without its tail.
    Extend a model entity over the words that are part of a name (`Dr.`, `Universitario`, `de la`…),
    next to what `NER-12` does for whole words.
-3. **Clinical words read as organizations** (`NER`). 265 false alarms, precision 36 %:
+3. ~~**Clinical words read as organizations**~~ Done (NER-14). Left: drug and brand names
+   (`Etanercept`, `Bayer`) and unit acronyms (`BMU`, `UMO`, `HADO`). (`NER`). 265 false alarms, precision 36 %:
    `Servicio de Nefrología`, `Servicio de Urgencias`, `UCI`, `TC`, `TAC`, `EEG`, `Medicina Interna`.
    Drop services, units and test acronyms in `screenModelEntities`, as headings and job titles are
    already dropped. Measure that real hospitals (`Hospital …`, `Clínica …`) are not lost.
-4. **Medical eponyms read as people** (`NER`). 114 false alarms in PERSON: `Ziehl Neelsen`,
+4. ~~**Medical eponyms read as people**~~ Done (NER-15, NER-16). Left: eponyms with no noun before
+   them and not in the list (`Koch`, `Humphrey`), and acronyms such as `GAFI`, `PIN`. (`NER`). 114 false alarms in PERSON: `Ziehl Neelsen`,
    `Foley`, `Crohn`, `Meckel`, `Fuhrman`, `Lowenstein`. A short list of eponyms and the words
    around them (`sonda de`, `enfermedad de`, `tinción de`).
 5. **Relatives written as words** (`DET`/`NER`). `madre`, `padres`, `abuela materna` are marked
@@ -88,37 +94,3 @@ which git ignores. Unzip and run:
 ```
 make eval CORPUS=data/meddocan/meddocan/test/brat ARGS="--format brat --labels meddocan --details"
 ```
-
-## For the next session (everything in one go)
-
-**Start here:** `git switch feat/eval-corpus` (or main once merged), `make install`, then check
-that `data/meddocan/meddocan/test/brat/` exists. If not, download `meddocan.zip` from the Zenodo
-link above into `data/meddocan/` and unzip it (it is not in git).
-
-**Order that pays most per effort:** 3 → 4 → 2 → 1 → 6 → 7 → 5 → 8 → 9 → 10 → 11, then the corpus
-items 12–17. Work item by item, each as its own spec scenarios first, then the test, then the code
-(as the roadmap says), and one commit per item. After each one:
-
-```
-make eval CORPUS=data/meddocan/meddocan/test/brat ARGS="--format brat --labels meddocan --json data/meddocan/score.json"
-make eval                       # the synthetic corpus
-make check                      # before every push
-```
-
-Compare with the baseline table above and write the new numbers next to it. A change that lowers
-recall of any type, or the `hidden` column, is not done even if its target improved. Bump
-`ruleSetVersion` when rules change, and rewrite goldens only after reading the diff
-(`UPDATE_GOLDEN=1`, see `test/golden/README.md`).
-
-**Things learnt the hard way**
-
-- Use `make`, not a local `bun`: the project pins Bun 1.4.5 inside Docker and a newer one on the
-  host cannot install the lockfile.
-- `make run` over a folder with `payslip.pdf` and `payslip.txt` refuses (both write `payslip.md`).
-  A name the model reads as a person (`payslip-dense.pdf`) is refused too (item 9).
-- Docker writes `out/` as root: remove it with `docker compose run --rm offline rm -rf …`.
-- BRAT offsets count the byte order mark that MEDDOCAN files start with; `tools/eval/load.ts` reads
-  bytes for that reason. Do not go back to `Bun.file().text()`.
-- `make eval --details` prints values of the documents. Never paste that output into a commit,
-  an issue or a doc if the corpus is real text. MEDDOCAN is synthetic, but the habit matters.
-- Lint shows 32 infos from `tools/smoke/`; they are old and `make lint` still passes.

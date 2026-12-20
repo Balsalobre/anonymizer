@@ -163,6 +163,37 @@ The pieces of 2 keep the model's type; each gets its own token, as a remnant doe
 - **Then** the first five are dropped and the last one is kept
 - **Test:** `src/detection/domain/ner/ner.test.ts` › "NER-13"
 
+### NER-14 · A hospital unit is not an organization
+
+- **Given** model `ORGANIZATION` entities over `Servicio de Urgencias del Hospital Ficticio Ejemplo`,
+  `UCI`, `Medicina Interna`, `Unidad de Nefrología`, `Clínica Ficticia de Ejemplo` and
+  `Banco Ficticio, S.A.`
+- **When** they are checked
+- **Then** the first is cut to `Hospital Ficticio Ejemplo`, the next three are dropped and the last
+  two are kept
+- **Test:** `src/detection/domain/ner/ner.test.ts` › "NER-14"
+
+### NER-15 · An eponym or a test acronym is not a person
+
+- **Given** model `PERSON` entities over `Ziehl Neelsen` (after `Tinción de`), `Foley` (after
+  `sonda de`), `TAC`, a name after `Grado IV de`, `Crohn`, `Lucía Ficticia Ejemplo` and `Ramos`
+  (after `hija de`)
+- **When** they are checked
+- **Then** only `Lucía Ficticia Ejemplo` and `Ramos` are kept
+- **Test:** `src/detection/domain/ner/ner.test.ts` › "NER-15"
+
+### NER-16 · A title, a label or a letter alone
+
+- **Given** model entities over `Dra.`, `H`, `Correo Electrónico`, `Email` and `Dra. Ana Ficticia`
+- **When** they are checked
+- **Then** only `Dra. Ana Ficticia` is kept
+- **Test:** `src/detection/domain/ner/ner.test.ts` › "NER-16"
+
+The words of medicine are lists in `src/detection/domain/ner/clinical.ts`. An eponym there is
+never a Spanish surname; a surname that is also an eponym (`Paget`, `Murphy`) is dropped only after
+a noun of medicine and `de` (`enfermedad de Paget`). Measured on MEDDOCAN (`make eval`, see
+`docs/backlog.md`).
+
 ## Out of scope / pending
 
 - A name written with its last word in lower case (`Ana García de la torre`) is dropped by NER-10.
