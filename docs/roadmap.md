@@ -168,6 +168,15 @@ Makefile                   # project commands (dev, test, lint, check, run…)
 - Release `v0.3.0` and write-up #3 (using the data).
 - Specs: `LLM`. **Done:** leaf context `src/llm/`; `ask`, `classify` and `review`; the model runs in
   the `llm` service with no way out. Released as `v0.3.0`; the write-up is pending.
+- **v0.3.1** (released): an evaluation corpus and its scorer (`make corpus`, `make eval`, a floor in
+  `make check`; `EVAL`), measured on MEDDOCAN and fixed by the numbers ([backlog](backlog.md)):
+  streets after their kind, towns after a postcode and Spanish towns and provinces with no label
+  (`DET-81` to `DET-84`), whole names of hospitals and centres (`DET-85`, `DET-86`), names given
+  away by their context (`DET-87`, `DET-88`), clinical units, eponyms and acronyms no longer read
+  as names, and organizations grown over hyphens and legal forms (`NER-14` to `NER-17`), what a
+  token says is not a survivor and the failure says where a value was found (`VER-03`, `VER-04`),
+  document words in a file name are not a person (`PIP-14`). MEDDOCAN hidden 76.7 % → 93.7 %,
+  precision 88.1 % → 97.7 %. `ruleSetVersion` 10.
 
 ## Next
 

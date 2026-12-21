@@ -44,7 +44,7 @@ export function renderPage(nonce: string): string {
   </div>
   <div id="downloads"></div>
 </section>
-<p id="notice">Names and organizations come from a model that can miss some, and only addresses after a label are found. Review the output before sharing it.</p>
+<p id="notice">Names and organizations come from a model, and addresses without a label from a list of street kinds and towns; both can miss some. Review the output before sharing it.</p>
 <script nonce="${nonce}">
 const $ = (id) => document.getElementById(id);
 const drop = $("drop"), input = $("file"), status = $("status");

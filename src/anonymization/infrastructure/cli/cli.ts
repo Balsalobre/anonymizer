@@ -29,7 +29,7 @@ export type CliDependencies = AnonymizeFolderDependencies &
 export type ExitCode = 0 | 1 | 2;
 
 const WARNING =
-  "Names and organizations come from a model that can miss some, and only addresses after a label are found. Review the output before sharing it.";
+  "Names and organizations come from a model, and addresses without a label from a list of street kinds and towns; both can miss some. Review the output before sharing it.";
 
 export async function runCli(args: readonly string[], cli: CliDependencies): Promise<ExitCode> {
   const command = parseCommand(args);

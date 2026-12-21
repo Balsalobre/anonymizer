@@ -74,9 +74,12 @@ move these numbers and `make check` stays green.
 10. ~~**Whole run blocked by one leak**~~ Done (VER-04): a run already goes on with the other documents; the message now says how many survivors were found only in other documents. Left: a report of the documents that did not leave. Was: **Whole run blocked by one leak** (`VER`). A value found in one document and written in another
     stops the second one, which is right, but the message only counts. Say which document, and
     offer a report of the documents that did not leave, so a folder is not an all-or-nothing run.
-11. **A document that is not blocked but is leaking.** `bank-statement.pdf` and `contract.pdf`
-    leave with names and an address written when processed alone. Items 1 and 6 fix these two; a
-    second check (the local LLM `review`) could be offered after `run` by default.
+11. ~~**A document that is not blocked but is leaking**~~ Done (items 1 and 6): processed alone,
+    `bank-statement.pdf` and `contract.pdf` leave with the holder, the transfer, the payer, the
+    company, the person, the address and the town tokenized; the bank and the energy supplier stay
+    written (not personal data). Left: offer the local LLM `review` after `run` by default.
+    Was: `bank-statement.pdf` and `contract.pdf` leave with names and an address written when
+    processed alone.
 
 ## Corpus
 

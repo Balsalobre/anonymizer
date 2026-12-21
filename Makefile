@@ -8,34 +8,34 @@ OFFLINE = docker compose run --rm offline
 .PHONY: corpus eval eval-floor help image install shell fmt fmt-check lint typecheck deps guard test audit check fixtures keygen run analyze web web-stop smoke smoke-llm llm-fetch llm llm-stop llm-eval ask classify review
 
 help:
-	@echo Targets:
-	@echo   image       Build the development image
-	@echo   install     Install dependencies from the lockfile (network)
-	@echo   shell       Open a shell in the development container (network)
-	@echo   fmt         Format every file in place
-	@echo   lint        Lint and check formatting (no network)
-	@echo   typecheck   Type check with tsc (no network)
-	@echo   deps        Check the architecture rules (no network)
-	@echo   guard       Look for files that could be real documents (no network)
-	@echo   test        Run the tests (no network)
-	@echo   audit       Look up known vulnerabilities in dependencies (network)
-	@echo   check       All of the above except fmt and shell; must pass before a push
-	@echo   fixtures    Write the synthetic documents in test/fixtures/pdf/ (no network)
-	@echo   corpus      Write the synthetic evaluation corpus in test/corpus/ (no network)
-	@echo   eval        Measure detection against a marked corpus: make eval [CORPUS=dir] [ARGS="--details"]
-	@echo   keygen      Create keys/default.key, if it does not exist (no network)
-	@echo   run         Anonymize data/ into out/ (no network)
-	@echo   analyze     Analyse the payslips and tax returns in out/ into analysis/ (no network)
-	@echo   llm-fetch   Download and check the language model, and import it (network, then none)
-	@echo   llm         Start the language model, with the GPU and no way out
-	@echo   llm-stop    Stop it
-	@echo   llm-eval    Measure the model on the synthetic documents of spike 0005 (needs the GPU)
-	@echo   ask         Ask about the anonymized documents in out/: make ask Q="..." [ARGS="--docs 'payslip-*'"]
-	@echo   classify    Give a class to the documents of out/ that fingerprints left as other
-	@echo   review      Look for personal data left written in the documents of out/
-	@echo   web         Start the local web screen on http://127.0.0.1:8787
-	@echo   web-stop    Stop the local web screen
-	@echo   smoke       Prove the worker has no way out and the proxy reaches it
+	@echo 'Targets:'
+	@echo '  image       Build the development image'
+	@echo '  install     Install dependencies from the lockfile (network)'
+	@echo '  shell       Open a shell in the development container (network)'
+	@echo '  fmt         Format every file in place'
+	@echo '  lint        Lint and check formatting (no network)'
+	@echo '  typecheck   Type check with tsc (no network)'
+	@echo '  deps        Check the architecture rules (no network)'
+	@echo '  guard       Look for files that could be real documents (no network)'
+	@echo '  test        Run the tests (no network)'
+	@echo '  audit       Look up known vulnerabilities in dependencies (network)'
+	@echo '  check       All of the above except fmt and shell; must pass before a push'
+	@echo '  fixtures    Write the synthetic documents in test/fixtures/pdf/ (no network)'
+	@echo '  corpus      Write the synthetic evaluation corpus in test/corpus/ (no network)'
+	@echo '  eval        Measure detection against a marked corpus: make eval [CORPUS=dir] [ARGS="--details"]'
+	@echo '  keygen      Create keys/default.key, if it does not exist (no network)'
+	@echo '  run         Anonymize data/ into out/ (no network)'
+	@echo '  analyze     Analyse the payslips and tax returns in out/ into analysis/ (no network)'
+	@echo '  llm-fetch   Download and check the language model, and import it (network, then none)'
+	@echo '  llm         Start the language model, with the GPU and no way out'
+	@echo '  llm-stop    Stop it'
+	@echo '  llm-eval    Measure the model on the synthetic documents of spike 0005 (needs the GPU)'
+	@echo '  ask         Ask about the anonymized documents in out/: make ask Q="..." [ARGS="--docs '\''payslip-*'\''"]'
+	@echo '  classify    Give a class to the documents of out/ that fingerprints left as other'
+	@echo '  review      Look for personal data left written in the documents of out/'
+	@echo '  web         Start the local web screen on http://127.0.0.1:8787'
+	@echo '  web-stop    Stop the local web screen'
+	@echo '  smoke       Prove the worker has no way out and the proxy reaches it'
 
 image:
 	docker compose build dev
@@ -108,7 +108,7 @@ review:
 
 web:
 	docker compose up -d --build --wait proxy
-	@echo Open http://127.0.0.1:8787 (another port: ANONYMIZER_PORT)
+	@echo "Open http://127.0.0.1:8787 (another port: ANONYMIZER_PORT)"
 
 web-stop:
 	docker compose down

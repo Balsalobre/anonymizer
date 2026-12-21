@@ -9,7 +9,7 @@ import { put as draw, makePdf } from "../support/pdf.ts";
 const MAIN = join(import.meta.dir, "..", "..", "src", "main.ts");
 const KEY = "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f";
 const WARNING =
-  "Names and organizations come from a model that can miss some, and only addresses after a label are found. Review the output before sharing it.";
+  "Names and organizations come from a model, and addresses without a label from a list of street kinds and towns; both can miss some. Review the output before sharing it.";
 const NOT_UTF8 = Uint8Array.from([0x41, 0xff, 0xfe, 0x42]);
 
 let folder: string;
@@ -114,7 +114,7 @@ describe("run", () => {
     const before = new Date().toISOString();
     await anonymizer("run", "in", "out");
     const manifest = JSON.parse(await read("out/a.manifest.json"));
-    expect(manifest).toMatchObject({ toolVersion: "0.3.0", keyFingerprint: "630dcd2966c4" });
+    expect(manifest).toMatchObject({ toolVersion: "0.3.1", keyFingerprint: "630dcd2966c4" });
     expect(manifest.generatedAt >= before).toBe(true);
     expect(manifest.generatedAt <= new Date().toISOString()).toBe(true);
   });
